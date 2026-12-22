@@ -76,7 +76,7 @@ export function BookingButton({ className }: { className: string }) {
   return (
     <>
       <button type="button" className={`${styles.trigger} ${className}`} aria-haspopup="dialog" onClick={open}>
-        Đặt vé
+        <span>Đặt vé</span>
       </button>
       {createPortal(
         <dialog

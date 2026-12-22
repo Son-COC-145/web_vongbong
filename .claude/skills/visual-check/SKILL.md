@@ -11,7 +11,7 @@ node .claude/skills/visual-check/scripts/visual-check.mjs / --design .visual/pdf
 ```
 
 - Ảnh đối chiếu lấy từ PDF: `python .claude/skills/new-page/scripts/read-pdf.py N`. Mỗi section ứng với một trang PDF, xem bảng trong `CLAUDE.md`. Trang 1 không cần `--section`.
-- Phần trăm điểm ảnh lệch hiện tại, để biết có làm hỏng gì không: trang 1 khoảng 2% (lời chào khác PDF), trang 2 khoảng 9% (ba chỗ khách tự canh lại), trang 3 đến 6 dưới 2%.
+- Phần trăm điểm ảnh lệch hiện tại, để biết có làm hỏng gì không: trang 1 khoảng 2% (lời chào khác PDF), trang 2 khoảng 9% (ba chỗ khách tự canh lại), trang 5 khoảng 13% (quạt vé nhấc lên theo ý khách, có thêm nút Đặt vé), trang 3, 4, 6 dưới 2%.
 - Script cũng báo khi section trên desktop không cao đúng một màn hình, khi hai khối chữ đè nhau và khi ảnh che chữ. Hai biên thì phải tự so bằng mắt với ảnh gốc.
 - Đối số đầu là đường dẫn trang (`/`, `/gioi-thieu`). Bỏ `--design` nếu trang chưa có thiết kế.
 - `--sizes 1917x912,390x844` để chỉ chụp vài cỡ khi đang sửa. Lần cuối luôn chạy đủ các cỡ mặc định.

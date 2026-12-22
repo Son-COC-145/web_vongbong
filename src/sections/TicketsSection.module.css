@@ -11,6 +11,7 @@
   font-size: min(9.6cqw, 56px);
   font-weight: 600;
   line-height: 1.2;
+  text-align: center;
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -74,10 +75,6 @@
     padding: 64px 48px;
   }
 
-  .title {
-    text-align: center;
-  }
-
   .fan {
     width: 74%;
     margin: 28px auto 24px;
@@ -107,35 +104,39 @@
     display: contents;
   }
 
+  /* PDF canh trái ở x = 143; khách muốn canh giữa theo trục quạt vé (x = 464) */
   .title {
-    --x: 139.2;
+    --x: 144;
     --y: 126.7;
-    --size: 584;
+    --size: 640;
     --fx: 0.06;
 
     font-size: calc(67 * var(--s));
-    text-align: left;
   }
 
+  /* PDF là y = 291.6; nhấc lên 45 để lúc phóng to khi trỏ chuột vẫn không chạm nút Đặt vé */
   .fan {
     --x: 42.2;
-    --y: 291.6;
+    --y: 246.6;
     --size: 816.7;
     --fx: 0.06;
   }
 
-  /* Không có trong thiết kế: đặt vào khoảng trống giữa tiêu đề và quạt vé */
+  /* Không có trong thiết kế: nằm dưới quạt vé, giữa trùng trục tấm VIP 1 (x = 464) */
   .tickets .book {
-    --x: 143;
-    --y: 226;
-    --size: 230;
+    --x: 294;
+    --y: 920;
+    --size: 340;
     --fx: 0.06;
 
     width: calc(var(--size) * var(--s));
     margin: 0;
+    font-size: calc(38 * var(--s));
+  }
+
+  .tickets .book span {
     padding: 0;
-    font-size: calc(26 * var(--s));
-    line-height: calc(56 * var(--s));
+    line-height: calc(84 * var(--s));
   }
 
   .face {

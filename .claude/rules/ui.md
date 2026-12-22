@@ -43,7 +43,7 @@ paths:
 
 ## Đặt vé
 
-- Khách chốt 23/12/2026: nút "Đặt vé" dưới tiêu đề trang 5 mở **cửa sổ đè lên trang** (`src/booking/`), ba bước: chọn ngày và số lượng, thông tin và cách thanh toán, kiểm tra rồi chốt. Trang 5 không thêm gì khác ngoài nút này.
+- Khách chốt 23/12/2026: nút "Đặt vé" nằm dưới quạt vé trang 5, canh giữa theo quạt vé (quạt vé nhấc lên 45 đơn vị so với PDF để không vướng nút, tiêu đề cũng canh giữa theo quạt vé, khách chốt 23/12/2026), mở **cửa sổ đè lên trang** (`src/booking/`), ba bước: chọn ngày và số lượng, thông tin và cách thanh toán, kiểm tra rồi chốt. Trang 5 không thêm gì khác ngoài nút này.
 - Là **bản mô phỏng**: không gửi đơn, không lưu thông tin, không thu tiền. Khách đã bỏ các câu báo điều này trên giao diện (23/12/2026), đừng thêm lại. Nếu đưa web cho người ngoài dùng thật thì phải nhắc khách. Không thêm số tài khoản hay mã QR giả.
 - Bước 3 là **kiểm tra lại đơn**: vẫn quay lại sửa được. Chỉ nút "Hoàn tất đặt vé" ở bước này mới chốt đơn và cấp mã. Chốt rồi thì khoá hết, chỉ còn nút "Đóng"; mở lại là đơn mới (khách chốt 23/12/2026).
 - Tên bước ở phía trên bấm được để chuyển thẳng khi đã mở khoá: "Thông tin" cần ít nhất một vé, "Xác nhận" cần thêm thông tin hợp lệ. Bấm tên bước không bao giờ được chốt đơn.
