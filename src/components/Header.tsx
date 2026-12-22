@@ -6,7 +6,7 @@ import styles from './Header.module.css'
 
 const NAV_ITEMS = linkOptions([
   { to: '/', label: 'Trang chủ' },
-  { to: '/gioi-thieu', label: 'Giới thiệu' },
+  { to: '/', hash: 'gioi-thieu', label: 'Giới thiệu' },
   { to: '/noi-dung', label: 'Hạng mục' },
   { to: '/hoat-dong', label: 'Hoạt động' },
   { to: '/dat-ve', label: 'Đặt vé' },
@@ -48,8 +48,8 @@ export function Header() {
       <nav id="main-nav" className={styles.nav} data-open={open} aria-label="Menu chính">
         <ul>
           {NAV_ITEMS.map(({ label, ...link }) => (
-            <li key={link.to}>
-              <Link {...link} onClick={() => setOpen(false)}>
+            <li key={label}>
+              <Link {...link} activeOptions={{ exact: true, includeHash: true }} onClick={() => setOpen(false)}>
                 {label}
               </Link>
             </li>

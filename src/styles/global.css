@@ -1,5 +1,6 @@
 :root {
   --cream: #fff9ef;
+  --cream-warm: #fef6ee;
   --pink: #ed1771;
   --pink-deep: #c80d5b;
   --ink: #111;
@@ -13,14 +14,21 @@
   --u: var(--w);
 }
 
-/* Desktop: trang chủ vừa khít một màn hình.
+/* Desktop: mỗi section vừa khít một màn hình.
    --w: theo bề rộng, dùng cho vị trí ngang
-   --u: theo cạnh chật hơn, dùng cho chữ, logo, menu
-   --s: cho cụm hình, được lớn hơn --u tối đa 11% để hai cụm vẫn sát nhau trên màn hình dẹt */
+   --u: theo cạnh chật hơn, dùng cho vị trí dọc (HeroSection: cả chữ, logo, menu)
+   --s: cho cỡ hình, được lớn hơn --u một chút để hình không quá nhỏ trên màn hình dẹt.
+        Giá trị ở đây là của HeroSection (11%); section khác tự khai báo lại. */
 @media (min-width: 1100px) and (min-aspect-ratio: 5/4) {
   :root {
     --u: min(100cqw / 1256, 100svh / 706);
     --s: min(100cqw / 1256, 1.11 * 100svh / 706);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
   }
 }
 
@@ -53,6 +61,8 @@ a {
 }
 
 h1,
+h2,
+h3,
 p,
 ul {
   margin: 0;

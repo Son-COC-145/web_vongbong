@@ -1,0 +1,380 @@
+/* Điện thoại: giới thiệu → áp phích vuốt ngang → ba lớp "Bóng" xếp dọc */
+.about {
+  font-family: var(--font-display);
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.about h2 {
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-transform: uppercase;
+}
+
+.top {
+  padding: 48px 0 40px;
+  background: var(--pink);
+  color: var(--cream-warm);
+}
+
+.bottom {
+  padding: 48px 24px;
+  background: var(--cream-warm);
+}
+
+.info {
+  display: grid;
+  gap: 20px;
+  padding: 0 24px;
+}
+
+.lead strong {
+  font-style: italic;
+  font-weight: 600;
+}
+
+.when {
+  max-width: 340px;
+}
+
+.time {
+  display: flex;
+  justify-content: space-between;
+}
+
+.date {
+  display: flex;
+  align-items: baseline;
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.date svg {
+  width: 0.42em;
+  height: 0.42em;
+  margin: 0 0.06em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  translate: 0 0.08em;
+}
+
+.posters {
+  display: flex;
+  gap: 8px;
+  margin-top: 28px;
+  padding: 0 16px;
+  overflow-x: auto;
+  list-style: none;
+  scroll-padding: 0 16px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.posters li {
+  flex: 0 0 62%;
+  scroll-snap-align: start;
+}
+
+.layersTitle {
+  color: var(--pink);
+}
+
+.layersIntro {
+  margin-top: 12px;
+}
+
+.layers {
+  display: grid;
+  gap: 48px;
+  margin-top: 40px;
+}
+
+.layers article {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 16px;
+}
+
+.layers img {
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto;
+}
+
+.layerText h3 {
+  color: var(--pink);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.subtitle {
+  color: var(--pink);
+  font-style: italic;
+}
+
+/* Máy tính bảng: áp phích và ba lớp xếp thành ba cột */
+@media (min-width: 700px) {
+  .top,
+  .bottom {
+    padding: 56px 40px;
+  }
+
+  .info {
+    grid-template-columns: 1fr 1fr;
+    gap: 20px 48px;
+    padding: 0;
+  }
+
+  .info h2 {
+    grid-column: 1 / -1;
+  }
+
+  .posters {
+    gap: 16px;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .posters li {
+    flex: 1;
+  }
+
+  .layersIntro {
+    max-width: 36em;
+  }
+
+  .layers {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+  }
+
+  .layers article {
+    justify-content: flex-end;
+  }
+
+  .layers img {
+    height: 240px;
+    object-fit: contain;
+  }
+}
+
+/* Desktop: vừa khít một màn hình, hai biên đúng tỉ lệ ảnh gốc.
+   Vị trí ngang theo --w, vị trí dọc theo --u, cỡ hình và chữ theo --s (cửa sổ 16:9 thì cả ba bằng nhau).
+   Cửa sổ dẹt hơn: --s lớn hơn --u 6%, bù bằng cách bớt khoảng trống trên dưới, để hình không quá nhỏ.
+   Toạ độ dọc tính trong từng dải: dải hồng cao 340.5, dải kem cao 365.5 đơn vị. */
+@media (min-width: 1100px) and (min-aspect-ratio: 5/4) {
+  .about {
+    --s: min(100cqw / 1256, 1.06 * 100svh / 706);
+
+    display: grid;
+    grid-template-rows: 340.5fr 365.5fr;
+    height: 100svh;
+    overflow: hidden;
+    font-size: max(13px, calc(14 * var(--s)));
+    line-height: 1.28;
+  }
+
+  .top,
+  .bottom {
+    display: grid;
+    align-items: center;
+    padding: 0;
+  }
+
+  .frame {
+    position: relative;
+  }
+
+  .top .frame {
+    height: calc(340.5 * var(--u));
+  }
+
+  .bottom .frame {
+    height: calc(365.5 * var(--u));
+  }
+
+  .about h2 {
+    font-size: calc(32.5 * var(--s));
+    line-height: 1;
+  }
+
+  .lines {
+    white-space: nowrap;
+  }
+
+  .lines > span {
+    display: block;
+  }
+
+  /* Canh đều hai bên như thiết kế, trừ dòng cuối */
+  .lead,
+  .layersIntro {
+    width: max-content;
+    min-width: 17.7em;
+    word-spacing: -0.05em;
+  }
+
+  .lead > span:not(:last-child),
+  .layersIntro > span:not(:last-child) {
+    text-align-last: justify;
+  }
+
+  /* Neo theo mép phải (1109) */
+  .info {
+    position: absolute;
+    top: calc(177.5 * var(--u) - 128.5 * var(--s));
+    left: calc(1109 * var(--w) - 247 * var(--s));
+    display: block;
+    width: calc(247 * var(--s));
+  }
+
+  .info h2 {
+    white-space: nowrap;
+  }
+
+  .lead {
+    margin-top: calc(23 * var(--s));
+  }
+
+  .when {
+    max-width: none;
+    margin-top: calc(17 * var(--s));
+    white-space: nowrap;
+  }
+
+  .time {
+    padding-right: calc(10 * var(--s));
+  }
+
+  .date {
+    font-size: calc(35 * var(--s));
+    line-height: 1.26;
+  }
+
+  .posters {
+    display: block;
+    margin: 0;
+  }
+
+  /* --edge: mép trái nhìn thấy của áp phích; --shadow: phần bóng đổ nằm bên trái mép đó */
+  .posters li {
+    --edge: 44;
+    --shadow: 20;
+
+    position: absolute;
+    top: calc(182.4 * var(--u) - 135.9 * var(--s));
+    left: calc(var(--edge) * var(--w) - var(--shadow) * var(--s));
+    width: calc(200.5 * var(--s));
+  }
+
+  .posters li:nth-child(2) {
+    --edge: 277.5;
+    --shadow: 16.5;
+  }
+
+  .posters li:nth-child(3) {
+    --edge: 522.8;
+    --shadow: 17.8;
+  }
+
+  /* Mép phải của đoạn chữ thẳng với mép phải áp phích Bóng Sắc (277.5w + 179.7s).
+     Chữ quá to thì đoạn chữ lấn sang phải, không đè lên tiêu đề. */
+  .layersHead {
+    position: absolute;
+    top: calc(140.5 * var(--u) - 113.5 * var(--s));
+    left: calc(47 * var(--w));
+    display: flex;
+    gap: calc(14 * var(--s));
+    align-items: flex-start;
+    width: calc(230.5 * var(--w) + 179.7 * var(--s));
+  }
+
+  .bottom .layersTitle {
+    flex: none;
+    font-size: calc(35 * var(--s));
+    line-height: calc(45 * var(--s));
+  }
+
+  .layersTitle span {
+    display: block;
+  }
+
+  .layersIntro {
+    flex: none;
+    max-width: none;
+    margin: calc(1 * var(--s)) 0 0 auto;
+  }
+
+  /* Một hàng kéo đến biên phải. Chữ không bao giờ xuống dòng thêm: khi chữ to hơn thiết kế
+     (cỡ tối thiểu, cài đặt trình duyệt) thì hình dịch sang phải, hết chỗ mới co lại. */
+  .layers {
+    position: absolute;
+    inset: 0 calc(12 * var(--w)) 0 calc(46 * var(--w));
+    display: flex;
+    gap: 0;
+    margin: 0;
+  }
+
+  .layers article {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: calc(6 * var(--s));
+    min-width: 0;
+  }
+
+  .layerText {
+    flex: none;
+    min-width: calc(var(--text-width) * var(--w));
+    margin-top: calc(365.5 * var(--u) - 152 * var(--s));
+    font-size: max(13px, calc(10.4 * var(--s)));
+    letter-spacing: -0.02em;
+    line-height: 1.32;
+    white-space: nowrap;
+  }
+
+  .layerText h3 {
+    font-size: max(14px, calc(12.8 * var(--s)));
+  }
+
+  .layers img {
+    flex: 0 1 calc(var(--width) * var(--s));
+    align-self: flex-end;
+    min-width: 0;
+    max-width: none;
+    height: auto;
+    margin: 0 0 calc((var(--bottom) + 40) * var(--u) - 40 * var(--s));
+    object-fit: fill;
+  }
+
+  /* Bề rộng cố định để Bóng Sắc bắt đầu đúng mép trái áp phích Bóng Thiêng (522) */
+  .layers .nghe {
+    --text-width: 155;
+    --width: 213;
+    --bottom: 13.6;
+
+    flex: 0 0 calc(476 * var(--w));
+  }
+
+  .sac {
+    --text-width: 138;
+    --width: 244;
+    --bottom: 16.4;
+
+    margin-right: calc(14 * var(--w));
+  }
+
+  /* Dồn sát biên phải */
+  .thieng {
+    --text-width: 134;
+    --width: 184;
+    --bottom: 21;
+
+    margin-left: auto;
+  }
+}

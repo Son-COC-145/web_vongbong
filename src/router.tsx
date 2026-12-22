@@ -1,4 +1,4 @@
-import { createRootRoute, createRoute, createRouter } from '@tanstack/react-router'
+import { createRootRoute, createRoute, createRouter, redirect } from '@tanstack/react-router'
 import { RootLayout } from './components/RootLayout'
 import { HomePage } from './pages/HomePage'
 import { PlaceholderPage } from './pages/PlaceholderPage'
@@ -16,13 +16,16 @@ const homeRoute = createRoute({
   component: HomePage,
 })
 
-// Các trang dưới đây chưa có thiết kế: thay `component` khi dựng trang thật.
+// Phần giới thiệu nằm trong trang chủ, đường dẫn này chỉ để chuyển tới đúng chỗ.
 const aboutRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/gioi-thieu',
-  component: () => <PlaceholderPage title="Giới thiệu" />,
+  beforeLoad: () => {
+    throw redirect({ to: '/', hash: 'gioi-thieu' })
+  },
 })
 
+// Các phần dưới đây chưa có thiết kế. Khi có, dựng thành section trong HomePage như phần giới thiệu.
 const contentRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/noi-dung',
