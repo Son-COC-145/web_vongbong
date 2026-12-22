@@ -30,7 +30,7 @@ paths:
 
 - Làm theo video mẫu khách gửi (23/12/2026): cô múa quạt phóng to giữa màn hình → máy quay lùi ra, các hình trượt vào từ hai bên → logo → lời chào hiện từ trái sang, header. Dài khoảng 3 giây, chạy mỗi lần mở trang.
 - Các hình rời (`HeroIntro.tsx`, ảnh `src/assets/home/intro/`) chỉ có mặt trong lúc chạy; xong thì đổi về ảnh liền `scene-*.webp`. Vị trí cuối của chúng phải trùng ảnh liền, nếu không sẽ thấy giật.
-- `useHeroIntro` ghi trạng thái vào `<html data-intro="loading | playing">`, xong thì gỡ. Không chạy khi vào thẳng một phần (`/#dat-ve`), khi máy bật giảm chuyển động, hoặc khi ảnh tải quá 3 giây.
+- `useHeroIntro` ghi trạng thái vào `<html data-intro="loading | playing">`, xong thì gỡ. Tải lại trang (F5) ở bất kỳ đâu thì về đầu trang và chạy lại hiệu ứng (`src/reloadToTop.ts`, khách chốt 23/12/2026; phải import trước router). Không chạy khi vào thẳng một phần (`/#dat-ve`), khi máy bật giảm chuyển động, hoặc khi ảnh tải quá 3 giây.
 - `visual-check` bật giảm chuyển động nên luôn chụp bố cục cuối.
 
 ## Phóng to ảnh
