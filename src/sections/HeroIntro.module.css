@@ -11,7 +11,7 @@
 .layer {
   position: absolute;
   right: calc(var(--right) * var(--s));
-  bottom: calc(var(--bottom) * var(--s));
+  bottom: calc(var(--bottom) * var(--s) - var(--sink, 0px));
   width: calc(var(--width) * var(--s));
   height: calc(var(--height) * var(--s));
   max-width: none;

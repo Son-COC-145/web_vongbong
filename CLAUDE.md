@@ -10,7 +10,7 @@ Website giới thiệu sự kiện trình diễn nghệ thuật VỌNG BÓNG. Re
 
 ## Cấu trúc
 
-- `image/web.pdf`: bản thiết kế chuẩn, 6 trang, khổ 1920×1080 (trang 6 cao 730). `image/pageN/`: các PNG thành phần của từng trang. Cả hai chỉ đọc. PDF và PNG khác nhau thì theo PDF.
+- `image/web.pdf`: bản thiết kế chuẩn, 6 trang, khổ 1920×1080 (trang 6 cao 730). `image/pageN/`: các PNG thành phần của từng trang. Cả hai chỉ đọc. PDF và PNG khác nhau thì theo PDF. Riêng trang 1 theo ảnh khách chốt `image/page1/*.jpg` (khác PDF ở header và lời chào), trừ mục menu "Hạng mục" giữ theo ý khách.
 - Web là **một trang dài** (khách đã chốt): mỗi thiết kế là một section, nối tiếp trong `src/pages/HomePage.tsx`, trên desktop mỗi section vừa khít một màn hình và giữ hai biên đúng tỉ lệ ảnh gốc (cách làm ở `.claude/rules/ui.md`). Thứ tự theo trang PDF:
 
   | Trang | Section | id |

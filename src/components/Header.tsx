@@ -116,7 +116,6 @@ export function Header() {
 
       <header className={styles.header}>
         <div className={styles.logos}>
-          <img className={styles.vongBong} src={logoVongBong} width={420} height={296} alt="Vọng Bóng" />
           <img className={styles.partner} src={logoPartner} width={141} height={198} alt="Logo đơn vị đồng hành" />
           <img className={styles.area75} src={logoArea75} width={446} height={197} alt="Area 75 Art & Auction" />
         </div>

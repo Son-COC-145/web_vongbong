@@ -18,7 +18,7 @@
 .scene {
   position: absolute;
   right: 0;
-  bottom: 0;
+  bottom: calc(-1 * var(--sink, 0px));
   width: calc(2620 * var(--s));
   max-width: none;
 }
@@ -37,8 +37,9 @@
 
 .intro {
   max-width: 34em;
-  font-size: 17px;
-  line-height: 1.4;
+  font-family: var(--font-display);
+  font-size: 16px;
+  line-height: 1.5;
   text-wrap: pretty;
 }
 
@@ -55,17 +56,24 @@
   }
 
   .intro {
-    font-size: 18px;
+    font-size: 17px;
   }
 }
 
-/* Desktop: vừa khít một màn hình, cửa sổ 16:9 trùng khớp PDF.
-   Cửa sổ dẹt hơn: cả bố cục giữ nguyên tỉ lệ, bám đáy và mép phải; phần dư bên trái là nền hồng nối dài.
-   Khi phần dư đủ rộng (240 đơn vị) để cây đàn đứng bên phải logo góc trái, cảnh được phóng thêm tối đa 5%. */
+/* Desktop: vừa khít một màn hình, cửa sổ 16:9 trùng khớp thiết kế.
+   Cửa sổ dẹt hơn (trình duyệt thường khoảng 2,1:1): cảnh vẫn kín bề ngang nên cao hơn màn hình một chút, bù bằng:
+     --e: mức phóng thêm so với cỡ vừa chiều cao; header thu gọn lại theo --e (Header.module.css)
+     --sink: phần cảnh lấn xuống dưới đáy, chỉ vừa đủ để tai ngựa không chạm khung menu
+     --logo-cut, --intro-down: logo thu lại, lời chào hạ xuống để không chạm khung menu
+   Dẹt quá --max-zoom thì không phóng nữa, phần dư bên trái là nền hồng nối dài. */
 @media (min-width: 1100px) and (min-aspect-ratio: 5/4) {
   .hero {
     --h: 100svh / 1080;
-    --s: min(100cqw / 1920, max(var(--h), min(1.05 * var(--h), (100cqw - 240 * var(--h)) / 1920)));
+    --s: min(100cqw / 1920, var(--max-zoom) * var(--h));
+    --e: max(0px, var(--s) - var(--h));
+    --sink: max(0px, 753 * var(--e) - 86 * var(--h));
+    --logo-cut: max(0px, 765 * var(--e) - 67 * var(--h) - var(--sink));
+    --intro-down: max(0px, 770 * var(--e) - 61 * var(--h) - var(--sink));
 
     display: block;
     height: 100svh;
@@ -76,7 +84,7 @@
   .content {
     position: absolute;
     right: 0;
-    bottom: 0;
+    bottom: calc(-1 * var(--sink));
     z-index: 1;
     display: block;
     width: calc(1920 * var(--s));
@@ -87,20 +95,24 @@
 
   .logo {
     position: absolute;
-    top: calc(192.6 * var(--s));
-    left: calc(723 * var(--s));
-    width: calc(351.6 * var(--s));
+    top: calc(192.6 * var(--s) + var(--logo-cut));
+    left: calc(723 * var(--s) + 0.71 * var(--logo-cut));
+    width: calc(351.6 * var(--s) - 1.42 * var(--logo-cut));
   }
 
   .intro {
     position: absolute;
-    top: calc(188 * var(--s));
-    left: calc(1183 * var(--s));
-    width: max(290px, calc(463.2 * var(--s)));
+    top: calc(188 * var(--s) + var(--intro-down));
+    /* Dòng dài nhất rộng 25.2em; cửa sổ nhỏ, chữ chạm cỡ tối thiểu thì lùi trái để né tai ngựa */
+    left: min(1183 * var(--s), 1715 * var(--s) - 25.2em);
     max-width: none;
-    font-size: max(14px, calc(22.6 * var(--s)));
-    line-height: 1.245;
-    text-wrap: wrap;
+    font-size: max(13px, calc(20 * var(--s)));
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  .intro span {
+    display: block;
   }
 }
 

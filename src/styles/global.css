@@ -8,7 +8,6 @@
 
   --font-display: 'Montserrat Variable', sans-serif;
   --font-rounded: 'Quicksand Variable', sans-serif;
-  --font-body: 'Source Sans 3 Variable', sans-serif;
 
   /* 1 đơn vị thiết kế: bản thiết kế gốc rộng 1256 × cao 706.
      Dùng cqw thay vw để không tính bề rộng thanh cuộn. */
@@ -23,6 +22,15 @@
 @media (min-width: 1100px) and (min-aspect-ratio: 5/4) {
   :root {
     --u: min(100cqw / 1256, 100svh / 706);
+    /* Trang chủ: ở cửa sổ dẹt, cảnh được cao hơn màn hình tối đa bao nhiêu lần để kín bề ngang */
+    --max-zoom: 1.22;
+  }
+}
+
+/* Màn hình siêu rộng: kín bề ngang sẽ phải cắt quá nhiều, nên giữ trọn cảnh và nối dài nền */
+@media (min-width: 1100px) and (min-aspect-ratio: 217/100) {
+  :root {
+    --max-zoom: 1.05;
   }
 }
 
@@ -42,7 +50,7 @@ body {
   margin: 0;
   background: var(--cream);
   color: var(--ink);
-  font-family: var(--font-body);
+  font-family: var(--font-display);
   -webkit-font-smoothing: antialiased;
 }
 

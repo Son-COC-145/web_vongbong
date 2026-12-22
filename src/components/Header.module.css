@@ -13,11 +13,6 @@
   gap: 28px;
 }
 
-.vongBong {
-  width: auto;
-  height: 44px;
-}
-
 .partner,
 .area75 {
   width: auto;
@@ -156,12 +151,14 @@
   }
 }
 
-/* Bố cục desktop: toạ độ lấy từ PDF trang 1 (1920 × 1080).
+/* Bố cục desktop: toạ độ đo từ ảnh khách chốt trong image/page1 (*.jpg), quy về 1920 × 1080.
    Vị trí ngang theo bề rộng (--w), cỡ theo --h để không đè lên cụm hình khi cửa sổ dẹt. */
 @media (min-width: 1100px) and (min-aspect-ratio: 5/4) {
   .header {
     --w: 100cqw / 1920;
     --h: min(100cqw / 1920, 100svh / 1080);
+    /* Cửa sổ dẹt: header thu gọn nhường chỗ cho cảnh (xem HeroSection.module.css) */
+    --e: max(0px, min(100cqw / 1920, var(--max-zoom) * 100svh / 1080) - var(--h));
 
     position: absolute;
     top: 0;
@@ -179,24 +176,19 @@
     position: absolute;
   }
 
-  .vongBong {
-    top: calc(55 * var(--h));
-    left: calc(70 * var(--w));
-    height: calc(98 * var(--h));
-  }
-
   .partner,
   .area75 {
-    top: calc(55.5 * var(--h));
-    height: calc(38 * var(--h));
+    top: calc(56.6 * var(--h) - 96 * var(--e));
+    height: calc(47 * var(--h));
   }
 
   .partner {
-    left: calc(361 * var(--w));
+    /* Cửa sổ dẹt: né đầu cây đàn */
+    left: calc(136.5 * var(--w) + 200 * var(--e));
   }
 
   .area75 {
-    left: calc(533 * var(--w));
+    left: calc(351.6 * var(--w) + 200 * var(--e));
   }
 
   .toggle {
@@ -204,12 +196,12 @@
   }
 
   .header .nav {
-    top: calc(32 * var(--h));
+    top: calc(32 * var(--h) - 70 * var(--e));
     right: auto;
-    left: calc(738.5 * var(--w));
+    left: calc(711.6 * var(--w));
     display: block;
-    width: calc(1113 * var(--w));
-    height: calc(79 * var(--h));
+    width: calc(1110.6 * var(--w));
+    height: calc(79 * var(--h) - 52 * var(--e));
     padding: 0;
     border-radius: calc(12 * var(--h));
     background: none;
@@ -223,32 +215,32 @@
   /* Khoảng cách các mục trong thiết kế không đều nhau nên đặt theo toạ độ */
   .header .nav li {
     position: absolute;
-    top: calc(21.5 * var(--h));
-    left: calc((var(--x) - 740.5) * var(--w));
+    top: calc(21.5 * var(--h) - 26 * var(--e));
+    left: calc((var(--x) - 713.6) * var(--w));
   }
 
   .header .nav li:nth-child(1) {
-    --x: 774.4;
+    --x: 747.5;
   }
 
   .header .nav li:nth-child(2) {
-    --x: 988.9;
+    --x: 962;
   }
 
   .header .nav li:nth-child(3) {
-    --x: 1171.7;
+    --x: 1144.8;
   }
 
   .header .nav li:nth-child(4) {
-    --x: 1346.3;
+    --x: 1319.4;
   }
 
   .header .nav li:nth-child(5) {
-    --x: 1568.3;
+    --x: 1541.4;
   }
 
   .header .nav li:nth-child(6) {
-    --x: 1731.8;
+    --x: 1704.9;
   }
 
   .header .nav a {
@@ -258,7 +250,7 @@
 
   .bar {
     height: 64px;
-    padding: 0 calc(68.5 * 100cqw / 1920) 0 calc(70 * 100cqw / 1920);
+    padding: 0 calc(95.4 * 100cqw / 1920) 0 calc(136.5 * 100cqw / 1920);
   }
 
   .bar .nav {

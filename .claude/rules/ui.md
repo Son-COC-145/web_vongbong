@@ -14,8 +14,8 @@ paths:
   - `--fx`, `--fy`: khi cửa sổ không phải 16:9, phần tử nhận bao nhiêu khoảng dư (0 là bám mép trái/trên, 1 là bám mép phải/dưới). Các phần tử đứng cạnh nhau phải cùng giá trị, nếu không chúng sẽ rời nhau.
   - cỡ chữ: `max(13px, calc(<cỡ PDF> * var(--s)))`
 - `AboutSection` làm trước khi có PDF nên dùng đơn vị cũ, rộng 1256 (1 đơn vị = 1,52866 đơn vị PDF): `--w` theo bề rộng, `--u` theo cạnh chật hơn, khai báo ở `src/styles/global.css`.
-- Cảnh múa rối trong `HeroSection` là **một ảnh liền, đúng nguyên bố cục PDF** (khách chốt 23/12/2026). Cô múa quạt phải phủ lên vòng vàng trái và vòng hồng, rối đánh trống phủ lên vòng phải. Logo và lời chào đi cùng cảnh. Ảnh bám đáy và mép phải (thân ngựa bị cắt sẵn ở mép phải); cửa sổ dẹt hơn 16:9 thì phần dư bên trái là nền hồng nối dài. Khách đã từ chối: cắt đáy cảnh, tách từng hình cho trượt ngang, giữ khối giữa rồi đẩy hai vòng ra hai bên.
-- Khách đã từ chối ba cách sau, đừng làm lại: thu đều theo chiều cao rồi canh giữa (dư hai biên), phóng đều theo bề rộng (tràn, phải cuộn), để các hình ở trang chủ rời xa nhau, cắt đáy cảnh trang chủ.
+- Cảnh múa rối trong `HeroSection` là **một ảnh liền, đúng nguyên bố cục PDF** (khách chốt 23/12/2026). Cô múa quạt phải phủ lên vòng vàng trái và vòng hồng, rối đánh trống phủ lên vòng phải. Logo và lời chào đi cùng cảnh. Cửa sổ 16:9 trùng khít thiết kế. Cửa sổ dẹt hơn (trình duyệt thường khoảng 2,1:1): cảnh vẫn **kín bề ngang, không dư nền bên trái** (khách chốt 23/12/2026); bù bằng cách thu gọn header, thu nhẹ logo, và cho cảnh lấn xuống đáy tối thiểu (`--sink`, khoảng 4% ở cửa sổ của khách). Chỉ màn hình siêu rộng (trên 2,17:1) mới nối dài nền hồng bên trái. Khách đã từ chối: cắt đáy nhiều (15%), dư nền bên trái, tách từng hình cho trượt ngang, giữ khối giữa rồi đẩy hai vòng ra hai bên.
+- Khách đã từ chối các cách sau, đừng làm lại: thu đều theo chiều cao rồi canh giữa (dư hai biên), phóng đều theo bề rộng (tràn, phải cuộn), để các hình ở trang chủ rời xa nhau.
 - `AboutSection` khác thiết kế theo yêu cầu của khách: đoạn "Thông qua ba mạch" thẳng mép phải áp phích Bóng Sắc, cột chữ Bóng Sắc thẳng mép trái áp phích Bóng Thiêng, Bóng Thiêng dời sang phải.
 - Khách muốn chữ ngắt dòng y như thiết kế trên desktop: dùng `<Lines of={[...]} />`, mỗi phần tử là một dòng, không để tự xuống dòng. Trình duyệt có thể ép cỡ chữ tối thiểu (máy khách khoảng 16px), nên chừa chỗ cho chữ to hơn dự tính.
 - Chữ không bao giờ dưới 13px, kể cả khi thiết kế nhỏ hơn ở cửa sổ đó.
@@ -38,11 +38,11 @@ paths:
 - PDF ghi mọi độ đậm là "Montserrat-Thin". Độ đậm thật, suy từ bề rộng dòng: tiêu đề 600 (HẠNG MỤC và VỀ CHÚNG TÔI giãn chữ 0.026em), nội dung 400, tiêu đề chân trang 700, nhãn ("Nội dung tham dự:", "Hotline / Zalo:") 600. Mô tả ở Hạng mục dùng Quicksand 400 (`--font-rounded`).
 - Đổi từ đường chân chữ trong PDF sang mép trên của dòng CSS: `y = chân − chiều cao dòng / 2 − k × cỡ chữ`, với k = 0,3585 (Montserrat) hoặc 0,375 (Quicksand).
 - Màu: `--pink` #ed1a71, `--cream-warm` #fff5eb, `--yellow` #f7e104. Trang 1 dùng nền `--cream`, hơi khác.
-- Menu ghi "Hạng mục" (PDF ghi "NỘI DUNG") và lời chào trang chủ (PDF là Lorem ipsum) là chữ do khách tự sửa, giữ nguyên.
+- Lời chào trang chủ theo ảnh khách chốt `image/page1/*.jpg` (PDF còn là Lorem ipsum), nhưng **font là Montserrat 400** cỡ 20, không theo font trong ảnh: người thiết kế báo ảnh để sai font (23/12/2026). **Mục thứ ba của menu luôn ghi "Hạng mục"** (khách chốt 23/12/2026), dù ảnh và PDF ghi "NỘI DUNG": phải trùng với tiêu đề của phần đó. Đừng đổi lại theo thiết kế.
 
 ## Header
 
-- Đầu trang: header đúng như PDF trang 1, nằm trong trang, không cố định.
+- Đầu trang: header theo **ảnh khách chốt** `image/page1/*.jpg` (23/12/2026), không theo PDF trang 1: bỏ logo Vọng Bóng bên trái, hai logo đơn vị to hơn và dời trái, khung menu dời trái 27 đơn vị. Nằm trong trang, không cố định.
 - Giữa trang: thanh gọn nền kem, **ẩn khi cuộn xuống, hiện khi cuộn lên** (khách chốt 23/12/2026; không có trong thiết kế). Bấm menu thì thanh ẩn luôn, để không che đầu phần vừa tới. Đừng đổi thành thanh cố định: mỗi phần vừa khít một màn hình nên sẽ bị che.
 - Mục tô hồng là phần đang xem khi cuộn, không theo đường dẫn. Thêm section mới thì thêm vào `NAV_ITEMS` trong `Header.tsx`, đúng thứ tự trên trang.
 - Muốn dính theo màn hình thì dùng `position: sticky`, không dùng `fixed`: `#root` là container nên một số trình duyệt cho `fixed` bám theo `#root`.

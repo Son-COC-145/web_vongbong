@@ -3,9 +3,19 @@ import logo960 from '../assets/home/logo-vong-bong-960.webp'
 import scene1310 from '../assets/home/scene-1310.webp'
 import scene2620 from '../assets/home/scene-2620.webp'
 import scene3930 from '../assets/home/scene-3930.webp'
+import { Lines } from '../components/Lines'
 import { HeroIntro } from './HeroIntro'
 import styles from './HeroSection.module.css'
 import { useHeroIntro } from './useHeroIntro'
+
+const INTRO = [
+  'Chào mừng bạn đến với VỌNG BÓNG – nơi những',
+  'dấu ấn văn hóa từ quá khứ gặp gỡ nhịp sống hiện',
+  'tại. Cùng khám phá, cảm nhận và lưu giữ những',
+  'vẻ đẹp nghệ thuật truyền thống Việt Nam. Hãy',
+  'cùng chúng tôi tìm về những giá trị xưa trong',
+  'một diện mạo mới!',
+]
 
 export function HeroSection() {
   const { phase, heroRef, finish } = useHeroIntro()
@@ -24,9 +34,7 @@ export function HeroSection() {
           />
         </h1>
         <p className={styles.intro}>
-          Chào mừng bạn đến với VỌNG BÓNG – nơi những dấu ấn văn hóa từ quá khứ gặp gỡ nhịp sống hiện
-          tại. Cùng khám phá, cảm nhận và lưu giữ những vẻ đẹp nghệ thuật truyền thống Việt Nam. Hãy
-          cùng chúng tôi tìm về những giá trị xưa trong một&nbsp;diện mạo mới!
+          <Lines of={INTRO} />
         </p>
       </div>
 
