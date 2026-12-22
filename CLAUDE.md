@@ -38,6 +38,6 @@ Website giới thiệu sự kiện trình diễn nghệ thuật VỌNG BÓNG. Re
 ## Chưa chốt với khách
 
 - Khung Trailer trong thiết kế để trống, chưa có video.
-- Mã vé ở trang đặt vé đang chép nguyên văn PDF: VB "BN - 01", VIP 1 và VIP 2 cùng "BT — 003", trong khi hình quạt vé ghi VB "BT — 003", VIP 1 "BS — 003", VIP 2 "BT — 003". (Hạng vé đã chốt: xanh VB, hồng VIP 1, vàng VIP 2.)
+- Hạng vé và mã vé đã chốt theo hình quạt vé: xanh VB "BT — 003", hồng VIP 1 "BS — 003", vàng VIP 2 "BT — 003". VB và VIP 2 trùng mã ngay trong hình, chưa rõ có chủ ý không.
 - Các mục Trợ giúp và Điều khoản chưa có nơi để dẫn tới, nên đang là chữ thường.
 - Logo cam ngoài cùng bên trái là của đơn vị nào (`alt` đang ghi tạm "Logo đơn vị đồng hành" trong `Header.tsx`).

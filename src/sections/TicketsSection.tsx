@@ -8,12 +8,12 @@ import board from '../components/artboard.module.css'
 import { Lines } from '../components/Lines'
 import styles from './TicketsSection.module.css'
 
-// Hạng vé theo hình quạt vé (khách chốt; PDF ghi cả ba là "VP"). Mã vé chép nguyên văn từ PDF.
+// Hạng vé và mã vé theo hình quạt vé (khách chốt), không theo phần chữ của PDF.
 const TICKETS = [
   {
     id: 'green',
     tier: 'VB',
-    code: 'BN - 01',
+    code: 'BT — 003',
     includes: ['Thưởng thức trình diễn', 'nghệ thuật'],
     inline: true,
     image: ticketGreen,
@@ -23,7 +23,7 @@ const TICKETS = [
   {
     id: 'pink',
     tier: 'VIP 1',
-    code: 'BT — 003',
+    code: 'BS — 003',
     includes: ['Trình diễn nghệ thuật', 'Không gian Văn hóa'],
     image: ticketPink,
     height: 410,
