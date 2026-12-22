@@ -10,8 +10,17 @@ import spacePainting from '../assets/program/space-painting-600.webp'
 import spacePuppets from '../assets/program/space-puppets-600.webp'
 import workshop1200 from '../assets/program/workshop-1200.webp'
 import workshop600 from '../assets/program/workshop-600.webp'
+import lutePlayerFull from '../assets/program/full/lute-player.webp'
+import performanceFull from '../assets/program/full/performance.webp'
+import spaceConcertFull from '../assets/program/full/space-concert.webp'
+import spaceGalleryFull from '../assets/program/full/space-gallery.webp'
+import spaceLanternsFull from '../assets/program/full/space-lanterns.webp'
+import spacePaintingFull from '../assets/program/full/space-painting.webp'
+import spacePuppetsFull from '../assets/program/full/space-puppets.webp'
+import workshopFull from '../assets/program/full/workshop.webp'
 import board from '../components/artboard.module.css'
 import { Lines } from '../components/Lines'
+import { ZoomImage } from '../components/ZoomImage'
 import styles from './ProgramSection.module.css'
 
 const PERFORMANCE = ['Nét đẹp, bóng hình', 'Hà thành xưa qua', 'các tiết mục biểu', 'diễn chuyên nghiệp']
@@ -54,7 +63,8 @@ export function ProgramSection() {
       </svg>
 
       <h2 className={`${board.place} ${styles.title}`}>Hạng mục</h2>
-      <img
+      <ZoomImage
+        full={lutePlayerFull}
         className={`${board.place} ${styles.lutePlayer}`}
         src={lutePlayer1200}
         srcSet={`${lutePlayer600} 600w, ${lutePlayer1200} 1200w`}
@@ -66,7 +76,8 @@ export function ProgramSection() {
       />
 
       <article className={styles.performance}>
-        <img
+        <ZoomImage
+          full={performanceFull}
           className={`${board.place} ${styles.performanceImage}`}
           src={performance1440}
           srcSet={`${performance720} 720w, ${performance1440} 1440w`}
@@ -85,7 +96,8 @@ export function ProgramSection() {
       </article>
 
       <article className={styles.workshop}>
-        <img
+        <ZoomImage
+          full={workshopFull}
           className={`${board.place} ${styles.workshopImage}`}
           src={workshop1200}
           srcSet={`${workshop600} 600w, ${workshop1200} 1200w`}
@@ -116,13 +128,13 @@ export function ProgramSection() {
         </div>
         <div className={styles.photos}>
           <div>
-            <Photo className={styles.lanterns} src={spaceLanterns} height={606} alt="Trần treo đèn lồng kính" />
-            <Photo className={styles.gallery} src={spaceGallery} height={612} alt="Khách xem dãy tranh treo tường" />
+            <Photo className={styles.lanterns} src={spaceLanterns} full={spaceLanternsFull} height={606} alt="Trần treo đèn lồng kính" />
+            <Photo className={styles.gallery} src={spaceGallery} full={spaceGalleryFull} height={612} alt="Khách xem dãy tranh treo tường" />
           </div>
           <div>
-            <Photo className={styles.puppets} src={spacePuppets} height={397} alt="Bốn con rối trên sân khấu" />
-            <Photo className={styles.concert} src={spaceConcert} height={408} alt="Khán giả ngồi nghe hát trong phòng" />
-            <Photo className={styles.painting} src={spacePainting} height={399} alt="Khách ngắm bức tranh tròn" />
+            <Photo className={styles.puppets} src={spacePuppets} full={spacePuppetsFull} height={397} alt="Bốn con rối trên sân khấu" />
+            <Photo className={styles.concert} src={spaceConcert} full={spaceConcertFull} height={408} alt="Khán giả ngồi nghe hát trong phòng" />
+            <Photo className={styles.painting} src={spacePainting} full={spacePaintingFull} height={399} alt="Khách ngắm bức tranh tròn" />
           </div>
         </div>
       </article>
@@ -130,6 +142,8 @@ export function ProgramSection() {
   )
 }
 
-function Photo({ className, src, height, alt }: { className: string; src: string; height: number; alt: string }) {
-  return <img className={`${board.place} ${className}`} src={src} width={600} height={height} loading="lazy" alt={alt} />
+type PhotoProps = { className: string; src: string; full: string; height: number; alt: string }
+
+function Photo({ className, ...photo }: PhotoProps) {
+  return <ZoomImage className={`${board.place} ${className}`} width={600} loading="lazy" {...photo} />
 }

@@ -1,0 +1,86 @@
+.lightbox {
+  --pad: clamp(16px, 3vmin, 32px);
+  /* Điện thoại: chừa trên dưới để nút đóng không che ảnh cao như tấm vé */
+  --pad-y: 76px;
+
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  cursor: zoom-out;
+  /* Điện thoại: vẫn chụm hai ngón để xem kỹ hơn, nhưng không cuộn trang phía sau */
+  touch-action: pinch-zoom;
+}
+
+.lightbox::backdrop {
+  background: none;
+}
+
+.cream {
+  --shade: var(--cream-warm);
+  --accent: var(--pink);
+}
+
+.pink {
+  --shade: var(--pink);
+  --accent: var(--cream-warm);
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+  background: var(--shade);
+}
+
+/* Lớn hết mức mà vẫn thấy trọn ảnh */
+.image {
+  position: relative;
+  width: min(100vw - 2 * var(--pad), (100svh - 2 * var(--pad-y)) * var(--ratio));
+  max-width: none;
+  height: auto;
+  aspect-ratio: var(--ratio);
+  object-fit: cover;
+}
+
+@media (min-width: 700px) {
+  .lightbox {
+    --pad-y: var(--pad);
+  }
+}
+
+.close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 2px solid var(--accent);
+  border-radius: 8px;
+  background: var(--shade);
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.close:focus-visible {
+  outline-color: var(--accent);
+}
+
+.close svg {
+  width: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 2.4;
+}

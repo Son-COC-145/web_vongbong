@@ -14,3 +14,4 @@ paths:
 - `image/web.pdf` vượt giới hạn 100 MB mỗi file của GitHub. Hỏi khách trước khi đưa vào git.
 - `src/assets/home/scene-*.webp` (cảnh múa rối) tạo bằng `.claude/skills/new-page/scripts/hero-scene.py`, không ghép tay từ PNG hay ảnh nhúng: PDF trộn màu CMYK và có khung cắt, ghép lại sẽ sai màu vòng vàng và lộ phần ngựa bị che. Phần nền hồng 700 đơn vị bên trái là vẽ thêm, không có trong PDF. Script cũng xuất các lớp rời `home/intro/*-{small,large}.webp` cho hiệu ứng mở trang và in ra toạ độ để chép vào `HeroIntro.module.css`.
 - Hai logo đơn vị được tách nền từ `web 3.png`.
+- Bản lớn để phóng to nằm ở `src/assets/<trang>/full/`, tạo bằng `.claude/skills/new-page/scripts/export-full.py`. Phải cùng khung cắt với ảnh nhỏ (script tự so và in độ lệch), nếu không lúc phóng to hình sẽ giật. Ba vé được xoay đứng để đọc được chữ.

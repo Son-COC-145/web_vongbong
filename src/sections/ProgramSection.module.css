@@ -157,6 +157,8 @@
     --fy: 1;
 
     z-index: 1;
+    /* Bỏ góc phải trong suốt, để trỏ và bấm được cụm ảnh trải nghiệm nằm phía sau */
+    clip-path: polygon(-5% -5%, 105% -5%, 105% 28%, 83% 31%, 83% 105%, -5% 105%);
   }
 
   .performanceImage {

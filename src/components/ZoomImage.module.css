@@ -1,0 +1,30 @@
+.zoomable {
+  cursor: zoom-in;
+  transition:
+    scale 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+    filter 0.35s ease;
+}
+
+.zoomable:focus-visible {
+  scale: 1.05;
+  filter: contrast(1.12) saturate(1.2);
+}
+
+/* Màn hình cảm ứng không có trỏ chuột, tránh ảnh bị kẹt ở trạng thái nổi sau khi chạm */
+@media (hover: hover) {
+  .zoomable:hover {
+    scale: 1.05;
+    filter: contrast(1.12) saturate(1.2) drop-shadow(0 8px 14px rgb(60 0 30 / 28%));
+  }
+}
+
+/* Bản lớn bay ra từ chính chỗ này */
+.zoomable[data-open='true'] {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zoomable {
+    transition: none;
+  }
+}

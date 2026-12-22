@@ -33,6 +33,14 @@ paths:
 - `useHeroIntro` ghi trạng thái vào `<html data-intro="loading | playing">`, xong thì gỡ. Không chạy khi vào thẳng một phần (`/#dat-ve`), khi máy bật giảm chuyển động, hoặc khi ảnh tải quá 3 giây.
 - `visual-check` bật giảm chuyển động nên luôn chụp bố cục cuối.
 
+## Phóng to ảnh
+
+- Ảnh ở Giới thiệu, Hạng mục, Đặt vé dùng `<ZoomImage>` thay cho `<img>` (khách yêu cầu 23/12/2026): trỏ chuột thì nổi rõ lên, bấm thì phóng to kín màn hình. Ảnh trang trí (mặt rối, mảng nền) thì không.
+- `ZoomImage` vẫn là đúng một thẻ `<img>`, nhận mọi class của section, nên bố cục không đổi. Hiệu ứng dùng thuộc tính `scale`, đừng dùng `transform` và đừng đổi `z-index` khi trỏ: các hình trong thiết kế chồng nhau có thứ tự.
+- `tone` là màu nền khi phóng to, phải trùng nền của section vì ảnh có bóng và viền trong suốt. `full` là bản lớn, xem `assets.md`.
+- Ảnh có vùng trong suốt nằm đè lên ảnh khác sẽ chặn chuột của ảnh dưới: cắt vùng trống bằng `clip-path` (như cây đàn ở Hạng mục).
+- Đóng bằng cách bấm bất kỳ đâu, phím Esc, hoặc cuộn trang. Không khoá cuộn, vì mất thanh cuộn sẽ làm bố cục nhảy.
+
 ## Chữ và màu theo PDF
 
 - PDF ghi mọi độ đậm là "Montserrat-Thin". Độ đậm thật, suy từ bề rộng dòng: tiêu đề 600 (HẠNG MỤC và VỀ CHÚNG TÔI giãn chữ 0.026em), nội dung 400, tiêu đề chân trang 700, nhãn ("Nội dung tham dự:", "Hotline / Zalo:") 600. Mô tả ở Hạng mục dùng Quicksand 400 (`--font-rounded`).

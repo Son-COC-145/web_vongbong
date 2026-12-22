@@ -10,7 +10,14 @@ import posterSac400 from '../assets/about/poster-sac-400.webp'
 import posterSac800 from '../assets/about/poster-sac-800.webp'
 import posterThieng400 from '../assets/about/poster-thieng-400.webp'
 import posterThieng800 from '../assets/about/poster-thieng-800.webp'
+import figureNgheFull from '../assets/about/full/figure-nghe.webp'
+import figureSacFull from '../assets/about/full/figure-sac.webp'
+import figureThiengFull from '../assets/about/full/figure-thieng.webp'
+import posterNgheFull from '../assets/about/full/poster-nghe.webp'
+import posterSacFull from '../assets/about/full/poster-sac.webp'
+import posterThiengFull from '../assets/about/full/poster-thieng.webp'
 import { Lines } from '../components/Lines'
+import { ZoomImage } from '../components/ZoomImage'
 import styles from './AboutSection.module.css'
 
 // Các mảng dòng chữ ngắt đúng như bản thiết kế trên desktop; màn hình nhỏ hơn thì chữ chảy tự nhiên.
@@ -42,10 +49,11 @@ const LAYERS = [
       'âm nghệ thuật xưa giữa',
       'nhịp sống hôm nay.',
     ],
-    poster: { small: posterNghe400, large: posterNghe800 },
+    poster: { small: posterNghe400, large: posterNghe800, full: posterNgheFull },
     figure: {
       small: figureNghe400,
       large: figureNghe800,
+      full: figureNgheFull,
       height: 745,
       alt: 'Con rối múa quạt áo xanh, đào nương ca trù và hai con rối kéo nhị, đánh trống',
     },
@@ -60,10 +68,11 @@ const LAYERS = [
       'mỹ thuật truyền thống lưu',
       'dấu trong từng đường nét.',
     ],
-    poster: { small: posterSac400, large: posterSac800 },
+    poster: { small: posterSac400, large: posterSac800, full: posterSacFull },
     figure: {
       small: figureSac400,
       large: figureSac800,
+      full: figureSacFull,
       height: 589,
       alt: 'Bốn thiếu nữ múa đèn lồng, hai bên là người gảy đàn nguyệt và người thổi sáo',
     },
@@ -78,10 +87,11 @@ const LAYERS = [
       'tín ngưỡng dân gian được',
       'tiếp nối qua thời gian.',
     ],
-    poster: { small: posterThieng400, large: posterThieng800 },
+    poster: { small: posterThieng400, large: posterThieng800, full: posterThiengFull },
     figure: {
       small: figureThieng400,
       large: figureThieng800,
+      full: figureThiengFull,
       height: 900,
       alt: 'Cô đồng trong trang phục hầu đồng bên ngựa giấy và lầu vàng mã',
     },
@@ -119,7 +129,9 @@ export function AboutSection() {
           <ul className={styles.posters}>
             {LAYERS.map(({ id, title, poster }) => (
               <li key={id}>
-                <img
+                <ZoomImage
+                  full={poster.full}
+                  tone="pink"
                   src={poster.large}
                   srcSet={`${poster.small} 400w, ${poster.large} 800w`}
                   sizes="(min-width: 1100px) 16vw, (min-width: 700px) 30vw, 62vw"
@@ -155,7 +167,8 @@ export function AboutSection() {
                     <Lines of={lines} />
                   </p>
                 </div>
-                <img
+                <ZoomImage
+                  full={figure.full}
                   src={figure.large}
                   srcSet={`${figure.small} 400w, ${figure.large} 800w`}
                   sizes="(min-width: 1100px) 20vw, (min-width: 700px) 30vw, 80vw"
