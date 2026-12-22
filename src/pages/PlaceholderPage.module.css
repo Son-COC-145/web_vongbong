@@ -1,0 +1,17 @@
+.page {
+  display: grid;
+  gap: 16px;
+  place-content: center;
+  justify-items: center;
+  min-height: calc(100svh - 72px);
+  padding: 24px;
+  font-size: 18px;
+  text-align: center;
+}
+
+.page h1 {
+  color: var(--pink);
+  font-family: var(--font-display);
+  font-size: clamp(32px, 6vw, 64px);
+  line-height: 1.15;
+}

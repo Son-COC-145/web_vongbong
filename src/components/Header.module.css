@@ -1,0 +1,136 @@
+.header {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+}
+
+.logos {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.partner,
+.area75 {
+  width: auto;
+  height: 36px;
+}
+
+.toggle {
+  display: grid;
+  gap: 5px;
+  place-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid var(--pink);
+  border-radius: 8px;
+  background: var(--cream);
+  cursor: pointer;
+}
+
+.toggle span {
+  width: 20px;
+  height: 2px;
+  background: var(--pink);
+  transition:
+    transform 0.2s,
+    opacity 0.2s;
+}
+
+.toggle[aria-expanded='true'] span:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.toggle[aria-expanded='true'] span:nth-child(2) {
+  opacity: 0;
+}
+
+.toggle[aria-expanded='true'] span:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+.nav {
+  position: absolute;
+  top: calc(100% - 4px);
+  right: 20px;
+  left: 20px;
+  display: none;
+  padding: 8px 20px;
+  border: 2px solid var(--pink);
+  border-radius: 8px;
+  background: var(--cream);
+  font-family: var(--font-display);
+  font-size: 16px;
+}
+
+.nav[data-open='true'] {
+  display: block;
+}
+
+.nav ul {
+  list-style: none;
+}
+
+.nav a {
+  display: block;
+  padding: 12px 0;
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+
+.nav a:hover,
+.nav a[aria-current='page'] {
+  color: var(--pink-deep);
+}
+
+/* Bố cục desktop: đặt theo toạ độ của bản thiết kế */
+@media (min-width: 1100px) and (min-aspect-ratio: 5/4) {
+  .header {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    align-items: flex-start;
+    width: calc(1256 * var(--u));
+    padding: calc(21 * var(--u)) calc(64 * var(--u)) 0 calc(89 * var(--u));
+    translate: -50% 0;
+  }
+
+  .logos {
+    gap: calc(119 * var(--u));
+    padding-top: calc(15.5 * var(--u));
+  }
+
+  .partner,
+  .area75 {
+    height: calc(31 * var(--u));
+  }
+
+  .toggle {
+    display: none;
+  }
+
+  .nav {
+    position: static;
+    display: block;
+    width: calc(727 * var(--u));
+    height: calc(52 * var(--u));
+    padding: 0 calc(18 * var(--u)) 0 calc(22 * var(--u));
+    border-radius: calc(8 * var(--u));
+    background: none;
+    font-size: max(13px, calc(14.5 * var(--u)));
+  }
+
+  .nav ul {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 100%;
+    padding-top: calc(3 * var(--u));
+  }
+}

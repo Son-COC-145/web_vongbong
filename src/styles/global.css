@@ -1,0 +1,54 @@
+:root {
+  --cream: #fff9ef;
+  --pink: #ed1771;
+  --pink-deep: #c80d5b;
+  --ink: #111;
+
+  --font-display: 'Montserrat Variable', sans-serif;
+  --font-body: 'Source Sans 3 Variable', sans-serif;
+
+  /* 1 đơn vị thiết kế: bản thiết kế gốc rộng 1256 × cao 706.
+     Dùng cqw thay vw để không tính bề rộng thanh cuộn. */
+  --u: 100cqw / 1256;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  container-type: inline-size;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+}
+
+h1,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--pink);
+  outline-offset: 4px;
+  border-radius: 2px;
+}

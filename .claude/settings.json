@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(npm run build)",
+      "Bash(npm run lint)",
+      "Bash(npm run typecheck)",
+      "Bash(node .claude/skills/visual-check/scripts/visual-check.mjs *)",
+      "Bash(node .claude/skills/new-page/scripts/inspect-layers.mjs *)",
+      "Bash(node .claude/skills/new-page/scripts/fit-layer.mjs *)",
+      "Bash(node .claude/skills/new-page/scripts/export-webp.mjs *)"
+    ],
+    "deny": ["Edit(/image/**)"]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/lint-file.mjs"],
+            "timeout": 30,
+            "statusMessage": "Đang lint file vừa sửa"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/check-on-stop.mjs"],
+            "timeout": 90,
+            "statusMessage": "Đang kiểm tra kiểu và lint"
+          }
+        ]
+      }
+    ]
+  }
+}
