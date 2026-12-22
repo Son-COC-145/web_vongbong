@@ -21,6 +21,7 @@ Website giới thiệu sự kiện trình diễn nghệ thuật VỌNG BÓNG. Re
   | 4 | `TrailerSection` | `hoat-dong` |
   | 5 | `TicketsSection` | `dat-ve` |
   | 6 | `ContactFooter` | `lien-he` |
+- `src/booking/`: cửa sổ đặt vé (mô phỏng, không gửi đơn) và dữ liệu hạng vé, giá vé.
 - `src/sections/`: các section. `src/components/`: phần dùng chung.
 - `src/router.tsx`: đường dẫn riêng như `/dat-ve` chuyển về đúng section. `PlaceholderPage` chỉ còn dùng cho trang không tồn tại.
 - `src/styles/global.css`: màu, font, đơn vị `--u`.
@@ -37,6 +38,8 @@ Website giới thiệu sự kiện trình diễn nghệ thuật VỌNG BÓNG. Re
 
 ## Chưa chốt với khách
 
+- **Giá vé đang là giá tạm** (VB 100.000đ, VIP 1 200.000đ, VIP 2 300.000đ), khách đồng ý dùng tạm 23/12/2026. Phải thay bằng giá thật trong `src/booking/tickets.ts` trước khi nộp.
+- Ba ngày 07, 08, 09.01.2027 bán riêng từng ngày và tối đa 10 vé mỗi hạng là tự đặt, chưa hỏi khách.
 - Khung Trailer trong thiết kế để trống, chưa có video.
 - Hạng vé và mã vé đã chốt theo hình quạt vé: xanh VB "BT — 003", hồng VIP 1 "BS — 003", vàng VIP 2 "BT — 003". VB và VIP 2 trùng mã ngay trong hình, chưa rõ có chủ ý không.
 - Các mục Trợ giúp và Điều khoản chưa có nơi để dẫn tới, nên đang là chữ thường.

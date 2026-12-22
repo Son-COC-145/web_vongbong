@@ -41,6 +41,15 @@ paths:
 - Ảnh có vùng trong suốt nằm đè lên ảnh khác sẽ chặn chuột của ảnh dưới: cắt vùng trống bằng `clip-path` (như cây đàn ở Hạng mục).
 - Đóng bằng cách bấm bất kỳ đâu, phím Esc, hoặc cuộn trang. Không khoá cuộn, vì mất thanh cuộn sẽ làm bố cục nhảy.
 
+## Đặt vé
+
+- Khách chốt 23/12/2026: nút "Đặt vé" dưới tiêu đề trang 5 mở **cửa sổ đè lên trang** (`src/booking/`), ba bước: chọn ngày và số lượng, thông tin và cách thanh toán, kiểm tra rồi chốt. Trang 5 không thêm gì khác ngoài nút này.
+- Là **bản mô phỏng**: không gửi đơn, không lưu thông tin, không thu tiền. Khách đã bỏ các câu báo điều này trên giao diện (23/12/2026), đừng thêm lại. Nếu đưa web cho người ngoài dùng thật thì phải nhắc khách. Không thêm số tài khoản hay mã QR giả.
+- Bước 3 là **kiểm tra lại đơn**: vẫn quay lại sửa được. Chỉ nút "Hoàn tất đặt vé" ở bước này mới chốt đơn và cấp mã. Chốt rồi thì khoá hết, chỉ còn nút "Đóng"; mở lại là đơn mới (khách chốt 23/12/2026).
+- Tên bước ở phía trên bấm được để chuyển thẳng khi đã mở khoá: "Thông tin" cần ít nhất một vé, "Xác nhận" cần thêm thông tin hợp lệ. Bấm tên bước không bao giờ được chốt đơn.
+- Hình dáng theo tấm vé trong thiết kế: thân hồng, cuống kem, đường xé và khía ở giữa. Trên điện thoại cuống nằm dưới và luôn hiện.
+- Giá, ngày, cách thanh toán và số vé tối đa nằm trong `src/booking/tickets.ts`. Phần Đặt vé trên trang cũng lấy hạng vé từ đây.
+
 ## Chữ và màu theo PDF
 
 - PDF ghi mọi độ đậm là "Montserrat-Thin". Độ đậm thật, suy từ bề rộng dòng: tiêu đề 600 (HẠNG MỤC và VỀ CHÚNG TÔI giãn chữ 0.026em), nội dung 400, tiêu đề chân trang 700, nhãn ("Nội dung tham dự:", "Hotline / Zalo:") 600. Mô tả ở Hạng mục dùng Quicksand 400 (`--font-rounded`).
