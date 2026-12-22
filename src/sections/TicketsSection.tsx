@@ -8,10 +8,11 @@ import board from '../components/artboard.module.css'
 import { Lines } from '../components/Lines'
 import styles from './TicketsSection.module.css'
 
-// Tên hạng vé và mã vé chép nguyên văn từ thiết kế.
+// Hạng vé theo hình quạt vé (khách chốt; PDF ghi cả ba là "VP"). Mã vé chép nguyên văn từ PDF.
 const TICKETS = [
   {
     id: 'green',
+    tier: 'VB',
     code: 'BN - 01',
     includes: ['Thưởng thức trình diễn', 'nghệ thuật'],
     inline: true,
@@ -21,6 +22,7 @@ const TICKETS = [
   },
   {
     id: 'pink',
+    tier: 'VIP 1',
     code: 'BT — 003',
     includes: ['Trình diễn nghệ thuật', 'Không gian Văn hóa'],
     image: ticketPink,
@@ -29,6 +31,7 @@ const TICKETS = [
   },
   {
     id: 'yellow',
+    tier: 'VIP 2',
     code: 'BT — 003',
     includes: ['Trình diễn nghệ thuật', 'Không gian Văn hóa', 'Hoạt động trải nghiệm'],
     image: ticketYellow,
@@ -52,7 +55,7 @@ export function TicketsSection() {
         alt="Ba vé VB, VIP 1 và VIP 2 xoè hình quạt, mỗi vé có mã QR"
       />
 
-      {TICKETS.map(({ id, code, includes, inline, image, height, alt }) => (
+      {TICKETS.map(({ id, tier, code, includes, inline, image, height, alt }) => (
         <article key={id} className={`${styles.ticket} ${styles[id]}`}>
           <img
             className={`${board.place} ${styles.face}`}
@@ -63,7 +66,7 @@ export function TicketsSection() {
             alt=""
           />
           <div className={`${board.place} ${styles.text}`}>
-            <h3>Hạng vé VP:</h3>
+            <h3>Hạng vé {tier}:</h3>
             <p>Mã vé: {code}</p>
             <h4>Nội dung tham dự:</h4>
             <p className={inline ? styles.sentence : styles.list}>
