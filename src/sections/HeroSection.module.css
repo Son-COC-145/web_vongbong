@@ -1,17 +1,38 @@
-/* Điện thoại: logo → lời chào → hai cụm hình xếp dọc */
+/* Cảnh múa rối là một ảnh liền, đúng nguyên bố cục PDF trang 1 (1920 × 1080), luôn bám đáy và mép phải.
+   Ảnh có thêm 700 đơn vị nền hồng bên trái khung thiết kế, chỉ lộ ra khi cửa sổ dẹt hơn 16:9.
+     --s: 1 đơn vị PDF của cảnh */
+
+/* Điện thoại và máy tính bảng: vừa một màn hình, logo và lời chào ở trên, cảnh ở đáy.
+   Màn hình ngang thấp (iPad nằm) thì cảnh thu nhẹ theo chiều cao để không tụt khỏi màn hình. */
 .hero {
+  --s: max(0.93 * 100cqw / 1920, min(100cqw / 1920, 60svh / 934));
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh - 72px);
+  padding-bottom: calc(934 * var(--s));
   overflow: hidden;
+}
+
+.scene {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: calc(2620 * var(--s));
+  max-width: none;
 }
 
 .content {
   display: grid;
-  gap: 24px;
+  gap: 20px;
   justify-items: center;
-  padding: 16px 24px 28px;
+  margin-block: auto;
+  padding: 8px 24px 20px;
 }
 
 .logo {
-  width: min(64vw, 260px);
+  width: min(72vw, 36svh);
 }
 
 .intro {
@@ -21,118 +42,64 @@
   text-wrap: pretty;
 }
 
-.scene {
-  display: flex;
-  flex-direction: column-reverse;
-}
-
-.left,
-.right {
-  width: 100%;
-  height: auto;
-}
-
-/* Đế trống trong ảnh thò xuống dưới mép cảnh 13/730 bề rộng */
-.right {
-  margin-bottom: calc(-13 / 730 * 100%);
-}
-
-/* Máy tính bảng: hai cụm hình ghép lại thành một cảnh như bản thiết kế */
 @media (min-width: 700px) {
-  .hero {
-    display: flex;
-    flex-direction: column;
-    min-height: calc(100svh - 72px);
-  }
-
   .content {
     grid-template-columns: auto minmax(0, 24em);
     gap: 48px;
     align-items: center;
     justify-content: center;
-    margin-block: auto;
   }
 
-  .scene {
-    position: relative;
-    display: block;
-    height: calc(606 * var(--u));
+  .logo {
+    width: min(36vw, 36svh);
   }
 
-  .left,
-  .right {
-    position: absolute;
-    max-width: none;
-    margin: 0;
-  }
-
-  /* Lấn ra 1px để không lộ viền răng cưa của ảnh ở mép màn hình */
-  .left {
-    bottom: -1px;
-    left: -1px;
-    width: calc(679 * var(--u));
-  }
-
-  .right {
-    right: -2px;
-    bottom: calc(-13 * var(--u) - 1px);
-    width: calc(730 * var(--u));
+  .intro {
+    font-size: 18px;
   }
 }
 
-/* Desktop: vừa khít một màn hình. Ở tỉ lệ 16:9 trùng khớp bản thiết kế; màn hình dẹt hơn thì
-   cụm hình lớn hơn chữ (--s > --u), nên logo và lời chào dịch lên, sang phải để nhường chỗ. */
+/* Desktop: vừa khít một màn hình, cửa sổ 16:9 trùng khớp PDF.
+   Cửa sổ dẹt hơn: cả bố cục giữ nguyên tỉ lệ, bám đáy và mép phải; phần dư bên trái là nền hồng nối dài.
+   Khi phần dư đủ rộng (240 đơn vị) để cây đàn đứng bên phải logo góc trái, cảnh được phóng thêm tối đa 5%. */
 @media (min-width: 1100px) and (min-aspect-ratio: 5/4) {
   .hero {
-    position: relative;
-    display: block;
-    --lift: 130 * (var(--s) - var(--u));
+    --h: 100svh / 1080;
+    --s: min(100cqw / 1920, max(var(--h), min(1.05 * var(--h), (100cqw - 240 * var(--h)) / 1920)));
 
+    display: block;
     height: 100svh;
     min-height: 0;
+    padding: 0;
   }
 
   .content {
     position: absolute;
-    top: 0;
-    left: 0;
+    right: 0;
+    bottom: 0;
     z-index: 1;
     display: block;
-    width: 100%;
+    width: calc(1920 * var(--s));
+    height: calc(1080 * var(--s));
+    margin: 0;
     padding: 0;
   }
 
   .logo {
     position: absolute;
-    top: calc(126 * var(--u) - var(--lift));
-    left: calc(473 * var(--w));
-    width: calc(230 * var(--u));
+    top: calc(192.6 * var(--s));
+    left: calc(723 * var(--s));
+    width: calc(351.6 * var(--s));
   }
 
   .intro {
     position: absolute;
-    top: calc(123 * var(--u) - var(--lift));
-    left: calc(100cqw - 482 * var(--s) + var(--lift));
-    width: max(290px, calc(303 * var(--u)));
+    top: calc(188 * var(--s));
+    left: calc(1183 * var(--s));
+    width: max(290px, calc(463.2 * var(--s)));
     max-width: none;
-    font-size: max(14px, calc(14.8 * var(--u)));
+    font-size: max(14px, calc(22.6 * var(--s)));
     line-height: 1.245;
     text-wrap: wrap;
-  }
-
-  .scene {
-    position: absolute;
-    inset: 0;
-    height: auto;
-  }
-
-  .left {
-    bottom: calc(-154 * (var(--s) - var(--u)) - 1px);
-    width: calc(679 * var(--s));
-  }
-
-  .right {
-    bottom: calc(-154 * (var(--s) - var(--u)) - 13 * var(--s) - 1px);
-    width: calc(730 * var(--s));
   }
 }

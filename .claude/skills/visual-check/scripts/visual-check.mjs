@@ -1,6 +1,7 @@
 // Chụp một trang ở nhiều cỡ màn hình, bắt lỗi giao diện thường gặp, và so với ảnh thiết kế nếu có.
-// Dùng: node visual-check.mjs [/duong-dan] [--sizes 1256x706,390x844] [--design image/page2/thiet-ke.jpg] [--section #gioi-thieu] [--url http://localhost:5173]
+// Dùng: node visual-check.mjs [/duong-dan] [--sizes 1917x912,390x844] [--design .visual/pdf/trang-2.png] [--section #gioi-thieu] [--min-font 16] [--url http://localhost:5173]
 // --section: chỉ so thiết kế với một phần của trang, vì trang chủ ghép từ nhiều bản thiết kế.
+// --min-font: giả lập trình duyệt ép cỡ chữ tối thiểu, như máy của khách.
 // Ảnh nằm trong .visual/. Thoát với mã 1 nếu phát hiện lỗi.
 import { existsSync, mkdirSync } from 'node:fs'
 import path from 'node:path'
@@ -8,10 +9,12 @@ import { parseArgs } from 'node:util'
 import puppeteer from 'puppeteer-core'
 import sharp from 'sharp'
 
-const DEFAULT_SIZES = '1917x912,1366x650,1100x800,1024x768,820x1180,390x844'
+const DEFAULT_SIZES = '1920x1080,1917x912,1366x650,1280x600,1100x800,1024x768,820x1180,390x844,360x640'
+// Khung vẽ của web.pdf rộng 1920, so ở đúng cỡ này thì không phải co giãn ảnh nào.
+const DESIGN_WIDTH = 1920
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { sizes: { type: 'string' }, design: { type: 'string' }, section: { type: 'string' }, url: { type: 'string' } },
+  options: { sizes: { type: 'string' }, design: { type: 'string' }, section: { type: 'string' }, 'min-font': { type: 'string' }, url: { type: 'string' } },
 })
 // Git Bash trên Windows đổi "/gioi-thieu" thành "C:/Program Files/Git/gioi-thieu", nên chỉ lấy phần cuối.
 const route = `/${(positionals[0] ?? '/').replace(/^[A-Za-z]:\/.*?\/Git(\/|$)/, '').replace(/^\/+/, '')}`
@@ -35,7 +38,8 @@ if (!(await isProjectServer(base))) {
 }
 
 async function launch() {
-  const options = { headless: true, ignoreDefaultArgs: ['--hide-scrollbars'] }
+  const args = values['min-font'] ? [`--blink-settings=minimumFontSize=${values['min-font']}`] : []
+  const options = { headless: true, args, ignoreDefaultArgs: ['--hide-scrollbars'] }
   if (process.env.CHROME_PATH) return puppeteer.launch({ ...options, executablePath: process.env.CHROME_PATH })
   try {
     return await puppeteer.launch({ ...options, channel: 'chrome' })
@@ -96,7 +100,7 @@ try {
           if (Math.abs(height - innerHeight) > 1) list.push(`section "${section.id || section.className}" cao ${Math.round(height)}px, màn hình ${innerHeight}px`)
         }
       }
-      for (const element of document.querySelectorAll('p, a, li, button, h1, h2, h3')) {
+      for (const element of document.querySelectorAll('p, a, li, button, h1, h2, h3, h4')) {
         if (!element.innerText?.trim() || !element.getClientRects().length) continue
         const text = element.textContent.trim().slice(0, 30)
         // Đo phần chữ thật, vì overflow: hidden khiến chữ bị cắt mà trang không tràn.
@@ -105,11 +109,49 @@ try {
         const box = range.getBoundingClientRect()
         if (box.left < -1 || box.right > root.clientWidth + 1) list.push(`nội dung bị cắt ở mép màn hình: "${text}"`)
         // Section cao đúng một màn hình cũng cắt chữ ở mép trên và dưới.
-        const section = element.closest('section')?.getBoundingClientRect()
+        const section = element.closest('section, footer')?.getBoundingClientRect()
         if (section && (box.top < section.top - 1 || box.bottom > section.bottom + 1)) list.push(`nội dung bị cắt ở mép trên/dưới của section: "${text}"`)
         const fontSize = parseFloat(getComputedStyle(element).fontSize)
         if (fontSize < 13) list.push(`chữ quá nhỏ ${fontSize.toFixed(1)}px: "${text}"`)
       }
+      // Hai khối chữ đè lên nhau: hay gặp khi trình duyệt ép chữ to hơn dự tính.
+      const blocks = [...document.querySelectorAll('main p, main h2, main h3, main h4, footer p, footer li, footer h3, header a')]
+        .filter((element) => element.innerText?.trim() && element.getClientRects().length)
+        .map((element) => {
+          const range = document.createRange()
+          range.selectNodeContents(element)
+          return { element, box: range.getBoundingClientRect(), text: element.textContent.trim().slice(0, 24) }
+        })
+      blocks.forEach((a, index) => {
+        for (const b of blocks.slice(index + 1)) {
+          if (a.element.contains(b.element) || b.element.contains(a.element)) continue
+          const x = Math.min(a.box.right, b.box.right) - Math.max(a.box.left, b.box.left)
+          const y = Math.min(a.box.bottom, b.box.bottom) - Math.max(a.box.top, b.box.top)
+          // Khung dòng chữ cao hơn nét chữ, nên chồng vài px vẫn chưa đè nhau.
+          if (x > 2 && y > 7) list.push(`chữ đè nhau ${Math.round(y)}px: "${a.text}" và "${b.text}"`)
+        }
+      })
+      // Ảnh che chữ: tại các điểm nằm trên chữ, lớp phía trên có phải phần đục của một ảnh không.
+      const context = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true })
+      const isOpaqueAt = (image, x, y) => {
+        const { left, top, width, height } = image.getBoundingClientRect()
+        context.clearRect(0, 0, 1, 1)
+        context.drawImage(image, ((x - left) / width) * image.naturalWidth, ((y - top) / height) * image.naturalHeight, 1, 1, 0, 0, 1, 1)
+        return context.getImageData(0, 0, 1, 1).data[3] > 200
+      }
+      for (const { element, text } of blocks) {
+        element.scrollIntoView({ block: 'center', behavior: 'instant' })
+        const range = document.createRange()
+        range.selectNodeContents(element)
+        const points = [...range.getClientRects()].flatMap((line) => [0.03, 0.25, 0.5, 0.75, 0.97].map((part) => [line.left + part * line.width, line.top + line.height / 2]))
+        const cover = points.flatMap(([x, y]) => {
+          const stack = document.elementsFromPoint(x, y)
+          const own = stack.findIndex((node) => element.contains(node) || node.contains(element))
+          return stack.slice(0, Math.max(own, 0)).filter((node) => node.tagName === 'IMG' && isOpaqueAt(node, x, y))
+        })[0]
+        if (cover) list.push(`ảnh "${cover.alt}" che chữ: "${text}"`)
+      }
+      scrollTo({ top: 0, behavior: 'instant' })
       return list
     })
     problems.push(...found.map((text) => `${size}: ${text}`))
@@ -123,8 +165,9 @@ try {
 
   if (values.design) {
     const meta = await sharp(values.design).metadata()
-    const [width, height] = [1256, Math.round((meta.height * 1256) / meta.width)]
-    await open(width, height)
+    const [width, height] = [DESIGN_WIDTH, Math.round((meta.height * DESIGN_WIDTH) / meta.width)]
+    // Section luôn cao bằng màn hình 16:9, kể cả khi thiết kế của chân trang thấp hơn.
+    await open(width, (DESIGN_WIDTH * 9) / 16)
     await page.addStyleTag({ content: 'html { scrollbar-width: none }' })
     const target = values.section ? await page.$(values.section) : page
     if (!target) throw new Error(`Không tìm thấy phần ${values.section}`)

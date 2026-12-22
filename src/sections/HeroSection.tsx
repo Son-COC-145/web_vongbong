@@ -1,11 +1,8 @@
 import logo480 from '../assets/home/logo-vong-bong-480.webp'
 import logo960 from '../assets/home/logo-vong-bong-960.webp'
-import left1400 from '../assets/home/scene-left-1400.webp'
-import left2200 from '../assets/home/scene-left-2200.webp'
-import left800 from '../assets/home/scene-left-800.webp'
-import right1400 from '../assets/home/scene-right-1400.webp'
-import right2200 from '../assets/home/scene-right-2200.webp'
-import right800 from '../assets/home/scene-right-800.webp'
+import scene1310 from '../assets/home/scene-1310.webp'
+import scene2620 from '../assets/home/scene-2620.webp'
+import scene3930 from '../assets/home/scene-3930.webp'
 import styles from './HeroSection.module.css'
 
 export function HeroSection() {
@@ -16,7 +13,7 @@ export function HeroSection() {
           <img
             src={logo960}
             srcSet={`${logo480} 480w, ${logo960} 960w`}
-            sizes="(min-width: 1100px) 19vw, 260px"
+            sizes="(min-width: 1100px) 19vw, 72vw"
             width={960}
             height={676}
             alt="Vọng Bóng – Sự kiện trình diễn nghệ thuật"
@@ -29,27 +26,16 @@ export function HeroSection() {
         </p>
       </div>
 
-      <div className={styles.scene}>
-        <img
-          className={styles.right}
-          src={right1400}
-          srcSet={`${right800} 800w, ${right1400} 1400w, ${right2200} 2200w`}
-          sizes="(min-width: 700px) 58vw, 100vw"
-          width={1400}
-          height={1124}
-          alt="Các con rối kéo nhị, đánh trống và ngựa trên nền vòng cung hồng, vàng"
-        />
-        <img
-          className={styles.left}
-          src={left1400}
-          srcSet={`${left800} 800w, ${left1400} 1400w, ${left2200} 2200w`}
-          sizes="(min-width: 700px) 54vw, 100vw"
-          width={1400}
-          height={1246}
-          fetchPriority="high"
-          alt="Con rối múa quạt trong tà áo xanh, phía sau là thiếu nữ gảy đàn nguyệt"
-        />
-      </div>
+      <img
+        className={styles.scene}
+        src={scene2620}
+        srcSet={`${scene1310} 1310w, ${scene2620} 2620w, ${scene3930} 3930w`}
+        sizes="137vw"
+        width={2620}
+        height={934}
+        fetchPriority="high"
+        alt="Thiếu nữ gảy đàn nguyệt, con rối múa quạt áo xanh, rối kéo nhị, rối đánh trống và ngựa trên nền vòng cung hồng, vàng"
+      />
     </section>
   )
 }

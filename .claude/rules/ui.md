@@ -7,21 +7,31 @@ paths:
 
 ## Kích thước theo bản thiết kế
 
-- Bản thiết kế rộng 1256 đơn vị. Trên desktop mọi toạ độ, bề rộng, cỡ chữ viết dạng `calc(N * var(--w))`, `--u` hoặc `--s`, với N đo từ bản thiết kế.
-- Đơn vị khai báo ở `src/styles/global.css`: `--w` theo bề rộng, `--u` theo cạnh chật hơn, `--s` ở giữa hai mức đó. `HeroSection` dùng `--u` cho chữ, logo, menu và `--s` cho cụm hình.
-- **Mỗi section trên desktop phải vừa khít một màn hình (`height: 100svh`), không tràn, và hai biên phải đúng tỉ lệ ảnh gốc** (khách chốt 22/12/2026). Cửa sổ 16:9 thì trùng ảnh gốc hoàn toàn. Cửa sổ dẹt hơn (của khách là 1902x912) thì làm như `AboutSection`:
-  - vị trí ngang theo `--w`, nên hai biên và vị trí từng phần giữ đúng tỉ lệ ảnh gốc
-  - vị trí dọc theo `--u`
-  - cỡ hình và chữ theo `--s`, khai báo lại trong section: lớn hơn `--u` vài phần trăm, bù bằng cách bớt khoảng trống trên dưới
-- Khách đã từ chối ba cách sau, đừng làm lại: thu đều theo chiều cao rồi canh giữa (dư hai biên), phóng đều theo bề rộng (tràn, phải cuộn), để hai cụm hình trang chủ rời xa nhau.
+- Toạ độ, bề rộng, cỡ chữ trên desktop lấy từ `image/web.pdf` (khổ 1920×1080), không ước lượng bằng mắt.
+- **Mỗi section trên desktop phải vừa khít một màn hình (`height: 100svh`), không tràn, và hai biên phải đúng tỉ lệ ảnh gốc** (khách chốt 22/12/2026). Chân trang thấp hơn một màn hình vì trang 6 của PDF chỉ cao 730. Cửa sổ 16:9 thì trùng PDF hoàn toàn.
+- **Section mới dùng `src/components/artboard.module.css`**: gắn `board.board` cho section, `board.place` cho từng phần tử, rồi khai báo trong CSS của section:
+  - `--x`, `--y`, `--size`: vị trí và bề rộng, chép thẳng từ PDF
+  - `--fx`, `--fy`: khi cửa sổ không phải 16:9, phần tử nhận bao nhiêu khoảng dư (0 là bám mép trái/trên, 1 là bám mép phải/dưới). Các phần tử đứng cạnh nhau phải cùng giá trị, nếu không chúng sẽ rời nhau.
+  - cỡ chữ: `max(13px, calc(<cỡ PDF> * var(--s)))`
+- `AboutSection` làm trước khi có PDF nên dùng đơn vị cũ, rộng 1256 (1 đơn vị = 1,52866 đơn vị PDF): `--w` theo bề rộng, `--u` theo cạnh chật hơn, khai báo ở `src/styles/global.css`.
+- Cảnh múa rối trong `HeroSection` là **một ảnh liền, đúng nguyên bố cục PDF** (khách chốt 23/12/2026). Cô múa quạt phải phủ lên vòng vàng trái và vòng hồng, rối đánh trống phủ lên vòng phải. Logo và lời chào đi cùng cảnh. Ảnh bám đáy và mép phải (thân ngựa bị cắt sẵn ở mép phải); cửa sổ dẹt hơn 16:9 thì phần dư bên trái là nền hồng nối dài. Khách đã từ chối: cắt đáy cảnh, tách từng hình cho trượt ngang, giữ khối giữa rồi đẩy hai vòng ra hai bên.
+- Khách đã từ chối ba cách sau, đừng làm lại: thu đều theo chiều cao rồi canh giữa (dư hai biên), phóng đều theo bề rộng (tràn, phải cuộn), để các hình ở trang chủ rời xa nhau, cắt đáy cảnh trang chủ.
 - `AboutSection` khác thiết kế theo yêu cầu của khách: đoạn "Thông qua ba mạch" thẳng mép phải áp phích Bóng Sắc, cột chữ Bóng Sắc thẳng mép trái áp phích Bóng Thiêng, Bóng Thiêng dời sang phải.
-- Khách muốn chữ ngắt dòng y như thiết kế trên desktop: mỗi dòng là một `<span>`, không để tự xuống dòng. Trình duyệt có thể ép cỡ chữ tối thiểu (máy khách khoảng 16px), nên chừa chỗ cho chữ to hơn dự tính.
-- Chữ luôn có mức tối thiểu: `max(14px, calc(14.8 * var(--u)))`. Không để dưới 13px.
+- Khách muốn chữ ngắt dòng y như thiết kế trên desktop: dùng `<Lines of={[...]} />`, mỗi phần tử là một dòng, không để tự xuống dòng. Trình duyệt có thể ép cỡ chữ tối thiểu (máy khách khoảng 16px), nên chừa chỗ cho chữ to hơn dự tính.
+- Chữ không bao giờ dưới 13px, kể cả khi thiết kế nhỏ hơn ở cửa sổ đó.
 - Ba bố cục, viết mobile trước:
   - mặc định: điện thoại, xếp dọc, dùng px
   - `@media (min-width: 700px)`: máy tính bảng
   - `@media (min-width: 1100px) and (min-aspect-ratio: 5/4)`: desktop, đặt theo toạ độ thiết kế
-- Thiết kế chỉ có bản desktop. Bố cục điện thoại và máy tính bảng là do ta tự quyết, nói rõ điều này khi bàn giao.
+- Thiết kế chỉ có bản desktop. Trên điện thoại khách đã chọn **xếp dọc, cuộn tự nhiên**: đủ hình, đúng màu, đúng font và cách chồng lớp, chữ đủ to để đọc. Trang chủ và Trailer vừa một màn hình; Hạng mục và Đặt vé được dài hơn. Không thu nhỏ nguyên bản desktop.
+- Cụm hình chồng nhau (cảnh múa rối, phần đầu Hạng mục) trên điện thoại vẫn giữ nguyên cách xếp của thiết kế, chỉ phóng to và cắt bớt mép, không tách rời từng hình.
+
+## Chữ và màu theo PDF
+
+- PDF ghi mọi độ đậm là "Montserrat-Thin". Độ đậm thật, suy từ bề rộng dòng: tiêu đề 600 (HẠNG MỤC và VỀ CHÚNG TÔI giãn chữ 0.026em), nội dung 400, tiêu đề chân trang 700, nhãn ("Nội dung tham dự:", "Hotline / Zalo:") 600. Mô tả ở Hạng mục dùng Quicksand 400 (`--font-rounded`).
+- Đổi từ đường chân chữ trong PDF sang mép trên của dòng CSS: `y = chân − chiều cao dòng / 2 − k × cỡ chữ`, với k = 0,3585 (Montserrat) hoặc 0,375 (Quicksand).
+- Màu: `--pink` #ed1a71, `--cream-warm` #fff5eb, `--yellow` #f7e104. Trang 1 dùng nền `--cream`, hơi khác.
+- Menu ghi "Hạng mục" (PDF ghi "NỘI DUNG") và lời chào trang chủ (PDF là Lorem ipsum) là chữ do khách tự sửa, giữ nguyên.
 
 ## Viết component
 

@@ -13,6 +13,11 @@
   gap: 28px;
 }
 
+.vongBong {
+  width: auto;
+  height: 44px;
+}
+
 .partner,
 .area75 {
   width: auto;
@@ -89,25 +94,47 @@
   color: var(--pink-deep);
 }
 
-/* Bố cục desktop: đặt theo toạ độ của bản thiết kế */
+/* Bố cục desktop: toạ độ lấy từ PDF trang 1 (1920 × 1080).
+   Vị trí ngang theo bề rộng (--w), cỡ theo --h để không đè lên cụm hình khi cửa sổ dẹt. */
 @media (min-width: 1100px) and (min-aspect-ratio: 5/4) {
   .header {
+    --w: 100cqw / 1920;
+    --h: min(100cqw / 1920, 100svh / 1080);
+
     position: absolute;
     top: 0;
     left: 0;
-    align-items: flex-start;
+    display: block;
     width: 100%;
-    padding: calc(21 * var(--u)) calc(64 * var(--w)) 0 calc(89 * var(--w));
+    padding: 0;
   }
 
   .logos {
-    gap: calc(119 * var(--w));
-    padding-top: calc(15.5 * var(--u));
+    display: contents;
+  }
+
+  .logos img {
+    position: absolute;
+  }
+
+  .vongBong {
+    top: calc(55 * var(--h));
+    left: calc(70 * var(--w));
+    height: calc(98 * var(--h));
   }
 
   .partner,
   .area75 {
-    height: calc(31 * var(--u));
+    top: calc(55.5 * var(--h));
+    height: calc(38 * var(--h));
+  }
+
+  .partner {
+    left: calc(361 * var(--w));
+  }
+
+  .area75 {
+    left: calc(533 * var(--w));
   }
 
   .toggle {
@@ -115,21 +142,55 @@
   }
 
   .nav {
-    position: static;
+    top: calc(32 * var(--h));
+    right: auto;
+    left: calc(738.5 * var(--w));
     display: block;
-    width: calc(727 * var(--w));
-    height: calc(52 * var(--u));
-    padding: 0 calc(18 * var(--u)) 0 calc(22 * var(--u));
-    border-radius: calc(8 * var(--u));
+    width: calc(1113 * var(--w));
+    height: calc(79 * var(--h));
+    padding: 0;
+    border-radius: calc(12 * var(--h));
     background: none;
-    font-size: max(13px, calc(14.5 * var(--u)));
+    font-size: max(13px, calc(22 * var(--h)));
   }
 
   .nav ul {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
     height: 100%;
-    padding-top: calc(3 * var(--u));
+  }
+
+  /* Khoảng cách các mục trong thiết kế không đều nhau nên đặt theo toạ độ */
+  .nav li {
+    position: absolute;
+    top: calc(21.5 * var(--h));
+    left: calc((var(--x) - 740.5) * var(--w));
+  }
+
+  .nav li:nth-child(1) {
+    --x: 774.4;
+  }
+
+  .nav li:nth-child(2) {
+    --x: 988.9;
+  }
+
+  .nav li:nth-child(3) {
+    --x: 1171.7;
+  }
+
+  .nav li:nth-child(4) {
+    --x: 1346.3;
+  }
+
+  .nav li:nth-child(5) {
+    --x: 1568.3;
+  }
+
+  .nav li:nth-child(6) {
+    --x: 1731.8;
+  }
+
+  .nav a {
+    padding: 0;
+    line-height: calc(40 * var(--h));
   }
 }

@@ -2,15 +2,16 @@ import { Link, linkOptions } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import logoArea75 from '../assets/home/logo-area-75.webp'
 import logoPartner from '../assets/home/logo-partner.webp'
+import logoVongBong from '../assets/home/logo-vong-bong-small.webp'
 import styles from './Header.module.css'
 
 const NAV_ITEMS = linkOptions([
   { to: '/', label: 'Trang chủ' },
   { to: '/', hash: 'gioi-thieu', label: 'Giới thiệu' },
-  { to: '/noi-dung', label: 'Hạng mục' },
-  { to: '/hoat-dong', label: 'Hoạt động' },
-  { to: '/dat-ve', label: 'Đặt vé' },
-  { to: '/lien-he', label: 'Liên hệ' },
+  { to: '/', hash: 'hang-muc', label: 'Hạng mục' },
+  { to: '/', hash: 'hoat-dong', label: 'Hoạt động' },
+  { to: '/', hash: 'dat-ve', label: 'Đặt vé' },
+  { to: '/', hash: 'lien-he', label: 'Liên hệ' },
 ])
 
 export function Header() {
@@ -28,6 +29,7 @@ export function Header() {
   return (
     <header className={styles.header}>
       <div className={styles.logos}>
+        <img className={styles.vongBong} src={logoVongBong} width={420} height={296} alt="Vọng Bóng" />
         <img className={styles.partner} src={logoPartner} width={141} height={198} alt="Logo đơn vị đồng hành" />
         <img className={styles.area75} src={logoArea75} width={446} height={197} alt="Area 75 Art & Auction" />
       </div>

@@ -10,6 +10,7 @@ import posterSac400 from '../assets/about/poster-sac-400.webp'
 import posterSac800 from '../assets/about/poster-sac-800.webp'
 import posterThieng400 from '../assets/about/poster-thieng-400.webp'
 import posterThieng800 from '../assets/about/poster-thieng-800.webp'
+import { Lines } from '../components/Lines'
 import styles from './AboutSection.module.css'
 
 // Các mảng dòng chữ ngắt đúng như bản thiết kế trên desktop; màn hình nhỏ hơn thì chữ chảy tự nhiên.
@@ -86,10 +87,6 @@ const LAYERS = [
     },
   },
 ]
-
-function Lines({ of }: { of: string[] }) {
-  return of.map((line) => <span key={line}>{line} </span>)
-}
 
 export function AboutSection() {
   return (

@@ -1,0 +1,199 @@
+/* Điện thoại: tiêu đề → quạt vé → từng hạng vé xếp dọc */
+.tickets {
+  padding: 48px 24px;
+  overflow: hidden;
+  background: var(--pink);
+  color: var(--cream-warm);
+  font-family: var(--font-display);
+}
+
+.title {
+  font-size: min(9.6cqw, 56px);
+  font-weight: 600;
+  line-height: 1.2;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.fan {
+  width: calc(100% + 24px);
+  max-width: none;
+  margin: 20px -12px 40px;
+}
+
+.ticket {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: 20px 14px;
+}
+
+.ticket + .ticket {
+  margin-top: 48px;
+}
+
+.face {
+  width: 56px;
+}
+
+.text h3 {
+  color: var(--yellow);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.text p,
+.text h4 {
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+.text h4 {
+  margin: 14px 0 0;
+  font-weight: 600;
+}
+
+.list span {
+  display: block;
+}
+
+.image {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+
+@media (min-width: 700px) {
+  .tickets {
+    padding: 64px 48px;
+  }
+
+  .title {
+    text-align: center;
+  }
+
+  .fan {
+    width: 74%;
+    margin: 28px auto 56px;
+  }
+
+  .ticket {
+    grid-template-columns: 70px 1fr minmax(0, 46%);
+  }
+
+  .image {
+    grid-column: auto;
+  }
+}
+
+/* Desktop: toạ độ lấy từ PDF trang 5 */
+@media (min-width: 1100px) and (min-aspect-ratio: 5/4) {
+  .tickets {
+    padding: 0;
+  }
+
+  .ticket {
+    display: contents;
+  }
+
+  .title {
+    --x: 139.2;
+    --y: 126.7;
+    --size: 584;
+    --fx: 0.06;
+
+    font-size: calc(67 * var(--s));
+    text-align: left;
+  }
+
+  .fan {
+    --x: 42.2;
+    --y: 291.6;
+    --size: 816.7;
+    --fx: 0.06;
+  }
+
+  .face {
+    --x: 924.3;
+    --size: 70;
+    --fx: 0.55;
+  }
+
+  .text {
+    --size: 320;
+    --fx: 0.55;
+
+    white-space: nowrap;
+  }
+
+  .text h3 {
+    font-size: calc(33 * var(--s));
+    line-height: calc(35 * var(--s));
+  }
+
+  .text p,
+  .text h4 {
+    font-size: max(13px, calc(26 * var(--s)));
+    line-height: calc(35 * var(--s));
+  }
+
+  .text h3 + p {
+    margin-top: calc(2.5 * var(--s));
+  }
+
+  .text h4 {
+    margin-top: calc(35 * var(--s));
+  }
+
+  .text span {
+    display: block;
+  }
+
+  .image {
+    --size: 390.6;
+    --fx: 0.93;
+  }
+
+  .green .face {
+    --y: 122.9;
+  }
+
+  .green .text {
+    --x: 1005.4;
+    --y: 126.4;
+  }
+
+  .green .image {
+    --x: 1362.6;
+    --y: 126.2;
+  }
+
+  .pink .face {
+    --y: 441.6;
+  }
+
+  .pink .text {
+    --x: 1010;
+    --y: 435.7;
+  }
+
+  .pink .image {
+    --x: 1366.8;
+    --y: 435.5;
+    --size: 374.1;
+  }
+
+  .yellow .face {
+    --y: 744.9;
+  }
+
+  .yellow .text {
+    --x: 1016.1;
+    --y: 734.3;
+  }
+
+  .yellow .image {
+    --x: 1371.7;
+    --y: 774.9;
+  }
+}

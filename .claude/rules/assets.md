@@ -6,8 +6,11 @@ paths:
 
 # Hình ảnh
 
-- `image/pageN/` là file gốc từ người thiết kế: chỉ đọc. Không sửa, đổi tên, xoá; không import vào `src`.
+- `image/web.pdf` và `image/pageN/` là file gốc từ người thiết kế: chỉ đọc. Không sửa, đổi tên, xoá; không import vào `src`.
 - Ảnh dùng trên web nằm ở `src/assets/<trang>/`, tạo từ file gốc bằng `.claude/skills/new-page/scripts/export-webp.mjs`. Đặt tên `<nội-dung>-<bề rộng>.webp`.
-- File gốc có thể rộng tới 8000px. Dùng `inspect-layers.mjs` để xem bản thu nhỏ trong `.visual/`, đừng mở trực tiếp.
-- `src/assets/home/scene-right-*.webp` được ghép từ `web 2.png` (vòng cung, người đánh trống, ngựa) và `web 5.png` (người kéo nhị) vì người kéo nhị đứng giữa hai phần của cùng một file. Xuất lại từ một file gốc sẽ làm mất nhân vật này.
+- File gốc có thể rộng tới 8000px. Dùng `inspect-layers.mjs` để xem bản thu nhỏ trong `.visual/`, đừng mở trực tiếp. `web.pdf` nặng 207 MB, công cụ Read không mở được: dùng `read-pdf.py`.
+- Chữ nằm trong PNG có thể đã cũ. Ví dụ `page3/W31.png` ghi "TRÌNH DIỄN" còn PDF ghi "BIỂU DIỄN". Luôn chép chữ từ PDF.
+- Hình không có PNG riêng thì tách từ PDF bằng `read-pdf.py --image <số>`: `program/lute-player`, `program/rings`, `trailer/ring`, `trailer/drummer`, `contact/puppet-face`. Các ảnh `program/space-*` được cắt từ `page3/w34.png`.
+- `image/web.pdf` vượt giới hạn 100 MB mỗi file của GitHub. Hỏi khách trước khi đưa vào git.
+- `src/assets/home/scene-*.webp` (cảnh múa rối) tạo bằng `.claude/skills/new-page/scripts/hero-scene.py`, không ghép tay từ PNG hay ảnh nhúng: PDF trộn màu CMYK và có khung cắt, ghép lại sẽ sai màu vòng vàng và lộ phần ngựa bị che. Phần nền hồng 700 đơn vị bên trái là vẽ thêm, không có trong PDF.
 - Hai logo đơn vị được tách nền từ `web 3.png`.

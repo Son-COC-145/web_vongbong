@@ -1,0 +1,85 @@
+import puppetFace from '../assets/contact/puppet-face-210.webp'
+import ticketFan1600 from '../assets/tickets/ticket-fan-1600.webp'
+import ticketFan800 from '../assets/tickets/ticket-fan-800.webp'
+import ticketGreen from '../assets/tickets/ticket-green-900.webp'
+import ticketPink from '../assets/tickets/ticket-pink-900.webp'
+import ticketYellow from '../assets/tickets/ticket-yellow-900.webp'
+import board from '../components/artboard.module.css'
+import { Lines } from '../components/Lines'
+import styles from './TicketsSection.module.css'
+
+// Tên hạng vé và mã vé chép nguyên văn từ thiết kế.
+const TICKETS = [
+  {
+    id: 'green',
+    code: 'BN - 01',
+    includes: ['Thưởng thức trình diễn', 'nghệ thuật'],
+    inline: true,
+    image: ticketGreen,
+    height: 411,
+    alt: 'Vé màu xanh in hình con rối múa quạt',
+  },
+  {
+    id: 'pink',
+    code: 'BT — 003',
+    includes: ['Trình diễn nghệ thuật', 'Không gian Văn hóa'],
+    image: ticketPink,
+    height: 410,
+    alt: 'Vé màu hồng in hình các thiếu nữ múa đèn lồng',
+  },
+  {
+    id: 'yellow',
+    code: 'BT — 003',
+    includes: ['Trình diễn nghệ thuật', 'Không gian Văn hóa', 'Hoạt động trải nghiệm'],
+    image: ticketYellow,
+    height: 410,
+    alt: 'Vé màu vàng in hình cô đồng',
+  },
+]
+
+export function TicketsSection() {
+  return (
+    <section id="dat-ve" className={`${board.board} ${styles.tickets}`}>
+      <h2 className={`${board.place} ${styles.title}`}>Đặt vé liền tay</h2>
+      <img
+        className={`${board.place} ${styles.fan}`}
+        src={ticketFan1600}
+        srcSet={`${ticketFan800} 800w, ${ticketFan1600} 1600w`}
+        sizes="(min-width: 1100px) 43vw, (min-width: 700px) 70vw, 100vw"
+        width={1600}
+        height={1247}
+        loading="lazy"
+        alt="Ba vé VB, VIP 1 và VIP 2 xoè hình quạt, mỗi vé có mã QR"
+      />
+
+      {TICKETS.map(({ id, code, includes, inline, image, height, alt }) => (
+        <article key={id} className={`${styles.ticket} ${styles[id]}`}>
+          <img
+            className={`${board.place} ${styles.face}`}
+            src={puppetFace}
+            width={210}
+            height={190}
+            loading="lazy"
+            alt=""
+          />
+          <div className={`${board.place} ${styles.text}`}>
+            <h3>Hạng vé VP:</h3>
+            <p>Mã vé: {code}</p>
+            <h4>Nội dung tham dự:</h4>
+            <p className={inline ? styles.sentence : styles.list}>
+              <Lines of={includes} />
+            </p>
+          </div>
+          <img
+            className={`${board.place} ${styles.image}`}
+            src={image}
+            width={900}
+            height={height}
+            loading="lazy"
+            alt={alt}
+          />
+        </article>
+      ))}
+    </section>
+  )
+}

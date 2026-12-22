@@ -1,5 +1,6 @@
 import '@fontsource-variable/montserrat/wght.css'
 import '@fontsource-variable/montserrat/wght-italic.css'
+import '@fontsource-variable/quicksand/wght.css'
 import '@fontsource-variable/source-sans-3/wght.css'
 import './styles/global.css'
 

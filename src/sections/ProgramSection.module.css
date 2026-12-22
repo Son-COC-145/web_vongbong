@@ -1,0 +1,268 @@
+/* Điện thoại: phần đầu là góc trái của bản thiết kế (0–700 × 90–1080) phóng theo bề ngang,
+   sau đó ba hạng mục xếp dọc. --m: 1 đơn vị PDF trong phần đầu. */
+.program {
+  --m: 100cqw / 700;
+
+  position: relative;
+  padding-top: calc(990 * var(--m) + 40px);
+  overflow: hidden;
+  background: var(--cream-warm);
+}
+
+.backdrop {
+  position: absolute;
+  top: calc(-90 * var(--m));
+  left: 0;
+  width: calc(1920 * var(--m));
+  height: auto;
+}
+
+.title {
+  position: absolute;
+  top: calc(56 * var(--m));
+  left: calc(82 * var(--m));
+  color: var(--cream-warm);
+  font-family: var(--font-display);
+  font-size: calc(77 * var(--m));
+  font-weight: 600;
+  letter-spacing: 0.026em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.lutePlayer {
+  position: absolute;
+  top: calc((292.2 - 90) * var(--m));
+  left: calc(53 * var(--m));
+  width: calc(583.7 * var(--m));
+}
+
+.text h3 {
+  color: var(--pink);
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.text p {
+  margin-top: 8px;
+  font-family: var(--font-rounded);
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+.performance,
+.workshop,
+.space {
+  position: relative;
+  display: grid;
+  gap: 20px;
+  padding: 0 24px 56px;
+}
+
+.photos {
+  display: grid;
+  grid-template-columns: 203fr 256fr;
+  gap: 12px;
+  align-items: center;
+}
+
+.photos > div {
+  display: grid;
+  gap: 12px;
+}
+
+.photos img {
+  width: 100%;
+}
+
+/* Máy tính bảng: phần đầu rộng hơn, có cả cụm trải nghiệm đúng chỗ như thiết kế */
+@media (min-width: 700px) {
+  .program {
+    --m: 100cqw / 1060;
+
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px 40px;
+    padding: calc(990 * var(--m) + 48px) 40px 64px;
+  }
+
+  .performance,
+  .workshop,
+  .space {
+    padding: 0;
+  }
+
+  .workshop {
+    position: static;
+  }
+
+  .workshopImage {
+    position: absolute;
+    top: calc((499.1 - 90) * var(--m));
+    left: calc(440.4 * var(--m));
+    width: calc(592.7 * var(--m));
+  }
+
+  .performance {
+    align-content: start;
+  }
+
+  .space {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Desktop: toạ độ lấy từ PDF trang 3 */
+@media (min-width: 1100px) and (min-aspect-ratio: 5/4) {
+  .program {
+    display: block;
+    padding: 0;
+  }
+
+  /* Phóng thêm khi cửa sổ cao hơn 16:9 để nền luôn phủ kín */
+  .backdrop {
+    --cover: max(1080 * var(--s), 100svh);
+
+    top: calc(50% - var(--cover) / 2);
+    width: auto;
+    height: calc(var(--cover));
+  }
+
+  .performance,
+  .workshop,
+  .space,
+  .photos,
+  .photos > div {
+    display: contents;
+  }
+
+  .title {
+    --x: 82.4;
+    --y: 138.6;
+    --size: 480;
+    --fx: 0.05;
+
+    font-size: calc(77 * var(--s));
+  }
+
+  .lutePlayer {
+    --x: 53;
+    --y: 292.2;
+    --size: 583.7;
+    --fx: 0;
+    --fy: 1;
+
+    z-index: 1;
+  }
+
+  .performanceImage {
+    --x: 676.4;
+    --y: 62.8;
+    --size: 722.9;
+    --fx: 0.6;
+  }
+
+  .workshopImage {
+    --x: 440.4;
+    --y: 499.1;
+    --size: 592.7;
+    --fx: 0.15;
+  }
+
+  .text {
+    --size: 200;
+
+    white-space: nowrap;
+  }
+
+  .text span {
+    display: block;
+  }
+
+  .text h3 {
+    font-size: max(14px, calc(25 * var(--s)));
+    line-height: 1.2;
+  }
+
+  .text p {
+    margin-top: calc(15 * var(--s));
+    font-size: max(13px, calc(19 * var(--s)));
+    line-height: 1.2;
+  }
+
+  .performanceText {
+    --x: 1414.5;
+    --y: 148.4;
+    --fx: 1;
+  }
+
+  .workshopText {
+    --x: 1125.1;
+    --y: 760.5;
+    --size: 189;
+    --fx: 0.55;
+  }
+
+  .workshopText p {
+    width: max-content;
+    min-width: 9.95em;
+    margin-top: calc(13.5 * var(--s));
+  }
+
+  .workshopText p > span:not(:last-child) {
+    text-align-last: justify;
+  }
+
+  .spaceText {
+    --x: 1417.9;
+    --y: 579.9;
+    --fx: 1;
+  }
+
+  .spaceText h3 {
+    line-height: 1.16;
+  }
+
+  .spaceText p {
+    margin-top: calc(1.7 * var(--s));
+  }
+
+  .photos img {
+    --fx: 1;
+  }
+
+  .lanterns {
+    --x: 1414.5;
+    --y: 352.4;
+    --size: 203;
+  }
+
+  .puppets {
+    --x: 1635.3;
+    --y: 392.3;
+    --size: 248.7;
+  }
+
+  /* Tấm này tràn ra mép phải như thiết kế */
+  .concert {
+    --x: 1635.3;
+    --y: 577.3;
+    --size: 286.8;
+  }
+
+  .gallery {
+    --x: 1414.5;
+    --y: 789.2;
+    --size: 203;
+  }
+
+  .painting {
+    --x: 1635.3;
+    --y: 789.2;
+    --size: 256;
+  }
+}

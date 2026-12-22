@@ -26,3 +26,6 @@ dist-ssr
 # Claude Code
 .claude/settings.local.json
 .visual
+
+# Bản thiết kế gốc, 198 MB: GitHub không nhận file trên 100 MB
+image/web.pdf

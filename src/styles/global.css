@@ -1,11 +1,13 @@
 :root {
   --cream: #fff9ef;
-  --cream-warm: #fef6ee;
-  --pink: #ed1771;
+  --cream-warm: #fff5eb;
+  --pink: #ed1a71;
   --pink-deep: #c80d5b;
+  --yellow: #f7e104;
   --ink: #111;
 
   --font-display: 'Montserrat Variable', sans-serif;
+  --font-rounded: 'Quicksand Variable', sans-serif;
   --font-body: 'Source Sans 3 Variable', sans-serif;
 
   /* 1 đơn vị thiết kế: bản thiết kế gốc rộng 1256 × cao 706.
@@ -16,13 +18,11 @@
 
 /* Desktop: mỗi section vừa khít một màn hình.
    --w: theo bề rộng, dùng cho vị trí ngang
-   --u: theo cạnh chật hơn, dùng cho vị trí dọc (HeroSection: cả chữ, logo, menu)
-   --s: cho cỡ hình, được lớn hơn --u một chút để hình không quá nhỏ trên màn hình dẹt.
-        Giá trị ở đây là của HeroSection (11%); section khác tự khai báo lại. */
+   --u: theo cạnh chật hơn, dùng cho vị trí dọc (AboutSection)
+   Mỗi section tự khai báo --s cho cỡ hình. */
 @media (min-width: 1100px) and (min-aspect-ratio: 5/4) {
   :root {
     --u: min(100cqw / 1256, 100svh / 706);
-    --s: min(100cqw / 1256, 1.11 * 100svh / 706);
   }
 }
 
@@ -63,6 +63,7 @@ a {
 h1,
 h2,
 h3,
+h4,
 p,
 ul {
   margin: 0;

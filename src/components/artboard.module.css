@@ -1,0 +1,33 @@
+/* Khung đặt hình theo toạ độ PDF thiết kế (1920 × 1080). Chỉ có tác dụng trên desktop.
+
+   Mỗi phần tử khai báo trong CSS của section:
+     --x, --y, --size: vị trí và bề rộng, lấy thẳng từ PDF
+     --fx, --fy: phần khoảng dư mà phần tử được nhận khi cửa sổ không đúng 16:9
+                 (0 = bám mép trái/trên, 1 = bám mép phải/dưới)
+
+   Cửa sổ 16:9: khoảng dư bằng 0, mọi thứ trùng khớp PDF.
+   Cửa sổ dẹt hơn: hình thu theo chiều cao, khoảng dư ngang chia theo --fx nên hai biên vẫn đúng tỉ lệ.
+   --s được lớn hơn chiều cao cho phép 6%, bù bằng khoảng trống trên dưới (--sy âm). */
+@media (min-width: 1100px) and (min-aspect-ratio: 5/4) {
+  .board {
+    --s: min(100cqw / 1920, 1.06 * 100svh / 1080);
+    --sx: calc(100cqw - 1920 * var(--s));
+    --sy: calc(100svh - 1080 * var(--s));
+
+    position: relative;
+    height: 100svh;
+    overflow: hidden;
+  }
+
+  /* Hai lớp để thắng quy tắc điện thoại trong CSS của section */
+  .board .place {
+    position: absolute;
+    right: auto;
+    bottom: auto;
+    top: calc(var(--y) * var(--s) + var(--fy, 0.5) * var(--sy));
+    left: calc(var(--x) * var(--s) + var(--fx, 0.5) * var(--sx));
+    width: calc(var(--size) * var(--s));
+    max-width: none;
+    margin: 0;
+  }
+}

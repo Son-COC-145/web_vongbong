@@ -16,48 +16,25 @@ const homeRoute = createRoute({
   component: HomePage,
 })
 
-// Phần giới thiệu nằm trong trang chủ, đường dẫn này chỉ để chuyển tới đúng chỗ.
-const aboutRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/gioi-thieu',
-  beforeLoad: () => {
-    throw redirect({ to: '/', hash: 'gioi-thieu' })
-  },
-})
-
-// Các phần dưới đây chưa có thiết kế. Khi có, dựng thành section trong HomePage như phần giới thiệu.
-const contentRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/noi-dung',
-  component: () => <PlaceholderPage title="Nội dung" />,
-})
-
-const activitiesRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/hoat-dong',
-  component: () => <PlaceholderPage title="Hoạt động" />,
-})
-
-const ticketsRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/dat-ve',
-  component: () => <PlaceholderPage title="Đặt vé" />,
-})
-
-const contactRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/lien-he',
-  component: () => <PlaceholderPage title="Liên hệ" />,
-})
+// Mọi phần nằm chung trong trang chủ; các đường dẫn này chỉ để chuyển tới đúng chỗ.
+const sectionRoute = <T extends string>(path: T, hash: string) =>
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path,
+    beforeLoad: () => {
+      throw redirect({ to: '/', hash })
+    },
+  })
 
 export const router = createRouter({
   routeTree: rootRoute.addChildren([
     homeRoute,
-    aboutRoute,
-    contentRoute,
-    activitiesRoute,
-    ticketsRoute,
-    contactRoute,
+    sectionRoute('/gioi-thieu', 'gioi-thieu'),
+    sectionRoute('/noi-dung', 'hang-muc'),
+    sectionRoute('/hang-muc', 'hang-muc'),
+    sectionRoute('/hoat-dong', 'hoat-dong'),
+    sectionRoute('/dat-ve', 'dat-ve'),
+    sectionRoute('/lien-he', 'lien-he'),
   ]),
   scrollRestoration: true,
 })
