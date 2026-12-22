@@ -16,33 +16,56 @@ TOP = 146  # đỉnh của cảnh trong PDF
 EXTRA = 700
 PINK = (237, 26, 113, 255)
 
-doc = pymupdf.open("image/web.pdf")
-page = doc[0]
-content = re.sub(r"(?s)\bBT\b.*?\bET\b", "", page.read_contents().decode("latin1"))
-paints = list(re.finditer(r"/(?:Im|Fm)\d+ Do|/Sh\d+ sh|(?<=\s)(?:f\*?|S|s)(?=\s)", content))
-names = [paint.group(0) for paint in paints]
+# Các lớp cho hiệu ứng mở trang, từ sau ra trước: tên -> bề rộng xuất ra so với đơn vị PDF.
+# Bố cục cuối vẫn là ảnh liền scene-*.webp; các lớp chỉ hiện trong lúc hình đang bay vào.
+LAYERS = ("horse", "ring", "hill", "lute", "fan", "fiddle", "arch", "drum")
+LAYER_SCALES = {"small": 0.6, "large": 1.25}
+
+source = pymupdf.open("image/web.pdf")
+source.select([0])
+data = source.tobytes(garbage=3)
+
+
+def read(page):
+    content = re.sub(r"(?s)\bBT\b.*?\bET\b", "", page.read_contents().decode("latin1"))
+    return content, list(re.finditer(r"/(?:Im|Fm)\d+ Do|/Sh\d+ sh|(?<=\s)(?:f\*?|S|s)(?=\s)", content))
+
+
+names = [paint.group(0) for paint in read(source[0])[1]]
 at = {name[1:4]: index for index, name in enumerate(names) if name.startswith("/Im")}
 # Mảng màu trong PDF không có tên, nhận ra theo vị trí so với ảnh đứng cạnh trong thứ tự vẽ
-shapes = {at["Im0"] - 2, at["Im0"] - 1, at["Im1"] + 1, at["Im1"] + 2, at["Im3"] + 1, at["Im4"] - 1, len(names) - 1}
-keep = shapes | set(at.values())
+groups = {
+    "horse": {at["Im0"]},
+    "ring": {at["Im1"], len(names) - 1},
+    "hill": {at["Im0"] - 2, at["Im1"] + 1, at["Im1"] + 2, at["Im2"], at["Im3"] + 1},
+    "lute": {at["Im3"]},
+    "fan": {at["Im4"] - 1, at["Im4"]},
+    "fiddle": {at["Im5"]},
+    "arch": {at["Im0"] - 1, at["Im6"]},
+    "drum": {at["Im7"]},
+}
 
-result, last = [], 0
-for index, paint in enumerate(paints):
-    result.append(content[last : paint.start()])
-    last = paint.end()
-    if index in keep:
-        result.append(paint.group(0))
-    elif not paint.group(0).startswith("/"):
-        result.append("n")
-result.append(content[last:])
-first, *rest = page.get_contents()
-doc.update_stream(first, "".join(result).encode("latin1"))
-for xref in rest:
-    doc.update_stream(xref, b" ")
 
-pixmap = page.get_pixmap(matrix=pymupdf.Matrix(ZOOM, ZOOM), alpha=True, clip=pymupdf.Rect(0, TOP, 1920, 1080))
-scene = Image.frombytes("RGBa", (pixmap.width, pixmap.height), pixmap.samples).convert("RGBA")
-canvas = Image.new("RGBA", (scene.width + EXTRA * ZOOM, scene.height), (*PINK[:3], 0))
+def render(keep):
+    """Để PDF tự vẽ, chỉ giữ các thao tác trong keep."""
+    doc = pymupdf.open("pdf", data)
+    page = doc[0]
+    content, paints = read(page)
+    result, last = [], 0
+    for index, paint in enumerate(paints):
+        result.append(content[last : paint.start()])
+        last = paint.end()
+        if index in keep:
+            result.append(paint.group(0))
+        elif not paint.group(0).startswith("/"):
+            result.append("n")
+    result.append(content[last:])
+    first, *rest = page.get_contents()
+    doc.update_stream(first, "".join(result).encode("latin1"))
+    for xref in rest:
+        doc.update_stream(xref, b" ")
+    pixmap = page.get_pixmap(matrix=pymupdf.Matrix(ZOOM, ZOOM), alpha=True, clip=pymupdf.Rect(0, TOP, 1920, 1080))
+    return Image.frombytes("RGBa", (pixmap.width, pixmap.height), pixmap.samples).convert("RGBA")
 
 
 def curve(p0, p1, p2, p3, steps=80):
@@ -53,16 +76,57 @@ def curve(p0, p1, p2, p3, steps=80):
 
 # Đường viền nối tiếp mảng hồng tại mép trái (x = 0, y = 221) rồi thoải dần
 hill = [(2, 1080), (2, 221), *curve((0, 221), (-90, 205), (-230, 330), (-420, 360)), *curve((-420, 360), (-520, 375), (-620, 380), (-700, 380)), (-700, 1080)]
-big = Image.new("L", (canvas.width * 2, canvas.height * 2), 0)
-ImageDraw.Draw(big).polygon([((x + EXTRA) * ZOOM * 2, (y - TOP) * ZOOM * 2) for x, y in hill], fill=255)
-canvas.paste(PINK, (0, 0), big.resize(canvas.size, Image.LANCZOS).crop((0, 0, *canvas.size)))
-patch = Image.new("RGBA", canvas.size, (*PINK[:3], 0))
-patch.paste(scene, (EXTRA * ZOOM, 0))
-canvas.alpha_composite(patch)
 
-canvas = canvas.convert("RGBa")
-for width in (1310, 2620, 3930):
-    height = round(canvas.height * width / canvas.width)
-    file = f"src/assets/home/scene-{width}.webp"
-    canvas.resize((width, height), Image.LANCZOS).convert("RGBA").save(file, quality=84, alpha_quality=92, method=5)
+
+def extend(scene):
+    """Thêm khoảng trống bên trái khung thiết kế và vẽ mảng hồng nối dài vào đó."""
+    size = (scene.width + EXTRA * ZOOM, scene.height)
+    big = Image.new("L", (size[0] * 2, size[1] * 2), 0)
+    ImageDraw.Draw(big).polygon([((x + EXTRA) * ZOOM * 2, (y - TOP) * ZOOM * 2) for x, y in hill], fill=255)
+    canvas = Image.new("RGBA", size, (*PINK[:3], 0))
+    canvas.paste(PINK, (0, 0), big.resize(size, Image.LANCZOS))
+    patch = Image.new("RGBA", size, (*PINK[:3], 0))
+    patch.paste(scene, (EXTRA * ZOOM, 0))
+    canvas.alpha_composite(patch)
+    return canvas
+
+
+def finish_arc(layer):
+    """Trong PDF, cung hồng trong lòng vòng vàng trái bị cắt răng cưa ngay sau lưng cô múa quạt.
+    Vẽ nốt cho thành vành khuyết, để lúc hình đang bay vào không lộ vết cắt; ở vị trí cuối phần này bị che."""
+    fine = ZOOM * 2
+    to_px = lambda x, y, radius: [(x - radius) * fine, (y - TOP - radius) * fine, (x + radius) * fine, (y - TOP + radius) * fine]
+    mask = Image.new("L", (layer.width * 2, layer.height * 2), 0)
+    draw = ImageDraw.Draw(mask)
+    draw.ellipse(to_px(362, 772, 150), fill=255)
+    draw.ellipse(to_px(409, 756, 88), fill=0)
+    draw.rectangle((0, 0, 380 * fine, mask.height), fill=0)
+    draw.rectangle((0, 0, mask.width, (780 - TOP) * fine), fill=0)
+    base = Image.new("RGBA", layer.size, (*PINK[:3], 0))
+    base.paste(PINK, (0, 0), mask.resize(layer.size, Image.LANCZOS))
+    base.alpha_composite(layer)
+    return base
+
+
+def export(image, file, width, height, quality):
+    image.convert("RGBa").resize((width, height), Image.LANCZOS).convert("RGBA").save(file, quality=quality, alpha_quality=92, method=5)
     print(file, f"{width}x{height}")
+
+
+canvas = extend(render(set().union(*groups.values())))
+for width in (1310, 2620, 3930):
+    export(canvas, f"src/assets/home/scene-{width}.webp", width, round(canvas.height * width / canvas.width), 84)
+
+for name in LAYERS:
+    layer = render(groups[name])
+    left_edge = 0
+    if name == "hill":
+        layer, left_edge = extend(finish_arc(layer)), -EXTRA
+    box = layer.getchannel("A").point(lambda alpha: 255 if alpha > 2 else 0).getbbox()
+    layer = layer.crop(box)
+    x0, y0, x1, y1 = (value / ZOOM for value in box)
+    for size, scale in LAYER_SCALES.items():
+        width, height = (round(value / ZOOM * scale) for value in layer.size)
+        export(layer, f"src/assets/home/intro/{name}-{size}.webp", width, height, 78)
+    # Chép vào HeroSection.module.css: khoảng cách tới mép phải và đáy của khung thiết kế
+    print(f"  .{name}: --right: {1920 - x1 - left_edge:g}; --bottom: {1080 - TOP - y1:g}; --width: {x1 - x0:g}; --height: {y1 - y0:g}")

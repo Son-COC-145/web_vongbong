@@ -94,6 +94,25 @@
   color: var(--pink-deep);
 }
 
+/* Hiệu ứng mở trang chủ (useHeroIntro): header hiện sau cùng */
+[data-intro] .header {
+  opacity: 0;
+}
+
+[data-intro='playing'] .header {
+  animation: appear 0.7s 2s ease-out forwards;
+}
+
+@keyframes appear {
+  from {
+    transform: translateY(-24px);
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
 /* Thanh gọn hiện khi cuộn lên. Dùng sticky cao 0 thay cho fixed: #root là container
    nên ở một số trình duyệt fixed sẽ bám theo #root chứ không theo màn hình. */
 .sticky {

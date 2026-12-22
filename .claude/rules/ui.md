@@ -26,6 +26,13 @@ paths:
 - Thiết kế chỉ có bản desktop. Trên điện thoại khách đã chọn **xếp dọc, cuộn tự nhiên**: đủ hình, đúng màu, đúng font và cách chồng lớp, chữ đủ to để đọc. Trang chủ và Trailer vừa một màn hình; Hạng mục và Đặt vé được dài hơn. Không thu nhỏ nguyên bản desktop.
 - Cụm hình chồng nhau (cảnh múa rối, phần đầu Hạng mục) trên điện thoại vẫn giữ nguyên cách xếp của thiết kế, chỉ phóng to và cắt bớt mép, không tách rời từng hình.
 
+## Hiệu ứng mở trang chủ
+
+- Làm theo video mẫu khách gửi (23/12/2026): cô múa quạt phóng to giữa màn hình → máy quay lùi ra, các hình trượt vào từ hai bên → logo → lời chào hiện từ trái sang, header. Dài khoảng 3 giây, chạy mỗi lần mở trang.
+- Các hình rời (`HeroIntro.tsx`, ảnh `src/assets/home/intro/`) chỉ có mặt trong lúc chạy; xong thì đổi về ảnh liền `scene-*.webp`. Vị trí cuối của chúng phải trùng ảnh liền, nếu không sẽ thấy giật.
+- `useHeroIntro` ghi trạng thái vào `<html data-intro="loading | playing">`, xong thì gỡ. Không chạy khi vào thẳng một phần (`/#dat-ve`), khi máy bật giảm chuyển động, hoặc khi ảnh tải quá 3 giây.
+- `visual-check` bật giảm chuyển động nên luôn chụp bố cục cuối.
+
 ## Chữ và màu theo PDF
 
 - PDF ghi mọi độ đậm là "Montserrat-Thin". Độ đậm thật, suy từ bề rộng dòng: tiêu đề 600 (HẠNG MỤC và VỀ CHÚNG TÔI giãn chữ 0.026em), nội dung 400, tiêu đề chân trang 700, nhãn ("Nội dung tham dự:", "Hotline / Zalo:") 600. Mô tả ở Hạng mục dùng Quicksand 400 (`--font-rounded`).

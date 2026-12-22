@@ -3,11 +3,15 @@ import logo960 from '../assets/home/logo-vong-bong-960.webp'
 import scene1310 from '../assets/home/scene-1310.webp'
 import scene2620 from '../assets/home/scene-2620.webp'
 import scene3930 from '../assets/home/scene-3930.webp'
+import { HeroIntro } from './HeroIntro'
 import styles from './HeroSection.module.css'
+import { useHeroIntro } from './useHeroIntro'
 
 export function HeroSection() {
+  const { phase, heroRef, finish } = useHeroIntro()
+
   return (
-    <section className={styles.hero}>
+    <section ref={heroRef} className={styles.hero}>
       <div className={styles.content}>
         <h1 className={styles.logo}>
           <img
@@ -35,7 +39,9 @@ export function HeroSection() {
         height={934}
         fetchPriority="high"
         alt="Thiếu nữ gảy đàn nguyệt, con rối múa quạt áo xanh, rối kéo nhị, rối đánh trống và ngựa trên nền vòng cung hồng, vàng"
+        onAnimationEnd={finish}
       />
+      {phase !== 'done' && <HeroIntro />}
     </section>
   )
 }

@@ -1,0 +1,151 @@
+/* Hiệu ứng mở trang: cô múa quạt phóng to giữa màn hình, máy quay lùi ra, các hình khác trượt vào chỗ.
+   --right, --bottom, --width, --height: vị trí cuối theo đơn vị PDF, do hero-scene.py in ra; phải khớp ảnh liền scene-*.webp.
+   --dx, --dy: điểm xuất phát so với vị trí cuối; --delay: lúc bắt đầu trượt. --s lấy từ .hero. */
+.layers {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.layer {
+  position: absolute;
+  right: calc(var(--right) * var(--s));
+  bottom: calc(var(--bottom) * var(--s));
+  width: calc(var(--width) * var(--s));
+  height: calc(var(--height) * var(--s));
+  max-width: none;
+  visibility: hidden;
+}
+
+[data-intro='playing'] .layer {
+  visibility: visible;
+  animation: arrive 1.8s var(--delay, 0.6s) cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes arrive {
+  from {
+    transform: translate(calc(var(--dx) * var(--s)), calc(var(--dy) * var(--s)));
+  }
+}
+
+/* Mảng hồng bị cắt sẵn ở chỗ cô múa quạt che, nên phải tới sau khi cô đã về gần chỗ */
+.hill {
+  --right: 1325.5;
+  --bottom: 0;
+  --width: 1294.5;
+  --height: 861.5;
+  --dx: -1050;
+  --dy: 260;
+  --delay: 0.95s;
+}
+
+.lute {
+  --right: 1543;
+  --bottom: 367;
+  --width: 377;
+  --height: 557;
+  --dx: -1250;
+  --dy: 160;
+  --delay: 0.95s;
+}
+
+.ring {
+  --right: 541;
+  --bottom: 0;
+  --width: 572.5;
+  --height: 307;
+  --dx: 0;
+  --dy: 330;
+}
+
+.arch {
+  --right: 0;
+  --bottom: 0;
+  --width: 599.5;
+  --height: 472.5;
+  --dx: 620;
+  --dy: 260;
+}
+
+.horse {
+  --right: 0;
+  --bottom: 248;
+  --width: 260.5;
+  --height: 629;
+  --dx: 560;
+  --dy: 160;
+}
+
+.fiddle {
+  --right: 399.5;
+  --bottom: 101;
+  --width: 453.5;
+  --height: 600;
+  --dx: 260;
+  --dy: 760;
+  --delay: 0.85s;
+}
+
+.drum {
+  --right: 229.5;
+  --bottom: 0;
+  --width: 436.5;
+  --height: 532.5;
+  --dx: 420;
+  --dy: 620;
+  --delay: 1.05s;
+}
+
+.fan {
+  --right: 883;
+  --bottom: 0;
+  --width: 775;
+  --height: 732.5;
+  /* Tâm của cô cách mép phải 1270,5 đơn vị; đưa về giữa màn hình */
+  --to-center: calc(1270.5 * var(--s) - 50cqw);
+  --zoom: 2.7;
+  --drop: 60;
+
+  transform-origin: 50% 100%;
+}
+
+[data-intro='playing'] .fan {
+  animation:
+    focus 0.45s ease-out both,
+    pan 1.4s cubic-bezier(0.5, 0, 0.2, 1) both,
+    zoom-out 2.4s cubic-bezier(0.4, 0, 0.15, 1) both;
+}
+
+@keyframes focus {
+  from {
+    opacity: 0;
+    filter: blur(18px) brightness(1.6);
+  }
+}
+
+@keyframes zoom-out {
+  from {
+    transform: translateY(calc(var(--drop) * var(--s))) scale(var(--zoom));
+  }
+}
+
+@keyframes pan {
+  from {
+    translate: var(--to-center);
+  }
+}
+
+@media (min-width: 700px) {
+  .fan {
+    --zoom: 1.65;
+    --drop: 0;
+  }
+}
+
+@media (min-width: 1100px) and (min-aspect-ratio: 5/4) {
+  .fan {
+    --zoom: 1.75;
+    --drop: 330;
+  }
+}

@@ -12,5 +12,5 @@ paths:
 - Chữ nằm trong PNG có thể đã cũ. Ví dụ `page3/W31.png` ghi "TRÌNH DIỄN" còn PDF ghi "BIỂU DIỄN". Luôn chép chữ từ PDF.
 - Hình không có PNG riêng thì tách từ PDF bằng `read-pdf.py --image <số>`: `program/lute-player`, `program/rings`, `trailer/ring`, `trailer/drummer`, `contact/puppet-face`. Các ảnh `program/space-*` được cắt từ `page3/w34.png`.
 - `image/web.pdf` vượt giới hạn 100 MB mỗi file của GitHub. Hỏi khách trước khi đưa vào git.
-- `src/assets/home/scene-*.webp` (cảnh múa rối) tạo bằng `.claude/skills/new-page/scripts/hero-scene.py`, không ghép tay từ PNG hay ảnh nhúng: PDF trộn màu CMYK và có khung cắt, ghép lại sẽ sai màu vòng vàng và lộ phần ngựa bị che. Phần nền hồng 700 đơn vị bên trái là vẽ thêm, không có trong PDF.
+- `src/assets/home/scene-*.webp` (cảnh múa rối) tạo bằng `.claude/skills/new-page/scripts/hero-scene.py`, không ghép tay từ PNG hay ảnh nhúng: PDF trộn màu CMYK và có khung cắt, ghép lại sẽ sai màu vòng vàng và lộ phần ngựa bị che. Phần nền hồng 700 đơn vị bên trái là vẽ thêm, không có trong PDF. Script cũng xuất các lớp rời `home/intro/*-{small,large}.webp` cho hiệu ứng mở trang và in ra toạ độ để chép vào `HeroIntro.module.css`.
 - Hai logo đơn vị được tách nền từ `web 3.png`.

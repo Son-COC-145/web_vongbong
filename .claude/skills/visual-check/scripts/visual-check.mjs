@@ -55,6 +55,8 @@ let browser
 try {
   browser = await launch()
   const page = await browser.newPage()
+  // Bỏ qua hiệu ứng mở trang chủ, chụp thẳng bố cục cuối.
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }])
   page.setDefaultTimeout(15000)
   let label = ''
   page.on('console', (message) => {

@@ -1,0 +1,43 @@
+import archLarge from '../assets/home/intro/arch-large.webp'
+import archSmall from '../assets/home/intro/arch-small.webp'
+import drumLarge from '../assets/home/intro/drum-large.webp'
+import drumSmall from '../assets/home/intro/drum-small.webp'
+import fanLarge from '../assets/home/intro/fan-large.webp'
+import fanSmall from '../assets/home/intro/fan-small.webp'
+import fiddleLarge from '../assets/home/intro/fiddle-large.webp'
+import fiddleSmall from '../assets/home/intro/fiddle-small.webp'
+import hillLarge from '../assets/home/intro/hill-large.webp'
+import hillSmall from '../assets/home/intro/hill-small.webp'
+import horseLarge from '../assets/home/intro/horse-large.webp'
+import horseSmall from '../assets/home/intro/horse-small.webp'
+import luteLarge from '../assets/home/intro/lute-large.webp'
+import luteSmall from '../assets/home/intro/lute-small.webp'
+import ringLarge from '../assets/home/intro/ring-large.webp'
+import ringSmall from '../assets/home/intro/ring-small.webp'
+import styles from './HeroIntro.module.css'
+
+// Thứ tự từ sau ra trước, giống thứ tự vẽ trong PDF.
+const LAYERS = [
+  { id: 'horse', small: horseSmall, large: horseLarge },
+  { id: 'ring', small: ringSmall, large: ringLarge },
+  { id: 'hill', small: hillSmall, large: hillLarge },
+  { id: 'lute', small: luteSmall, large: luteLarge },
+  { id: 'fan', small: fanSmall, large: fanLarge },
+  { id: 'fiddle', small: fiddleSmall, large: fiddleLarge },
+  { id: 'arch', small: archSmall, large: archLarge },
+  { id: 'drum', small: drumSmall, large: drumLarge },
+]
+
+/** Từng hình của cảnh trang chủ, chỉ có mặt trong lúc chạy hiệu ứng mở trang. */
+export function HeroIntro() {
+  return (
+    <div className={styles.layers} aria-hidden="true">
+      {LAYERS.map(({ id, small, large }) => (
+        <picture key={id}>
+          <source media="(max-width: 699px)" srcSet={small} />
+          <img className={`${styles.layer} ${styles[id]}`} src={large} alt="" />
+        </picture>
+      ))}
+    </div>
+  )
+}
