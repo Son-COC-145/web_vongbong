@@ -1,5 +1,6 @@
 // Chụp một trang ở nhiều cỡ màn hình, bắt lỗi giao diện thường gặp, và so với ảnh thiết kế nếu có.
-// Dùng: node visual-check.mjs [/duong-dan] [--sizes 1256x706,390x844] [--design image/page2/thiet-ke.jpg] [--url http://localhost:5173]
+// Dùng: node visual-check.mjs [/duong-dan] [--sizes 1256x706,390x844] [--design image/page2/thiet-ke.jpg] [--section #gioi-thieu] [--url http://localhost:5173]
+// --section: chỉ so thiết kế với một phần của trang, vì trang chủ ghép từ nhiều bản thiết kế.
 // Ảnh nằm trong .visual/. Thoát với mã 1 nếu phát hiện lỗi.
 import { existsSync, mkdirSync } from 'node:fs'
 import path from 'node:path'
@@ -10,7 +11,7 @@ import sharp from 'sharp'
 const DEFAULT_SIZES = '1917x912,1366x650,1100x800,1024x768,820x1180,390x844'
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { sizes: { type: 'string' }, design: { type: 'string' }, url: { type: 'string' } },
+  options: { sizes: { type: 'string' }, design: { type: 'string' }, section: { type: 'string' }, url: { type: 'string' } },
 })
 // Git Bash trên Windows đổi "/gioi-thieu" thành "C:/Program Files/Git/gioi-thieu", nên chỉ lấy phần cuối.
 const route = `/${(positionals[0] ?? '/').replace(/^[A-Za-z]:\/.*?\/Git(\/|$)/, '').replace(/^\/+/, '')}`
@@ -64,6 +65,8 @@ try {
     await page.waitForSelector('h1')
     await page.evaluate(async () => {
       await document.fonts.ready
+      // Ảnh lazy chưa vào khung nhìn sẽ không bao giờ tải xong, nên ép tải ngay.
+      for (const image of document.images) image.loading = 'eager'
       await Promise.all([...document.images].map((image) => image.decode().catch(() => {})))
     })
   }
@@ -86,6 +89,13 @@ try {
         const stretch = width / height / (image.naturalWidth / image.naturalHeight)
         if (Math.abs(stretch - 1) > 0.03) list.push(`ảnh bị méo ${Math.round((stretch - 1) * 100)}%: ${name}`)
       }
+      // Khách yêu cầu mỗi section vừa khít một màn hình trên desktop.
+      if (matchMedia('(min-width: 1100px) and (min-aspect-ratio: 5/4)').matches) {
+        for (const section of document.querySelectorAll('main > section')) {
+          const { height } = section.getBoundingClientRect()
+          if (Math.abs(height - innerHeight) > 1) list.push(`section "${section.id || section.className}" cao ${Math.round(height)}px, màn hình ${innerHeight}px`)
+        }
+      }
       for (const element of document.querySelectorAll('p, a, li, button, h1, h2, h3')) {
         if (!element.innerText?.trim() || !element.getClientRects().length) continue
         const text = element.textContent.trim().slice(0, 30)
@@ -94,6 +104,9 @@ try {
         range.selectNodeContents(element)
         const box = range.getBoundingClientRect()
         if (box.left < -1 || box.right > root.clientWidth + 1) list.push(`nội dung bị cắt ở mép màn hình: "${text}"`)
+        // Section cao đúng một màn hình cũng cắt chữ ở mép trên và dưới.
+        const section = element.closest('section')?.getBoundingClientRect()
+        if (section && (box.top < section.top - 1 || box.bottom > section.bottom + 1)) list.push(`nội dung bị cắt ở mép trên/dưới của section: "${text}"`)
         const fontSize = parseFloat(getComputedStyle(element).fontSize)
         if (fontSize < 13) list.push(`chữ quá nhỏ ${fontSize.toFixed(1)}px: "${text}"`)
       }
@@ -101,6 +114,9 @@ try {
     })
     problems.push(...found.map((text) => `${size}: ${text}`))
     const file = path.join(out, `${size}.png`)
+    // Chụp cả trang làm thanh cuộn biến mất và cắt mất mép phải, nên ẩn trước khi chụp.
+    await page.addStyleTag({ content: 'html { scrollbar-width: none }' })
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))
     await page.screenshot({ path: file, fullPage: true })
     console.log(`${file}${found.length ? '  ← có lỗi' : ''}`)
   }
@@ -110,7 +126,9 @@ try {
     const [width, height] = [1256, Math.round((meta.height * 1256) / meta.width)]
     await open(width, height)
     await page.addStyleTag({ content: 'html { scrollbar-width: none }' })
-    const shot = await page.screenshot()
+    const target = values.section ? await page.$(values.section) : page
+    if (!target) throw new Error(`Không tìm thấy phần ${values.section}`)
+    const shot = await target.screenshot()
     const pixels = (input) => sharp(input).flatten({ background: '#fff' }).resize(width, height, { fit: 'fill' }).toColourspace('srgb').png().toBuffer()
     const [design, web] = await Promise.all([pixels(values.design), pixels(shot)])
     const { data: diff, info } = await sharp(design).composite([{ input: web, blend: 'difference' }]).removeAlpha().raw().toBuffer({ resolveWithObject: true })
@@ -118,7 +136,7 @@ try {
     for (let i = 0; i < diff.length; i += info.channels) {
       if (Math.max(diff[i], diff[i + 1], diff[i + 2]) > 60) changed++
     }
-    const file = path.join(out, 'so-sanh.png')
+    const file = path.join(out, `so-sanh${(values.section ?? '').replace(/\W+/g, '-')}.png`)
     await sharp({ create: { width, height: height * 3 + 20, channels: 3, background: '#444' } })
       .composite([
         { input: design, left: 0, top: 0 },

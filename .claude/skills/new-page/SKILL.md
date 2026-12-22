@@ -22,6 +22,8 @@ Mở ảnh toàn trang và từng bản xem trước trong `.visual/pageN/`. Xá
 - thứ tự trước/sau của các lớp ở chỗ chồng nhau
 - phần nào đã có sẵn (`Header`), không dựng lại
 
+Nếu ảnh toàn trang có viền xám quanh khung (như page2), cắt viền, lưu vào `.visual/pageN/thiet-ke.png` và dùng bản đó cho các bước sau.
+
 Gạch chân đỏ dưới chữ và khung số ở góc ảnh là dấu của phần mềm thiết kế, bỏ qua.
 
 ## 2. Đo vị trí từng lớp
@@ -44,14 +46,16 @@ Bề rộng lớn nhất khoảng gấp đôi kích thước hiển thị trên 
 
 ## 4. Viết trang
 
-- Tạo `src/pages/<Tên>Page.tsx` và `.module.css`, theo cấu trúc của `HomePage` và `.claude/rules/ui.md`.
-- Trong `src/router.tsx`, thay `PlaceholderPage` của route tương ứng bằng component mới. Không đổi đường dẫn đã có.
+- Web là một trang dài. Tạo `src/sections/<Tên>Section.tsx` và `.module.css` theo mẫu `AboutSection` và `.claude/rules/ui.md`, có `id` trùng đường dẫn cũ (vd `dat-ve`), rồi thêm vào `src/pages/HomePage.tsx`.
+- Desktop: section cao `100svh`, vị trí ngang theo `--w`, dọc theo `--u`, cỡ hình và chữ theo `--s`. Xem `.claude/rules/ui.md` và làm theo mẫu `AboutSection`.
+- Trong `Header.tsx`, đổi mục menu sang `{ to: '/', hash: '<id>' }`. Trong `src/router.tsx`, đổi route tạm thành `redirect` như `/gioi-thieu`.
+- Tiêu đề section là `<h2>`; `<h1>` chỉ có ở `HeroSection`. Ảnh dùng `loading="lazy"`.
 - Chép nguyên văn chữ trong thiết kế. Chữ nào đọc không chắc thì ghi lại để hỏi, không tự đoán hay bịa thêm nội dung.
 - Phần dùng lại ở trang thứ hai mới tách thành component chung.
 
 ## 5. Kiểm tra
 
-Dùng skill `visual-check` với `--design` là ảnh toàn trang. Sửa đến khi hình trùng vị trí và ngắt dòng giống thiết kế, rồi chạy `npm run build`.
+Dùng skill `visual-check` với `--design` là ảnh toàn trang và `--section "#<id>"`. Sửa đến khi hình trùng vị trí và ngắt dòng giống thiết kế, rồi chạy `npm run build`.
 
 ## 6. Bàn giao
 

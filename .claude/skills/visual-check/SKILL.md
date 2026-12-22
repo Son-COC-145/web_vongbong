@@ -10,6 +10,8 @@ argument-hint: "[đường dẫn trang]"
 node .claude/skills/visual-check/scripts/visual-check.mjs / --design "image/page1/<thiết kế>.jpg"
 ```
 
+- Trang chủ ghép từ nhiều thiết kế: so từng phần bằng `--section "#gioi-thieu" --design <thiết kế của phần đó>`.
+- Trên desktop, script báo lỗi nếu có section không cao đúng một màn hình. Hai biên thì phải tự so bằng mắt với ảnh gốc.
 - Đối số đầu là đường dẫn trang (`/`, `/gioi-thieu`). Bỏ `--design` nếu trang chưa có thiết kế.
 - `--sizes 1917x912,390x844` để chỉ chụp vài cỡ khi đang sửa. Lần cuối luôn chạy đủ các cỡ mặc định.
 - Khi người dùng gửi ảnh chụp màn hình, thêm đúng cỡ cửa sổ của họ (trừ thanh trình duyệt và taskbar). 1917x912 là cỡ của khách.
