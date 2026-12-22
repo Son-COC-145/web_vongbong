@@ -33,6 +33,13 @@ paths:
 - Màu: `--pink` #ed1a71, `--cream-warm` #fff5eb, `--yellow` #f7e104. Trang 1 dùng nền `--cream`, hơi khác.
 - Menu ghi "Hạng mục" (PDF ghi "NỘI DUNG") và lời chào trang chủ (PDF là Lorem ipsum) là chữ do khách tự sửa, giữ nguyên.
 
+## Header
+
+- Đầu trang: header đúng như PDF trang 1, nằm trong trang, không cố định.
+- Giữa trang: thanh gọn nền kem, **ẩn khi cuộn xuống, hiện khi cuộn lên** (khách chốt 23/12/2026; không có trong thiết kế). Bấm menu thì thanh ẩn luôn, để không che đầu phần vừa tới. Đừng đổi thành thanh cố định: mỗi phần vừa khít một màn hình nên sẽ bị che.
+- Mục tô hồng là phần đang xem khi cuộn, không theo đường dẫn. Thêm section mới thì thêm vào `NAV_ITEMS` trong `Header.tsx`, đúng thứ tự trên trang.
+- Muốn dính theo màn hình thì dùng `position: sticky`, không dùng `fixed`: `#root` là container nên một số trình duyệt cho `fixed` bám theo `#root`.
+
 ## Viết component
 
 - CSS Modules cạnh component (`Header.tsx` + `Header.module.css`). Màu và font lấy từ biến trong `global.css`, không viết mã màu trực tiếp.
