@@ -9,7 +9,19 @@
 
   /* 1 đơn vị thiết kế: bản thiết kế gốc rộng 1256 × cao 706.
      Dùng cqw thay vw để không tính bề rộng thanh cuộn. */
-  --u: 100cqw / 1256;
+  --w: 100cqw / 1256;
+  --u: var(--w);
+}
+
+/* Desktop: trang chủ vừa khít một màn hình.
+   --w: theo bề rộng, dùng cho vị trí ngang
+   --u: theo cạnh chật hơn, dùng cho chữ, logo, menu
+   --s: cho cụm hình, được lớn hơn --u tối đa 11% để hai cụm vẫn sát nhau trên màn hình dẹt */
+@media (min-width: 1100px) and (min-aspect-ratio: 5/4) {
+  :root {
+    --u: min(100cqw / 1256, 100svh / 706);
+    --s: min(100cqw / 1256, 1.11 * 100svh / 706);
+  }
 }
 
 *,

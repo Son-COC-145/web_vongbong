@@ -80,38 +80,39 @@
   }
 }
 
-/* Desktop: luôn rộng hết màn hình và giữ đúng tỉ lệ bản thiết kế.
-   Màn hình dẹt hơn 16:9 thì phần chân cảnh nằm dưới nếp gấp, cuộn để xem. */
+/* Desktop: vừa khít một màn hình. Ở tỉ lệ 16:9 trùng khớp bản thiết kế; màn hình dẹt hơn thì
+   cụm hình lớn hơn chữ (--s > --u), nên logo và lời chào dịch lên, sang phải để nhường chỗ. */
 @media (min-width: 1100px) and (min-aspect-ratio: 5/4) {
   .hero {
     position: relative;
     display: block;
-    height: calc(706 * var(--u));
-    min-height: 100svh;
+    --lift: 130 * (var(--s) - var(--u));
+
+    height: 100svh;
+    min-height: 0;
   }
 
   .content {
     position: absolute;
     top: 0;
-    left: 50%;
+    left: 0;
     z-index: 1;
     display: block;
-    width: calc(1256 * var(--u));
+    width: 100%;
     padding: 0;
-    translate: -50% 0;
   }
 
   .logo {
     position: absolute;
-    top: calc(126 * var(--u));
-    left: calc(473 * var(--u));
+    top: calc(126 * var(--u) - var(--lift));
+    left: calc(473 * var(--w));
     width: calc(230 * var(--u));
   }
 
   .intro {
     position: absolute;
-    top: calc(123 * var(--u));
-    left: calc(774 * var(--u));
+    top: calc(123 * var(--u) - var(--lift));
+    left: calc(100cqw - 482 * var(--s) + var(--lift));
     width: max(290px, calc(303 * var(--u)));
     max-width: none;
     font-size: max(14px, calc(14.8 * var(--u)));
@@ -123,5 +124,15 @@
     position: absolute;
     inset: 0;
     height: auto;
+  }
+
+  .left {
+    bottom: calc(-154 * (var(--s) - var(--u)) - 1px);
+    width: calc(679 * var(--s));
+  }
+
+  .right {
+    bottom: calc(-154 * (var(--s) - var(--u)) - 13 * var(--s) - 1px);
+    width: calc(730 * var(--s));
   }
 }

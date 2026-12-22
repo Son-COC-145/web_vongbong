@@ -94,15 +94,14 @@
   .header {
     position: absolute;
     top: 0;
-    left: 50%;
+    left: 0;
     align-items: flex-start;
-    width: calc(1256 * var(--u));
-    padding: calc(21 * var(--u)) calc(64 * var(--u)) 0 calc(89 * var(--u));
-    translate: -50% 0;
+    width: 100%;
+    padding: calc(21 * var(--u)) calc(64 * var(--w)) 0 calc(89 * var(--w));
   }
 
   .logos {
-    gap: calc(119 * var(--u));
+    gap: calc(119 * var(--w));
     padding-top: calc(15.5 * var(--u));
   }
 
@@ -118,7 +117,7 @@
   .nav {
     position: static;
     display: block;
-    width: calc(727 * var(--u));
+    width: calc(727 * var(--w));
     height: calc(52 * var(--u));
     padding: 0 calc(18 * var(--u)) 0 calc(22 * var(--u));
     border-radius: calc(8 * var(--u));

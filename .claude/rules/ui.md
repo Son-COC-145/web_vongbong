@@ -8,7 +8,8 @@ paths:
 ## Kích thước theo bản thiết kế
 
 - Bản thiết kế rộng 1256 đơn vị. Trên desktop mọi toạ độ, bề rộng, cỡ chữ viết dạng `calc(N * var(--u))`, với N đo từ bản thiết kế.
-- `--u` khai báo một lần ở `src/styles/global.css` và chỉ phụ thuộc bề rộng (`cqw`). Không thu nhỏ theo chiều cao màn hình: khách đã từ chối cách đó vì làm các cụm hình tách rời nhau. Màn hình dẹt thì cho cuộn.
+- Đơn vị khai báo ở `src/styles/global.css`: `--w` theo bề rộng (vị trí ngang), `--u` theo cạnh chật hơn (chữ, logo, menu), `--s` cho cụm hình trang chủ.
+- Khách yêu cầu trang chủ desktop vừa khít một màn hình, không cuộn, và hai cụm hình vẫn sát nhau. Đã bị từ chối: thu nhỏ đều theo chiều cao (hình rời nhau) và phóng theo bề rộng (phải cuộn).
 - Chữ luôn có mức tối thiểu: `max(14px, calc(14.8 * var(--u)))`. Không để dưới 13px.
 - Ba bố cục, viết mobile trước:
   - mặc định: điện thoại, xếp dọc, dùng px
