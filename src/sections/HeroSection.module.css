@@ -116,6 +116,52 @@
   }
 }
 
+/* Nút loa và nút bỏ qua, không có trong thiết kế: nằm ở góc hồng trống bên trái */
+.controls {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  z-index: 2;
+  display: flex;
+  gap: 8px;
+}
+
+.controls button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid var(--cream-warm);
+  border-radius: 8px;
+  background: var(--pink-deep);
+  color: var(--cream-warm);
+  font: 600 15px/1 var(--font-display);
+  cursor: pointer;
+}
+
+.controls .skip {
+  padding: 0 14px;
+}
+
+.controls button:hover {
+  background: var(--cream-warm);
+  color: var(--pink-deep);
+}
+
+.controls button:focus-visible {
+  outline-color: var(--yellow);
+}
+
+.controls svg {
+  width: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
 /* Hiệu ứng mở trang (các hình bay vào nằm ở HeroIntro.module.css).
    Ảnh liền hiện ra khi mọi hình đã về đúng chỗ; hết hiệu ứng là các lớp bị gỡ. */
 [data-intro] .scene {
@@ -129,17 +175,17 @@
 }
 
 [data-intro='playing'] .scene {
-  animation: reveal 0.2s 2.95s linear forwards;
+  animation: reveal 0.2s calc(var(--lights-on) + 2.4s) linear forwards;
 }
 
 [data-intro='playing'] .logo {
-  animation: title 1.2s 1.25s cubic-bezier(0.2, 0.75, 0.2, 1) forwards;
+  animation: title 1.2s calc(var(--lights-on) + 1.05s) cubic-bezier(0.2, 0.75, 0.2, 1) forwards;
 }
 
 /* Chữ hiện dần từ trái sang phải */
 [data-intro='playing'] .intro {
   mask: linear-gradient(90deg, #000 45%, transparent 55%) 100% 0 / 220% 100% no-repeat;
-  animation: wipe 0.9s 2s ease-out forwards;
+  animation: wipe 0.9s calc(var(--lights-on) + 1.6s) ease-out forwards;
 }
 
 @keyframes reveal {

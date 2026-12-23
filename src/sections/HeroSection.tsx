@@ -7,6 +7,7 @@ import { Lines } from '../components/Lines'
 import { HeroIntro } from './HeroIntro'
 import styles from './HeroSection.module.css'
 import { useHeroIntro } from './useHeroIntro'
+import { useHeroSound } from './useHeroSound'
 
 const INTRO = [
   'Chào mừng bạn đến với VỌNG BÓNG – nơi những',
@@ -18,7 +19,9 @@ const INTRO = [
 ]
 
 export function HeroSection() {
-  const { phase, heroRef, finish } = useHeroIntro()
+  const { phase, wasSkipped, heroRef, finish, skip, replay, canReplay } = useHeroIntro()
+  const sound = useHeroSound({ heroRef, playing: phase === 'playing', wasSkipped, canReplay, replay })
+  const soundLabel = sound.on ? 'Tắt tiếng' : canReplay ? 'Xem lại mở màn có tiếng' : 'Nghe tiếng mở màn'
 
   return (
     <section ref={heroRef} className={styles.hero}>
@@ -50,6 +53,20 @@ export function HeroSection() {
         onAnimationEnd={finish}
       />
       {phase !== 'done' && <HeroIntro />}
+
+      <div className={styles.controls}>
+        <button type="button" aria-label={soundLabel} title={soundLabel} onClick={sound.toggle}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" />
+            <path d={sound.on ? 'M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11' : 'M16 9.5l5 5M21 9.5l-5 5'} />
+          </svg>
+        </button>
+        {phase !== 'done' && (
+          <button type="button" className={styles.skip} onClick={skip}>
+            Bỏ qua
+          </button>
+        )}
+      </div>
     </section>
   )
 }

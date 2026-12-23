@@ -38,7 +38,9 @@ if (!(await isProjectServer(base))) {
 }
 
 async function launch() {
-  const args = values['min-font'] ? [`--blink-settings=minimumFontSize=${values['min-font']}`] : []
+  // Chỉ mở localhost nên bỏ bước tự dò proxy: có mạng làm lần mở trang đầu kẹt hơn 20 giây.
+  const args = ['--no-proxy-server']
+  if (values['min-font']) args.push(`--blink-settings=minimumFontSize=${values['min-font']}`)
   const options = { headless: true, args, ignoreDefaultArgs: ['--hide-scrollbars'] }
   if (process.env.CHROME_PATH) return puppeteer.launch({ ...options, executablePath: process.env.CHROME_PATH })
   try {

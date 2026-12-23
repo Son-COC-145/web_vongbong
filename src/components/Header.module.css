@@ -95,7 +95,7 @@
 }
 
 [data-intro='playing'] .header {
-  animation: appear 0.7s 2s ease-out forwards;
+  animation: appear 0.7s calc(var(--lights-on) + 1.6s) ease-out forwards;
 }
 
 @keyframes appear {

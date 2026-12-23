@@ -5,21 +5,27 @@ type Phase = 'loading' | 'playing' | 'done'
 /** Mạng chậm quá mức này thì bỏ hiệu ứng, hiện thẳng trang. */
 const MAX_WAIT = 3000
 
+const isReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
 // Vào thẳng một phần khác (/#dat-ve) hoặc máy đang bật giảm chuyển động thì không chạy.
-function firstPhase(): Phase {
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  return reduced || window.location.hash ? 'done' : 'loading'
-}
+const firstPhase = (): Phase => (isReduced() || window.location.hash ? 'done' : 'loading')
+
+const SCROLL_KEYS = ['Escape', 'ArrowDown', 'PageDown', 'End']
 
 /** Hiệu ứng mở trang: chờ mọi ảnh sẵn sàng → chạy → trả về ảnh liền của thiết kế. */
 export function useHeroIntro() {
   const [phase, setPhase] = useState<Phase>(firstPhase)
+  // Người xem bỏ ngang (khác với diễn hết), để tiếng biết mà dừng theo.
+  const skipped = useRef(false)
+  const wasSkipped = useCallback(() => skipped.current, [])
   const heroRef = useRef<HTMLElement>(null)
 
   // Header nằm ngoài section nên nhận trạng thái qua <html data-intro>.
   useLayoutEffect(() => {
     const root = document.documentElement
     if (phase !== 'done') root.dataset.intro = phase
+    // Diễn lại khi đang diễn dở: buộc trình duyệt bỏ hiệu ứng cũ trước khi chạy lại từ đầu.
+    if (phase === 'loading') void root.offsetWidth
     return () => {
       delete root.dataset.intro
     }
@@ -44,6 +50,37 @@ export function useHeroIntro() {
   }, [phase])
 
   const finish = useCallback(() => setPhase('done'), [])
+  const skip = useCallback(() => {
+    skipped.current = true
+    setPhase('done')
+  }, [])
 
-  return { phase, heroRef, finish }
+  // Người xem muốn cuộn xuống thì thôi, không bắt chờ.
+  useEffect(() => {
+    if (phase === 'done') return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (SCROLL_KEYS.includes(event.key)) skip()
+    }
+    const onScroll = () => {
+      if (window.scrollY > 40) skip()
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('wheel', skip, { passive: true })
+    window.addEventListener('touchmove', skip, { passive: true })
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('wheel', skip)
+      window.removeEventListener('touchmove', skip)
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [phase, skip])
+
+  const replay = useCallback(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' })
+    skipped.current = false
+    setPhase('loading')
+  }, [])
+
+  return { phase, wasSkipped, heroRef, finish, skip, replay, canReplay: !isReduced() }
 }
