@@ -259,6 +259,13 @@
   opacity: 0;
 }
 
+/* Diễn lại: trang mờ vào bóng tối chứ không biến mất đột ngột */
+[data-intro] .scene,
+[data-intro] .logo,
+[data-intro] .intro {
+  transition: opacity 0.3s;
+}
+
 [data-intro='playing'] .scene {
   animation: reveal 0.2s calc(var(--lights-on) + 2.4s) linear forwards;
 }

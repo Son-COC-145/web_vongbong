@@ -40,8 +40,6 @@ export function HeroIntro() {
         <i className={styles.ripple} />
         <i className={styles.ripple} />
         <i className={styles.ripple} />
-        <img className={`${styles.shadow} ${styles.shadowLeft}`} src={fiddleSmall} alt="" />
-        <img className={`${styles.shadow} ${styles.shadowRight}`} src={drumSmall} alt="" />
       </div>
       <div className={styles.layers}>
         {LAYERS.map(({ id, small, large }) => (

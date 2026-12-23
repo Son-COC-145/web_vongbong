@@ -20,7 +20,7 @@ const INTRO = [
 
 export function HeroSection() {
   const { phase, wasSkipped, heroRef, finish, skip, play, canPlay } = useHeroIntro()
-  const sound = useHeroSound({ heroRef, playing: phase === 'playing', wasSkipped, canPlay, play })
+  const sound = useHeroSound({ heroRef, waiting: phase === 'gate', playing: phase === 'playing', wasSkipped, canPlay, play })
   const soundLabel = sound.on ? 'Tắt tiếng' : canPlay ? 'Xem lại mở màn có tiếng' : 'Nghe tiếng mở màn'
 
   return (

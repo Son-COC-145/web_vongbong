@@ -1,8 +1,8 @@
 /* Hiệu ứng mở trang "Lên đèn" (khách chốt 23/12/2026), khoảng 5 giây, chạy khi bấm nút ở màn chờ:
      0 → 0,95s    sân khấu tối, đèn sau màn sáng lên, bóng cô múa quạt từ nhoè thành rõ
-     0,95 và 1,55s  hai tiếng trống: vòng dội lan ra, bóng rối kéo nhị rồi rối đánh trống hiện
-     --lights-on  tiếng trống thứ ba (2,2s, khai báo ở global.css): đèn bừng, bóng thành hình màu, máy quay lùi ra
-   Đổi mốc nào thì đổi cả BEATS trong heroSound.ts.
+     0,95 và 1,55s  hai tiếng trống: vòng dội lan ra, bóng cô gảy đàn rồi rối đánh trống hiện
+     --lights-on  tiếng trống thứ ba (2,2s, khai báo ở global.css): đèn bừng, cả ba bóng thành hình màu rồi về chỗ, máy quay lùi ra
+   Nhạc (home/intro/music.mp3) phối theo các mốc này, đổi mốc nào thì phải phối lại nhạc.
 
    Các hình màu: --right, --bottom, --width, --height là vị trí cuối theo đơn vị PDF, do hero-scene.py in ra;
    phải khớp ảnh liền scene-*.webp. --dx, --dy: điểm xuất phát so với vị trí cuối; --delay: lúc bắt đầu trượt,
@@ -100,64 +100,6 @@
   }
 }
 
-/* Bóng hai con rối đứng xa màn hơn cô múa quạt nên nhạt và nhoè hơn */
-.shadow {
-  position: absolute;
-  bottom: 6lvh;
-  width: auto;
-  height: 40lvh;
-  max-width: none;
-  opacity: 0;
-  filter: brightness(0) blur(2px);
-  transform-origin: 50% 100%;
-}
-
-.shadowLeft {
-  --from: -14vmax;
-  --tilt: -7deg;
-
-  left: -4%;
-}
-
-.shadowRight {
-  --from: 14vmax;
-  --tilt: 7deg;
-
-  right: -4%;
-}
-
-[data-intro='playing'] .shadow {
-  animation: cast 1.25s var(--enter) cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-
-.shadowLeft {
-  --enter: 0.95s;
-}
-
-.shadowRight {
-  --enter: 1.55s;
-}
-
-@keyframes cast {
-  from {
-    opacity: 0;
-    filter: brightness(0) blur(22px);
-    transform: translateX(var(--from)) rotate(var(--tilt)) scale(1.35);
-  }
-
-  45% {
-    opacity: 0.62;
-    filter: brightness(0) blur(2px);
-    transform: rotate(calc(var(--tilt) * -0.4));
-  }
-
-  to {
-    opacity: 0.62;
-    filter: brightness(0) blur(2px);
-    transform: none;
-  }
-}
-
 /* Vòng dội theo tiếng trống, ba lớp nhạt dần như các vòng cung trong thiết kế */
 .ripple {
   --ring: var(--pink);
@@ -222,7 +164,7 @@
   visibility: visible;
   animation:
     lit 0.1s var(--lights-on) both,
-    arrive 1.6s calc(var(--lights-on) + var(--delay, 0.4s)) cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    arrive 1.6s calc(var(--lights-on) + var(--delay, 0.1s)) cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 @keyframes lit {
@@ -245,7 +187,7 @@
   --height: 861.5;
   --dx: -1050;
   --dy: 260;
-  --delay: 0.8s;
+  --delay: 0.65s;
 }
 
 .lute {
@@ -253,9 +195,13 @@
   --bottom: 367;
   --width: 377;
   --height: 557;
-  --dx: -1250;
-  --dy: 160;
-  --delay: 0.8s;
+  --centre: 1731.5;
+  --cast-at: 82cqw;
+  /* Điện thoại: đứng cao hơn để ló ra sau cây quạt */
+  --cast-up: 25lvh;
+  --from: -14vmax;
+  --tilt: -7deg;
+  --enter: 0.95s;
 }
 
 .ring {
@@ -292,7 +238,7 @@
   --height: 600;
   --dx: 260;
   --dy: 760;
-  --delay: 0.65s;
+  --delay: 0.35s;
 }
 
 .drum {
@@ -300,9 +246,76 @@
   --bottom: 0;
   --width: 436.5;
   --height: 532.5;
-  --dx: 420;
-  --dy: 620;
-  --delay: 0.8s;
+  --centre: 447.75;
+  --cast-at: 18cqw;
+  --from: 14vmax;
+  --tilt: 7deg;
+  --enter: 1.55s;
+}
+
+/* Hai bóng hai bên: in lên màn ở --cast-at (cách mép phải), lên đèn thì thành hình màu rồi trượt về chỗ.
+   Đứng xa màn hơn cô múa quạt nên bóng nhạt và nhoè hơn. --centre: tâm ở vị trí cuối, cách mép phải. */
+.lute,
+.drum {
+  --cast-zoom: 2.7;
+
+  transform-origin: 50% 100%;
+}
+
+[data-intro='playing'] .lute,
+[data-intro='playing'] .drum {
+  animation:
+    cast 1.25s var(--enter) cubic-bezier(0.2, 0.7, 0.2, 1) both,
+    colour-side 0.5s var(--lights-on) ease-out forwards,
+    take-place 1.5s var(--lights-on) cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes cast {
+  from {
+    opacity: 0;
+    filter: brightness(0) blur(22px);
+    translate: var(--from);
+    rotate: var(--tilt);
+  }
+
+  45% {
+    opacity: 0.62;
+    filter: brightness(0) blur(2px);
+    translate: 0;
+    rotate: calc(var(--tilt) * -0.4);
+  }
+
+  to {
+    opacity: 0.62;
+    filter: brightness(0) blur(2px);
+  }
+}
+
+@keyframes colour-side {
+  from {
+    opacity: 0.62;
+    filter: brightness(0) blur(2px);
+  }
+
+  35% {
+    opacity: 1;
+    filter: brightness(1.5) blur(0);
+  }
+
+  to {
+    opacity: 1;
+    filter: brightness(1) blur(0);
+  }
+}
+
+@keyframes take-place {
+  from {
+    transform: translate(
+        calc(var(--centre) * var(--s) - var(--cast-at)),
+        calc(var(--bottom) * var(--s) - var(--sink, 0px) - var(--cast-up, 5lvh))
+      )
+      scale(var(--cast-zoom));
+  }
 }
 
 .fan,
@@ -321,8 +334,8 @@
 
 [data-intro='playing'] .fan {
   animation:
-    step-in 1.2s 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both,
-    sway 1.9s 0.3s ease-in-out both,
+    step-in 1.2s 0.15s cubic-bezier(0.2, 0.7, 0.2, 1) both,
+    sway 2.05s 0.15s ease-in-out both,
     colour 0.5s var(--lights-on) ease-out forwards,
     pan 1.4s var(--lights-on) cubic-bezier(0.5, 0, 0.2, 1) both,
     zoom-out 2.3s var(--lights-on) cubic-bezier(0.4, 0, 0.15, 1) both;
@@ -334,6 +347,10 @@
     opacity: 0;
     filter: brightness(0) blur(26px);
     scale: 1.3;
+  }
+
+  35% {
+    opacity: 1;
   }
 
   to {
@@ -427,14 +444,19 @@
     mask-image: var(--shape-large);
   }
 
-  .shadow {
-    height: min(56lvh, 50cqw);
-  }
-
   .fan,
   .echo {
     --zoom: 1.65;
     --drop: 0;
+  }
+
+  .lute,
+  .drum {
+    --cast-zoom: 1.7;
+  }
+
+  .lute {
+    --cast-up: 5lvh;
   }
 }
 
@@ -450,11 +472,16 @@
     --focus: 52%;
   }
 
-  .shadowLeft {
-    left: 11%;
+  .lute,
+  .drum {
+    --cast-zoom: 0.92;
   }
 
-  .shadowRight {
-    right: 11%;
+  .lute {
+    --cast-at: 81cqw;
+  }
+
+  .drum {
+    --cast-at: 19cqw;
   }
 }

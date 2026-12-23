@@ -92,6 +92,7 @@
 /* Hiệu ứng mở trang chủ (useHeroIntro): header hiện sau cùng */
 [data-intro] .header {
   opacity: 0;
+  transition: opacity 0.3s;
 }
 
 /* Ở màn chờ thì không được bấm hay Tab trúng menu đang ẩn */
