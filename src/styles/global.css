@@ -43,6 +43,13 @@
   }
 }
 
+/* Toàn màn hình (F11): ẩn thanh cuộn để hình kín hai mép, vẫn cuộn được bình thường */
+@media (display-mode: fullscreen) {
+  html {
+    scrollbar-width: none;
+  }
+}
+
 *,
 *::before,
 *::after {
