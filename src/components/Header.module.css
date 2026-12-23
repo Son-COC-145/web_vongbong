@@ -94,6 +94,11 @@
   opacity: 0;
 }
 
+/* Ở màn chờ thì không được bấm hay Tab trúng menu đang ẩn */
+[data-intro='gate'] .header {
+  visibility: hidden;
+}
+
 [data-intro='playing'] .header {
   animation: appear 0.7s calc(var(--lights-on) + 1.6s) ease-out forwards;
 }

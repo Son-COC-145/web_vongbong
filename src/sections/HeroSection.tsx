@@ -19,9 +19,9 @@ const INTRO = [
 ]
 
 export function HeroSection() {
-  const { phase, wasSkipped, heroRef, finish, skip, replay, canReplay } = useHeroIntro()
-  const sound = useHeroSound({ heroRef, playing: phase === 'playing', wasSkipped, canReplay, replay })
-  const soundLabel = sound.on ? 'Tắt tiếng' : canReplay ? 'Xem lại mở màn có tiếng' : 'Nghe tiếng mở màn'
+  const { phase, wasSkipped, heroRef, finish, skip, play, canPlay } = useHeroIntro()
+  const sound = useHeroSound({ heroRef, playing: phase === 'playing', wasSkipped, canPlay, play })
+  const soundLabel = sound.on ? 'Tắt tiếng' : canPlay ? 'Xem lại mở màn có tiếng' : 'Nghe tiếng mở màn'
 
   return (
     <section ref={heroRef} className={styles.hero}>
@@ -52,15 +52,30 @@ export function HeroSection() {
         alt="Thiếu nữ gảy đàn nguyệt, con rối múa quạt áo xanh, rối kéo nhị, rối đánh trống và ngựa trên nền vòng cung hồng, vàng"
         onAnimationEnd={finish}
       />
-      {phase !== 'done' && <HeroIntro />}
+      {phase !== 'done' && (
+        <>
+          <HeroIntro />
+          {/* Cả màn hình tối là nút, bấm đâu cũng lên đèn */}
+          <button type="button" className={styles.gate} disabled={phase !== 'gate'} onClick={sound.perform}>
+            <span>Lên đèn</span>
+          </button>
+        </>
+      )}
 
       <div className={styles.controls}>
-        <button type="button" aria-label={soundLabel} title={soundLabel} onClick={sound.toggle}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" />
-            <path d={sound.on ? 'M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11' : 'M16 9.5l5 5M21 9.5l-5 5'} />
-          </svg>
-        </button>
+        {phase !== 'gate' && (
+          <button
+            type="button"
+            aria-label={soundLabel}
+            title={soundLabel}
+            onClick={sound.on ? sound.silence : sound.perform}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" />
+              <path d={sound.on ? 'M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11' : 'M16 9.5l5 5M21 9.5l-5 5'} />
+            </svg>
+          </button>
+        )}
         {phase !== 'done' && (
           <button type="button" className={styles.skip} onClick={skip}>
             Bỏ qua

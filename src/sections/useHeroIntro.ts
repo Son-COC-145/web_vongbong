@@ -1,23 +1,27 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
-type Phase = 'loading' | 'playing' | 'done'
+/** gate: màn chờ có nút "Lên đèn" · loading: đã bấm, chờ ảnh và máy âm thanh · playing: đang diễn */
+type Phase = 'gate' | 'loading' | 'playing' | 'done'
 
 /** Mạng chậm quá mức này thì bỏ hiệu ứng, hiện thẳng trang. */
 const MAX_WAIT = 3000
+/** Máy âm thanh khởi động chậm quá mức này thì diễn luôn, tiếng vào sau. */
+const MAX_SOUND_WAIT = 1200
 
 const isReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // Vào thẳng một phần khác (/#dat-ve) hoặc máy đang bật giảm chuyển động thì không chạy.
-const firstPhase = (): Phase => (isReduced() || window.location.hash ? 'done' : 'loading')
+const firstPhase = (): Phase => (isReduced() || window.location.hash ? 'done' : 'gate')
 
 const SCROLL_KEYS = ['Escape', 'ArrowDown', 'PageDown', 'End']
 
-/** Hiệu ứng mở trang: chờ mọi ảnh sẵn sàng → chạy → trả về ảnh liền của thiết kế. */
+/** Hiệu ứng mở trang: bấm "Lên đèn" → chờ mọi ảnh sẵn sàng → diễn → trả về ảnh liền của thiết kế. */
 export function useHeroIntro() {
   const [phase, setPhase] = useState<Phase>(firstPhase)
   // Người xem bỏ ngang (khác với diễn hết), để tiếng biết mà dừng theo.
   const skipped = useRef(false)
   const wasSkipped = useCallback(() => skipped.current, [])
+  const sound = useRef<Promise<unknown>>(null)
   const heroRef = useRef<HTMLElement>(null)
 
   // Header nằm ngoài section nên nhận trạng thái qua <html data-intro>.
@@ -38,7 +42,8 @@ export function useHeroIntro() {
       if (active) setPhase(next)
     }
     const images = [...(heroRef.current?.querySelectorAll('img') ?? [])]
-    Promise.all(images.map((image) => image.decode())).then(
+    const soundWait = new Promise((resolve) => window.setTimeout(resolve, MAX_SOUND_WAIT))
+    Promise.all([Promise.race([sound.current, soundWait]), ...images.map((image) => image.decode())]).then(
       () => go('playing'),
       () => go('done'),
     )
@@ -76,11 +81,13 @@ export function useHeroIntro() {
     }
   }, [phase, skip])
 
-  const replay = useCallback(() => {
+  /** Diễn từ đầu, chờ `ready` của máy âm thanh. */
+  const play = useCallback((ready: Promise<unknown>) => {
     window.scrollTo({ top: 0, behavior: 'instant' })
     skipped.current = false
+    sound.current = ready
     setPhase('loading')
   }, [])
 
-  return { phase, wasSkipped, heroRef, finish, skip, replay, canReplay: !isReduced() }
+  return { phase, wasSkipped, heroRef, finish, skip, play, canPlay: !isReduced() }
 }

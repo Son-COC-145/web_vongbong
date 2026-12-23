@@ -1,4 +1,4 @@
-/* Hiệu ứng mở trang "Lên đèn" (khách chốt 23/12/2026), khoảng 5 giây:
+/* Hiệu ứng mở trang "Lên đèn" (khách chốt 23/12/2026), khoảng 5 giây, chạy khi bấm nút ở màn chờ:
      0 → 0,95s    sân khấu tối, đèn sau màn sáng lên, bóng cô múa quạt từ nhoè thành rõ
      0,95 và 1,55s  hai tiếng trống: vòng dội lan ra, bóng rối kéo nhị rồi rối đánh trống hiện
      --lights-on  tiếng trống thứ ba (2,2s, khai báo ở global.css): đèn bừng, bóng thành hình màu, máy quay lùi ra
@@ -50,7 +50,7 @@
   }
 }
 
-/* Bóng tối quanh vệt đèn; hiện ngay từ lúc chờ ảnh, như đèn khán phòng tắt dần */
+/* Bóng tối quanh vệt đèn; hiện ngay từ màn chờ, như đèn khán phòng tắt dần */
 .dark {
   --night: color-mix(in srgb, var(--pink-deep) 20%, var(--ink));
 

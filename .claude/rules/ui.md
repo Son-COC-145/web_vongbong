@@ -28,11 +28,12 @@ paths:
 
 ## Hiệu ứng mở trang chủ
 
-- **"Lên đèn"** (khách chốt 23/12/2026, thay bản làm theo video mẫu): sân khấu tối, đèn sáng sau màn → bóng rối in lên màn, mỗi tiếng trống một vòng dội lan ra → đèn bừng, bóng thành hình màu và dội ra lớp hồng, vàng → máy quay lùi ra, các hình trượt vào chỗ → logo, lời chào, header. Khoảng 5 giây, chạy mỗi lần mở trang.
-- Góc trái dưới có nút loa và "Bỏ qua" (chỉ hiện lúc đang diễn). Mặc định **bật tiếng** (khách chốt 23/12/2026). Trình duyệt chặn tiếng tới khi người xem chạm vào trang: lần bấm, chạm hoặc nhấn phím đầu tiên lúc đang diễn sẽ mở tiếng, vào đúng đoạn hình đang chạy; hình cái loa chỉ báo bật khi tiếng thật sự phát. Bấm loa lúc đang tắt thì diễn lại từ đầu có tiếng. Lăn chuột, vuốt hoặc cuộn xuống thì cả hình và tiếng dừng ngay. Máy giảm chuyển động và link thẳng thì không tự phát tiếng.
+- **"Lên đèn"** (khách chốt 23/12/2026, thay bản làm theo video mẫu): sân khấu tối, đèn sáng sau màn → bóng rối in lên màn, mỗi tiếng trống một vòng dội lan ra → đèn bừng, bóng thành hình màu và dội ra lớp hồng, vàng → máy quay lùi ra, các hình trượt vào chỗ → logo, lời chào, header. Khoảng 5 giây, mỗi lần mở trang đều có.
+- **Màn chờ** (đang cho khách xem thử, 23/12/2026): vào trang là sân khấu tối với nút "Lên đèn" (`.gate` trong `HeroSection.module.css`), bấm đâu trên màn hình cũng được. Trình duyệt chặn tiếng tới khi người xem bấm, nên màn diễn chỉ bắt đầu từ cú bấm này; nhờ vậy luôn có tiếng.
+- Góc trái dưới có "Bỏ qua" (ở màn chờ và lúc đang diễn) và nút loa. Loa đang tắt thì bấm vào diễn lại từ đầu có tiếng. Lăn chuột, vuốt hoặc cuộn xuống thì bỏ qua ngay, cả hình và tiếng. Máy giảm chuyển động và link thẳng thì không có màn chờ, không tự phát tiếng.
 - Tiếng trống và đàn tạo bằng Web Audio trong `heroSound.ts`, không có file âm thanh. Mốc tiếng (`BEATS`) phải khớp mốc hình trong `HeroIntro.module.css` và `--lights-on` ở `global.css`.
 - Các hình rời (`HeroIntro.tsx`, ảnh `src/assets/home/intro/`) chỉ có mặt trong lúc chạy; xong thì đổi về ảnh liền `scene-*.webp`. Vị trí cuối của chúng phải trùng ảnh liền, nếu không sẽ thấy giật.
-- `useHeroIntro` ghi trạng thái vào `<html data-intro="loading | playing">`, xong thì gỡ. Tải lại trang (F5) ở bất kỳ đâu thì về đầu trang và chạy lại hiệu ứng (`src/reloadToTop.ts`, khách chốt 23/12/2026; phải import trước router). Không chạy khi vào thẳng một phần (`/#dat-ve`), khi máy bật giảm chuyển động, hoặc khi ảnh tải quá 3 giây.
+- `useHeroIntro` ghi trạng thái vào `<html data-intro="gate | loading | playing">`, xong thì gỡ. Tải lại trang (F5) ở bất kỳ đâu thì về đầu trang và chạy lại hiệu ứng (`src/reloadToTop.ts`, khách chốt 23/12/2026; phải import trước router). Không chạy khi vào thẳng một phần (`/#dat-ve`), khi máy bật giảm chuyển động, hoặc khi ảnh tải quá 3 giây.
 - `visual-check` bật giảm chuyển động nên luôn chụp bố cục cuối.
 
 ## Phóng to ảnh
