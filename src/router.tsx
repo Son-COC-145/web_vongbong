@@ -30,7 +30,6 @@ export const router = createRouter({
   routeTree: rootRoute.addChildren([
     homeRoute,
     sectionRoute('/gioi-thieu', 'gioi-thieu'),
-    sectionRoute('/noi-dung', 'hang-muc'),
     sectionRoute('/hang-muc', 'hang-muc'),
     sectionRoute('/hoat-dong', 'hoat-dong'),
     sectionRoute('/dat-ve', 'dat-ve'),
