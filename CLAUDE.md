@@ -39,7 +39,7 @@ Website giới thiệu sự kiện trình diễn nghệ thuật VỌNG BÓNG. Re
 ## Vé (khách chốt 27/12/2026)
 
 - Giá: VB 300.000đ, VIP 1 500.000đ, VIP 2 700.000đ.
-- Hình vé mới là `image/page5/106.png` (quạt vé) và `107`, `108`, `109.png` (mặt sau VB, VIP 1, VIP 2), thay `w52`–`w55` và hình vé trong PDF.
+- Hình vé mới là `image/page5/106.png` (quạt vé) và `107`, `108`, `109.png` (mặt sau VB, VIP 1, VIP 2), thay `w52`–`w55` (đã xoá khỏi thư mục) và hình vé trong PDF.
 - Mã vé theo hình quạt vé: VB "BN - 01", VIP 1 "BS - 02", VIP 2 "BT - 03".
 
 ## Chưa chốt với khách
