@@ -25,14 +25,14 @@ export type Ticket = {
   alt: string
 }
 
-// GIÁ TẠM: khách chưa có giá thật (23/12/2026). Đổi giá chỉ cần sửa `price` ở đây.
+// Giá thật, khách chốt 27/12/2026. Đổi giá chỉ cần sửa `price` ở đây.
 // Hạng vé và mã vé theo hình quạt vé (khách chốt), không theo phần chữ của PDF.
 export const TICKETS: Ticket[] = [
   {
     id: 'green',
     tier: 'VB',
-    code: 'BT — 003',
-    price: 100_000,
+    code: 'BN - 01',
+    price: 300_000,
     includes: ['Thưởng thức trình diễn', 'nghệ thuật'],
     inline: true,
     image: ticketGreen,
@@ -40,26 +40,26 @@ export const TICKETS: Ticket[] = [
     full: ticketGreenFull,
     fullWidth: 730,
     fullHeight: 1600,
-    alt: 'Vé màu xanh in hình con rối múa quạt',
+    alt: 'Vé màu xanh in hình nghệ sĩ điều khiển con rối múa quạt',
   },
   {
     id: 'pink',
     tier: 'VIP 1',
-    code: 'BS — 003',
-    price: 200_000,
+    code: 'BS - 02',
+    price: 500_000,
     includes: ['Trình diễn nghệ thuật', 'Không gian Văn hóa'],
     image: ticketPink,
-    height: 410,
+    height: 411,
     full: ticketPinkFull,
-    fullWidth: 711,
-    fullHeight: 1560,
+    fullWidth: 730,
+    fullHeight: 1600,
     alt: 'Vé màu hồng in hình các thiếu nữ múa đèn lồng',
   },
   {
     id: 'yellow',
     tier: 'VIP 2',
-    code: 'BT — 003',
-    price: 300_000,
+    code: 'BT - 03',
+    price: 700_000,
     includes: ['Trình diễn nghệ thuật', 'Không gian Văn hóa', 'Hoạt động trải nghiệm'],
     image: ticketYellow,
     height: 410,

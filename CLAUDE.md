@@ -36,11 +36,15 @@ Website giới thiệu sự kiện trình diễn nghệ thuật VỌNG BÓNG. Re
 - Không bịa nội dung (ngày giờ, giá vé, địa chỉ, tên đơn vị). Thiếu thì hỏi.
 - Hỏi trước khi thêm thư viện mới vào `dependencies`.
 
+## Vé (khách chốt 27/12/2026)
+
+- Giá: VB 300.000đ, VIP 1 500.000đ, VIP 2 700.000đ.
+- Hình vé mới là `image/page5/106.png` (quạt vé) và `107`, `108`, `109.png` (mặt sau VB, VIP 1, VIP 2), thay `w52`–`w55` và hình vé trong PDF.
+- Mã vé theo hình quạt vé: VB "BN - 01", VIP 1 "BS - 02", VIP 2 "BT - 03".
+
 ## Chưa chốt với khách
 
-- **Giá vé đang là giá tạm** (VB 100.000đ, VIP 1 200.000đ, VIP 2 300.000đ), khách đồng ý dùng tạm 23/12/2026. Phải thay bằng giá thật trong `src/booking/tickets.ts` trước khi nộp.
 - Ba ngày 07, 08, 09.01.2027 bán riêng từng ngày và tối đa 10 vé mỗi hạng là tự đặt, chưa hỏi khách.
 - Khung Trailer trong thiết kế để trống, chưa có video.
-- Hạng vé và mã vé đã chốt theo hình quạt vé: xanh VB "BT — 003", hồng VIP 1 "BS — 003", vàng VIP 2 "BT — 003". VB và VIP 2 trùng mã ngay trong hình, chưa rõ có chủ ý không.
 - Các mục Trợ giúp và Điều khoản chưa có nơi để dẫn tới, nên đang là chữ thường.
 - Logo cam ngoài cùng bên trái là của đơn vị nào (`alt` đang ghi tạm "Logo đơn vị đồng hành" trong `Header.tsx`).

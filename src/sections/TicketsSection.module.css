@@ -114,9 +114,10 @@
     font-size: calc(67 * var(--s));
   }
 
-  /* PDF là y = 291.6; nhấc lên 45 để lúc phóng to khi trỏ chuột vẫn không chạm nút Đặt vé */
+  /* PDF là y = 291.6; nhấc lên 45 để lúc phóng to khi trỏ chuột vẫn không chạm nút Đặt vé.
+     x lệch 2.6 so với PDF vì hình quạt vé mới (27/12/2026) đặt tấm VIP 1 lệch trái chừng đó */
   .fan {
-    --x: 42.2;
+    --x: 44.8;
     --y: 246.6;
     --size: 816.7;
     --fx: 0.06;

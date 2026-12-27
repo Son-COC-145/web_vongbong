@@ -22,13 +22,15 @@ SOURCES = [
     ("image/page3/W32.png", "program/performance-1440", 2400),
     ("image/page3/w33.png", "program/workshop-1200", 2000),
     ("pdf:86", "program/lute-player-1200", 1500),
-    ("image/page5/w52.png", "tickets/ticket-fan-1600", 2400),
-    ("image/page5/w53.png", "tickets/ticket-green-900", 1600),
-    ("image/page5/w54.png", "tickets/ticket-pink-900", 1600),
-    ("image/page5/w55.png", "tickets/ticket-yellow-900", 1600),
+    ("image/page5/106.png", "tickets/ticket-fan-1600", 2400),
+    ("image/page5/107.png", "tickets/ticket-green-900", 1600),
+    ("image/page5/108.png", "tickets/ticket-pink-900", 1600),
+    ("image/page5/109.png", "tickets/ticket-yellow-900", 1600),
 ]
 # Những ảnh nhỏ được xuất nguyên khung, không cắt viền trong suốt
-UNTRIMMED = {"image/page3/W32.png", "image/page3/w33.png", "pdf:86", "image/page5/w52.png"}
+UNTRIMMED = {"image/page3/W32.png", "image/page3/w33.png", "pdf:86", "image/page5/106.png"}
+# Ba vé: file gốc đứng, ảnh nhỏ trên trang nằm ngang (xoay 90 độ theo chiều kim đồng hồ)
+UPRIGHT = {"image/page5/107.png", "image/page5/108.png", "image/page5/109.png"}
 # Vệt tối ở mép dưới của ảnh gốc, số px cần bỏ: ảnh nhỏ không thấy, phóng to thì lộ
 DARK_EDGE = {"lanterns": 11, "concert": 7}
 
@@ -43,6 +45,8 @@ def load(source):
         image.putalpha(Image.frombytes("L", (mask.width, mask.height), mask.samples))
     else:
         image = Image.open(source).convert("RGBA")
+        if source in UPRIGHT:
+            image = image.transpose(Image.ROTATE_270)
     return image if source in UNTRIMMED else image.crop(image.getchannel("A").getbbox())
 
 
