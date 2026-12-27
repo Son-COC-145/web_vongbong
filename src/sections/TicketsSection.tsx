@@ -27,7 +27,7 @@ export function TicketsSection() {
       />
       <BookingButton className={`${board.place} ${styles.book}`} />
 
-      {TICKETS.map(({ id, tier, code, includes, inline, image, full, height, alt }) => (
+      {TICKETS.map(({ id, tier, code, includes, image, full, height, alt }) => (
         <article key={id} className={`${styles.ticket} ${styles[id]}`}>
           <img
             className={`${board.place} ${styles.face}`}
@@ -41,7 +41,7 @@ export function TicketsSection() {
             <h3>Hạng vé {tier}:</h3>
             <p>Mã vé: {code}</p>
             <h4>Nội dung tham dự:</h4>
-            <p className={inline ? styles.sentence : styles.list}>
+            <p className={styles.list}>
               <Lines of={includes} />
             </p>
           </div>

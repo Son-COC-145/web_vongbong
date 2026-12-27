@@ -3,8 +3,8 @@ import type { Order } from './order'
 import { DAYS, formatMoney, MAX_PER_TIER, TICKETS, type Ticket, type TicketId } from './tickets'
 
 /** Ghép các dòng nội dung thành một câu, không ngắt giữa tên một hoạt động. */
-const describe = ({ includes, inline }: Ticket) =>
-  inline ? includes.join(' ') : includes.map((item) => item.replaceAll(' ', '\u00a0')).join(', ')
+const describe = ({ includes }: Ticket) =>
+  includes.map((item) => item.replaceAll(' ', '\u00a0')).join(', ')
 
 type TicketStepProps = { order: Order; onChange: (order: Order) => void }
 

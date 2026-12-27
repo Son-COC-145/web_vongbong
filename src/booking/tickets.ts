@@ -15,8 +15,6 @@ export type Ticket = {
   price: number
   /** Ngắt dòng như thiết kế. */
   includes: string[]
-  /** Các dòng trên là một câu liền, không phải danh sách. */
-  inline?: boolean
   image: string
   height: number
   full: string
@@ -33,8 +31,8 @@ export const TICKETS: Ticket[] = [
     tier: 'VB',
     code: 'BN - 01',
     price: 300_000,
-    includes: ['Thưởng thức trình diễn', 'nghệ thuật'],
-    inline: true,
+    // Nội dung cả ba hạng theo chữ in trên vé (khách chốt 27/12/2026), hơi khác PDF
+    includes: ['Trình diễn nghệ thuật'],
     image: ticketGreen,
     height: 411,
     full: ticketGreenFull,
@@ -47,7 +45,7 @@ export const TICKETS: Ticket[] = [
     tier: 'VIP 1',
     code: 'BS - 02',
     price: 500_000,
-    includes: ['Trình diễn nghệ thuật', 'Không gian Văn hóa'],
+    includes: ['Trình diễn nghệ thuật', 'Không gian văn hóa'],
     image: ticketPink,
     height: 411,
     full: ticketPinkFull,
@@ -60,7 +58,7 @@ export const TICKETS: Ticket[] = [
     tier: 'VIP 2',
     code: 'BT - 03',
     price: 700_000,
-    includes: ['Trình diễn nghệ thuật', 'Không gian Văn hóa', 'Hoạt động trải nghiệm'],
+    includes: ['Trình diễn nghệ thuật', 'Không gian văn hóa', 'Hoạt động trải nghiệm'],
     image: ticketYellow,
     height: 410,
     full: ticketYellowFull,
