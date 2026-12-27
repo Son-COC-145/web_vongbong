@@ -16,3 +16,5 @@ paths:
 - Hai logo đơn vị được tách nền từ `web 3.png`.
 - Bản lớn để phóng to nằm ở `src/assets/<trang>/full/`, tạo bằng `.claude/skills/new-page/scripts/export-full.py`. Phải cùng khung cắt với ảnh nhỏ (script tự so và in độ lệch), nếu không lúc phóng to hình sẽ giật. Ba vé được xoay đứng để đọc được chữ.
 - `src/assets/home/intro/music.mp3`: nhạc mở màn "Bừng sáng" (khách chọn 23/12/2026), tự phối từ bản thu đàn tranh, trống, cồng thật của [VCSL](https://github.com/sgossner/VCSL) (Versilian Community Sample Library), giấy phép CC0 nên không bắt buộc ghi nguồn. Thay nhạc khác thì phải có giấy phép rõ ràng.
+- Video trailer: bản gốc 54 MB `image/00_MASTER_TVC_*.mp4` không đưa vào git (`.gitignore`). Bản dùng trên web là `src/assets/trailer/trailer-1080.mp4` (60 hình/giây, H.264 CRF 26) và `trailer-720.mp4` cho điện thoại (cũng 60 hình/giây vì khách muốn mượt, CRF 23), nén bằng ffmpeg với `-movflags +faststart`.
+- `src/assets/trailer/shadow-*.webp`: hình bóng cho rạp rối, tạo bằng `.claude/skills/new-page/scripts/export-shadows.mjs`.

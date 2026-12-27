@@ -29,3 +29,6 @@ dist-ssr
 
 # Bản thiết kế gốc, 198 MB: GitHub không nhận file trên 100 MB
 image/web.pdf
+
+# Video gốc, 54 MB: bản nén dùng trên web nằm ở src/assets/trailer/
+image/*.mp4

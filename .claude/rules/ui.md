@@ -36,6 +36,13 @@ paths:
 - `useHeroIntro` ghi trạng thái vào `<html data-intro="gate | loading | playing">`, xong thì gỡ. Tải lại trang (F5) ở bất kỳ đâu thì về đầu trang và chạy lại hiệu ứng (`src/reloadToTop.ts`, khách chốt 23/12/2026; phải import trước router). Không chạy khi vào thẳng một phần (`/#dat-ve`), khi máy bật giảm chuyển động, hoặc khi ảnh tải quá 3 giây.
 - `visual-check` bật giảm chuyển động nên luôn chụp bố cục cuối.
 
+## Trailer
+
+- Khung hồng của trang 4 có hai lớp (đang cho khách xem thử, 27/12/2026): **rạp rối bóng** (`ShadowTheatre`) làm màn chờ, bấm vào khung thì chiếu video, hết phim thì về lại rạp. Giữa hai màn rối khung trở lại màu hồng trơn của thiết kế.
+- Nút phát hình tam giác to, ở **chính giữa khung** (khách chốt 27/12/2026), để không ai tưởng rạp rối là video. Bóng rối tránh nút: đứng hai bên trên desktop, nhô đầu lên trên nút ở khung dọc.
+- Video chỉ tải khi bấm. Cuộn đi thì video tạm dừng, rạp nghỉ. Đang chiếu trên desktop thì hai con rối bước sang bên để không che hình.
+- `.screen` là container riêng, bên trong đo bằng `cqw`/`cqh` của khung, không dùng `--s`.
+
 ## Phóng to ảnh
 
 - Ảnh ở Giới thiệu, Hạng mục, Đặt vé dùng `<ZoomImage>` thay cho `<img>` (khách yêu cầu 23/12/2026): trỏ chuột thì nổi rõ lên, bấm thì phóng to kín màn hình. Ảnh trang trí (mặt rối, mảng nền) thì không.

@@ -35,7 +35,159 @@
 .screen {
   position: absolute;
   inset: 0;
+  container-type: size;
   background: var(--pink);
+}
+
+/* Video giữ trọn khung 16:9; khung thiết kế hơi dẹt hơn nên còn lộ viền hồng hai bên */
+.film {
+  position: absolute;
+  inset: 0;
+  width: min(100cqw, 100cqh * 16 / 9);
+  aspect-ratio: 16 / 9;
+  margin: auto;
+  background: var(--cream-warm);
+  visibility: hidden;
+}
+
+[data-mode='film'] .film {
+  visibility: visible;
+}
+
+.film:focus-visible {
+  outline-color: var(--yellow);
+}
+
+.theatre {
+  /* Mép sân khấu: dải hồng dưới màn vải, chỗ đặt nút */
+  --floor: max(84px, 17cqh);
+
+  position: absolute;
+  inset: 0;
+  background: var(--pink);
+  transition:
+    opacity 0.5s ease-out,
+    visibility 0.5s;
+}
+
+[data-mode='film'] .theatre {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.play {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* Nút phát to ở chính giữa khung (khách chốt 27/12/2026), để không ai tưởng rạp rối là video.
+   Cùng kiểu với ngọn đèn "Lên đèn" ở màn chờ. */
+.play svg {
+  --ring: clamp(7px, 1.6cqmin, 12px);
+
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(104px, 25cqmin, 190px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--pink);
+  box-shadow:
+    0 0 0 var(--ring) var(--yellow),
+    0 0 0 calc(var(--ring) * 2) color-mix(in srgb, var(--yellow) 45%, transparent);
+  fill: var(--cream-warm);
+  stroke: var(--cream-warm);
+  stroke-linejoin: round;
+  stroke-width: 1.2;
+  translate: -50% -50%;
+  transition:
+    background 0.2s,
+    fill 0.2s,
+    stroke 0.2s;
+}
+
+[data-live='true'] .play svg {
+  animation: beckon 1.25s ease-in-out infinite alternate;
+}
+
+@keyframes beckon {
+  to {
+    scale: 1.07;
+  }
+}
+
+.play span {
+  position: absolute;
+  bottom: calc(var(--floor) / 2);
+  /* Lệch phải để rối đánh trống không che */
+  left: 62%;
+  color: var(--cream-warm);
+  font: 700 clamp(20px, 2.4cqw, 30px) / 1.2 var(--font-display);
+  white-space: nowrap;
+  translate: -50% 50%;
+}
+
+.play:hover svg,
+.play:focus-visible svg {
+  background: var(--cream-warm);
+  fill: var(--pink-deep);
+  stroke: var(--pink-deep);
+}
+
+/* Nút rộng cả khung nên vòng chọn đặt quanh hình tròn */
+.play:focus-visible {
+  outline: none;
+}
+
+.play:focus-visible svg {
+  outline: 3px solid var(--pink-deep);
+  outline-offset: calc(var(--ring) * 2 + 4px);
+}
+
+/* Hai con rối đệm nhạc cho rạp; không chặn chuột của khung bên dưới */
+.drummer,
+.fiddler {
+  pointer-events: none;
+  transform-origin: 50% 100%;
+  transition: translate 0.6s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+[data-live='true'] .drummer {
+  animation: drum 0.625s ease-in-out infinite alternate;
+}
+
+[data-live='true'] .fiddler {
+  animation: fiddle 1.25s ease-in-out infinite alternate;
+}
+
+@keyframes drum {
+  to {
+    transform: translateY(-1.5%) rotate(1.6deg);
+  }
+}
+
+@keyframes fiddle {
+  from {
+    transform: rotate(-2deg);
+  }
+
+  to {
+    transform: rotate(2deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage .play svg,
+  .stage .drummer,
+  .stage .fiddler {
+    animation: none;
+    transition: none;
+  }
 }
 
 .drummer {
@@ -53,6 +205,10 @@
 }
 
 @media (min-width: 700px) {
+  .play span {
+    left: 50%;
+  }
+
   .trailer {
     padding: 64px 72px 110px;
   }
@@ -134,5 +290,14 @@
     --y: 45.2;
     --size: 293.6;
     --fx: 0.84;
+  }
+
+  /* Đang chiếu: hai con rối bước sang bên, không che hình và thanh điều khiển */
+  .stage[data-mode='film'] .drummer {
+    translate: calc(-75 * var(--s));
+  }
+
+  .stage[data-mode='film'] .fiddler {
+    translate: calc(75 * var(--s));
   }
 }
