@@ -101,12 +101,12 @@
 }
 
 [data-intro='playing'] .header {
-  animation: appear 0.7s calc(var(--lights-on) + 1.6s) ease-out forwards;
+  animation: appear 0.95s calc(var(--lights-on) + 1.55s) ease-out forwards;
 }
 
 @keyframes appear {
   from {
-    transform: translateY(-24px);
+    transform: translateY(-10px);
   }
 
   to {

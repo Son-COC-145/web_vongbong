@@ -1,5 +1,5 @@
 import { type RefObject, useCallback, useEffect, useRef, useState } from 'react'
-import { loadSound, playSound } from './heroSound'
+import { loadSound, playSound, wakeSound } from './heroSound'
 
 type Intro = {
   heroRef: RefObject<HTMLElement | null>
@@ -41,14 +41,17 @@ export function useHeroSound({ heroRef, waiting, playing, wasSkipped, canPlay, p
   }, [waiting])
 
   useEffect(() => {
-    if (!playing || !context.current) return
+    const audio = context.current
+    if (!playing || !audio) return
     // Lấy giờ của chính hiệu ứng hình: khung hình đầu có thể vẽ chậm gần nửa giây.
     const clock = heroRef.current?.getAnimations({ subtree: true }).find((item) => item instanceof CSSAnimation)
     if (!clock) return
     let active = true
-    Promise.all([loadSound(), clock.ready, context.current.resume()])
+    Promise.all([loadSound(), clock.ready, wakeSound(audio)])
       .then(([buffer]) => {
-        if (active) start(buffer, Number(clock.currentTime) / 1000)
+        // currentTime chỉ đổi theo từng khung hình nên tính từ startTime; cộng độ trễ của loa (tai nghe không dây).
+        const shown = (performance.now() - Number(clock.startTime)) / 1000
+        if (active) start(buffer, shown + (audio.outputLatency || 0))
       })
       .catch(() => {})
     return () => {
@@ -63,7 +66,7 @@ export function useHeroSound({ heroRef, waiting, playing, wasSkipped, canPlay, p
   const perform = useCallback(() => {
     silence()
     context.current ??= new AudioContext()
-    const ready = Promise.all([loadSound(), context.current.resume()])
+    const ready = Promise.all([loadSound(), wakeSound(context.current)])
     // Máy tắt chuyển động thì không có gì để diễn, phát tiếng ngay.
     if (canPlay) play(ready.catch(() => {}))
     else ready.then(([buffer]) => start(buffer, 0)).catch(() => {})

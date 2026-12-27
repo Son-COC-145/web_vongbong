@@ -3,7 +3,7 @@ import ticketFan1600 from '../assets/tickets/ticket-fan-1600.webp'
 import ticketFan800 from '../assets/tickets/ticket-fan-800.webp'
 import ticketFanFull from '../assets/tickets/full/ticket-fan.webp'
 import { BookingButton } from '../booking/BookingButton'
-import { TICKETS } from '../booking/tickets'
+import { formatMoney, TICKETS } from '../booking/tickets'
 import board from '../components/artboard.module.css'
 import { Lines } from '../components/Lines'
 import { ZoomImage } from '../components/ZoomImage'
@@ -27,7 +27,7 @@ export function TicketsSection() {
       />
       <BookingButton className={`${board.place} ${styles.book}`} />
 
-      {TICKETS.map(({ id, tier, code, includes, image, full, height, alt }) => (
+      {TICKETS.map(({ id, tier, code, price, includes, image, full, front, height, alt }) => (
         <article key={id} className={`${styles.ticket} ${styles[id]}`}>
           <img
             className={`${board.place} ${styles.face}`}
@@ -47,6 +47,13 @@ export function TicketsSection() {
           </div>
           <ZoomImage
             full={full}
+            otherSide={{ src: front, alt: `Mặt trước vé ${tier}: mã vé ${code} và mã QR` }}
+            aside={
+              <>
+                <h2>Vé {tier}</h2>
+                <p>{formatMoney(price)}</p>
+              </>
+            }
             tone="pink"
             turned
             className={`${board.place} ${styles.image}`}

@@ -45,6 +45,7 @@ Website giới thiệu sự kiện trình diễn nghệ thuật VỌNG BÓNG. Re
 ## Chưa chốt với khách
 
 - Ba ngày 07, 08, 09.01.2027 bán riêng từng ngày và tối đa 10 vé mỗi hạng là tự đặt, chưa hỏi khách.
+- Tên bài và bản quyền của nhạc mở màn khách đưa (28/12/2026).
 - Rạp rối bóng làm màn chờ của Trailer (27/12/2026) đang cho khách xem thử, không có trong thiết kế.
 - Các mục Trợ giúp và Điều khoản chưa có nơi để dẫn tới, nên đang là chữ thường.
 - Logo cam ngoài cùng bên trái là của đơn vị nào (`alt` đang ghi tạm "Logo đơn vị đồng hành" trong `Header.tsx`).

@@ -1,15 +1,30 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+  type RefObject,
+} from 'react'
 import styles from './Lightbox.module.css'
 
 export type LightboxTone = 'cream' | 'pink'
 
+export type LightboxDetail = { src: string; alt: string; ratio: number }
+
 type LightboxProps = {
   thumb: RefObject<HTMLImageElement | null>
-  src: string
+  /** Không có thì chỉ xem các hình trong `details`. */
+  src?: string
   alt: string
   ratio: number
   tone: LightboxTone
   turned: boolean
+  otherSide?: { src: string; alt: string }
+  aside?: ReactNode
+  details?: LightboxDetail[]
   onClose: () => void
 }
 
@@ -29,11 +44,18 @@ function placeOnThumb(image: HTMLElement, thumb: HTMLElement, turned: boolean) {
   return `translate(${x}px, ${y}px) rotate(${turned ? 90 : 0}deg) scale(${scale})`
 }
 
-/** Ảnh phóng to kín màn hình. Đóng bằng cách bấm bất kỳ đâu, phím Esc hoặc cuộn trang. */
-export function Lightbox({ thumb, src, alt, ratio, tone, turned, onClose }: LightboxProps) {
+/** Ảnh phóng to kín màn hình. Đóng bằng cách bấm bất kỳ đâu, phím Esc hoặc cuộn trang.
+    Có `otherSide` thì bấm vào ảnh là lật mặt, có `details` thì bấm vào ảnh là xem lần lượt từng hình;
+    hai trường hợp này bấm ra ngoài mới đóng. */
+export function Lightbox({ thumb, src, alt, ratio, tone, turned, otherSide, aside, details, onClose }: LightboxProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   const shade = useRef<HTMLDivElement>(null)
-  const image = useRef<HTMLImageElement>(null)
+  const image = useRef<HTMLDivElement>(null)
+  const note = useRef<HTMLDivElement>(null)
+  const [flipped, setFlipped] = useState(false)
+  // 0 là ảnh chung (nếu có), từ 1 trở đi là từng hình trong `details`
+  const firstStep = src ? 0 : 1
+  const [step, setStep] = useState(firstStep)
   const closing = useRef(false)
   const [loaded, setLoaded] = useState(false)
 
@@ -45,6 +67,7 @@ export function Lightbox({ thumb, src, alt, ratio, tone, turned, onClose }: Ligh
       image.current.getAnimations().forEach((animation) => animation.cancel())
       const start = placeOnThumb(image.current, thumb.current, turned)
       shade.current?.animate({ opacity: [0, 1] }, { ...TIMING, direction })
+      note.current?.animate({ opacity: [0, 1] }, { ...TIMING, direction })
       return image.current.animate({ transform: [start, 'none'] }, { ...TIMING, direction })
     },
     [thumb, turned],
@@ -53,10 +76,11 @@ export function Lightbox({ thumb, src, alt, ratio, tone, turned, onClose }: Ligh
   const close = useCallback(() => {
     if (closing.current) return
     closing.current = true
+    if (src) setStep(0)
     const animation = play('reverse')
     if (animation) animation.onfinish = onClose
     else onClose()
-  }, [onClose, play])
+  }, [onClose, play, src])
 
   useLayoutEffect(() => {
     const element = dialog.current
@@ -77,6 +101,8 @@ export function Lightbox({ thumb, src, alt, ratio, tone, turned, onClose }: Ligh
   // Trong lúc bản lớn đang tải thì hiện tạm ảnh nhỏ.
   const placeholder = loaded || turned ? undefined : `center / contain no-repeat url("${thumb.current?.currentSrc}")`
 
+  const whole = <img src={src} alt={alt} style={{ background: placeholder }} onLoad={() => setLoaded(true)} />
+
   return (
     <dialog
       ref={dialog}
@@ -93,14 +119,63 @@ export function Lightbox({ thumb, src, alt, ratio, tone, turned, onClose }: Ligh
       }}
     >
       <div ref={shade} className={styles.shade} />
-      <img
-        ref={image}
-        className={styles.image}
-        src={src}
-        alt={alt}
-        style={{ '--ratio': ratio, background: placeholder } as CSSProperties}
-        onLoad={() => setLoaded(true)}
-      />
+      <div
+        className={`${styles.layout} ${aside ? styles.withAside : ''} ${details ? styles.withDetails : ''}`}
+        style={{ '--ratio': src ? ratio : (details?.[0].ratio ?? ratio) } as CSSProperties}
+      >
+        <div ref={image} className={styles.image}>
+          {otherSide ? (
+            <button
+              type="button"
+              className={styles.flip}
+              data-flipped={flipped}
+              aria-label={`Lật vé. Đang xem: ${flipped ? otherSide.alt : alt}`}
+              onClick={(event) => {
+                event.stopPropagation()
+                setFlipped(!flipped)
+              }}
+            >
+              <img src={src} alt="" />
+              <img src={otherSide.src} alt="" />
+            </button>
+          ) : details ? (
+            <button
+              type="button"
+              className={styles.steps}
+              onClick={(event) => {
+                event.stopPropagation()
+                setStep(step < details.length ? step + 1 : firstStep)
+              }}
+            >
+              {src && <span data-shown={step === 0}>{whole}</span>}
+              {details.map((detail, index) => (
+                <span
+                  key={detail.src}
+                  className={styles.detail}
+                  style={{ '--detail': detail.ratio } as CSSProperties}
+                  data-shown={step === index + 1}
+                >
+                  <img src={detail.src} alt={detail.alt} />
+                </span>
+              ))}
+            </button>
+          ) : (
+            whole
+          )}
+        </div>
+        {aside && (
+          <div ref={note} className={styles.aside}>
+            {aside}
+            {otherSide && <small>Bấm vào vé để xem mặt {flipped ? 'sau' : 'trước'}</small>}
+          </div>
+        )}
+      </div>
+      {details && (
+        <div ref={note} className={styles.hint} aria-live="polite">
+          {step === 0 && 'Bấm vào ảnh để xem từng hình'}
+          {step > 0 && `Hình ${step}/${details.length}. Bấm vào ảnh để ${step < details.length ? 'xem tiếp' : src ? 'về ảnh chung' : 'xem lại từ đầu'}`}
+        </div>
+      )}
       <button type="button" className={styles.close} aria-label="Đóng ảnh">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M5 5l14 14M19 5L5 19" />

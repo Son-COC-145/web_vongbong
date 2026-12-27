@@ -11,12 +11,18 @@ import spacePuppets from '../assets/program/space-puppets-600.webp'
 import workshop1200 from '../assets/program/workshop-1200.webp'
 import workshop600 from '../assets/program/workshop-600.webp'
 import lutePlayerFull from '../assets/program/full/lute-player.webp'
-import performanceFull from '../assets/program/full/performance.webp'
+import performanceDancers from '../assets/program/full/performance-dancers.webp'
+import performanceMusicians from '../assets/program/full/performance-musicians.webp'
+import performancePuppets from '../assets/program/full/performance-puppets.webp'
 import spaceConcertFull from '../assets/program/full/space-concert.webp'
 import spaceGalleryFull from '../assets/program/full/space-gallery.webp'
 import spaceLanternsFull from '../assets/program/full/space-lanterns.webp'
 import spacePaintingFull from '../assets/program/full/space-painting.webp'
 import spacePuppetsFull from '../assets/program/full/space-puppets.webp'
+import workshopEmbroidery from '../assets/program/full/workshop-embroidery-1600.webp'
+import workshopPaintings from '../assets/program/full/workshop-paintings-1600.webp'
+import workshopStage from '../assets/program/full/workshop-stage-1600.webp'
+import workshopStone from '../assets/program/full/workshop-stone-1600.webp'
 import workshopFull from '../assets/program/full/workshop.webp'
 import board from '../components/artboard.module.css'
 import { Lines } from '../components/Lines'
@@ -25,6 +31,14 @@ import styles from './ProgramSection.module.css'
 
 const PERFORMANCE = ['Nét đẹp, bóng hình', 'Hà thành xưa qua', 'các tiết mục biểu', 'diễn chuyên nghiệp']
 
+/* Từng khung tròn, giữ viền hồng (performance-photos.py) */
+const PHOTO_RATIO = 1262 / 1152
+const PERFORMANCE_PHOTOS = [
+  { src: performancePuppets, alt: 'Rối kéo nhị và rối đánh trống', ratio: PHOTO_RATIO },
+  { src: performanceMusicians, alt: 'Ba nghệ nhân chơi nhạc cụ', ratio: PHOTO_RATIO },
+  { src: performanceDancers, alt: 'Rối múa quạt trước khán giả', ratio: PHOTO_RATIO },
+]
+
 const WORKSHOP = [
   'Trực tiếp tham gia',
   'các hoạt động sáng',
@@ -32,6 +46,14 @@ const WORKSHOP = [
   'cảm nhận văn hóa',
   'truyền thống qua trải',
   'nghiệm thực tế.',
+]
+
+/* Ảnh chụp khách đưa 28/12/2026, theo thứ tự 1 đến 4 */
+const WORKSHOP_PHOTOS = [
+  { src: workshopEmbroidery, alt: 'Cô gái mặc áo dài vàng được hướng dẫn thêu trên khung vải', ratio: 2048 / 1365 },
+  { src: workshopStone, alt: 'Bàn tay viết chữ trắng lên viên đá màu xanh', ratio: 2048 / 1365 },
+  { src: workshopStage, alt: 'Khán giả ngồi xem bốn người biểu diễn dưới khung tre', ratio: 2048 / 1345 },
+  { src: workshopPaintings, alt: 'Hai cô gái ngắm dãy tranh treo tường', ratio: 2048 / 1365 },
 ]
 
 const SPACE = [
@@ -77,7 +99,7 @@ export function ProgramSection() {
 
       <article className={styles.performance}>
         <ZoomImage
-          full={performanceFull}
+          details={PERFORMANCE_PHOTOS}
           className={`${board.place} ${styles.performanceImage}`}
           src={performance1440}
           srcSet={`${performance720} 720w, ${performance1440} 1440w`}
@@ -98,6 +120,7 @@ export function ProgramSection() {
       <article className={styles.workshop}>
         <ZoomImage
           full={workshopFull}
+          details={WORKSHOP_PHOTOS}
           className={`${board.place} ${styles.workshopImage}`}
           src={workshop1200}
           srcSet={`${workshop600} 600w, ${workshop1200} 1200w`}

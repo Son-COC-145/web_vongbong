@@ -28,20 +28,23 @@ paths:
 
 ## Hiệu ứng mở trang chủ
 
-- **"Lên đèn"** (khách chốt 23/12/2026, thay bản làm theo video mẫu): sân khấu tối, đèn sáng sau màn → bóng rối in lên màn, mỗi tiếng trống một vòng dội lan ra → đèn bừng, cả ba bóng (cô gảy đàn, cô múa quạt, rối đánh trống) cùng thành hình màu rồi trượt về chỗ, cô múa quạt dội ra lớp hồng, vàng → máy quay lùi ra, các hình còn lại trượt vào → logo, lời chào, header. Khoảng 5 giây, mỗi lần mở trang đều có.
+- **"Lên đèn"** (khách chốt 23/12/2026): sân khấu tối rồi **sáng dần một mạch** (khách chốt 27/12/2026: không chập chờn, không loé), diễn đúng **hai nhịp** (khách chốt 28/12/2026). **Nhịp 1, từ giây 0**: ba con rối **đen trắng** (cô gảy đàn, cô múa quạt, rối đánh trống; hình khách đưa 27/12/2026, làm tối 25% theo ý khách, không có rối kéo nhị) hiện ra ngay ở tiếng trống đầu, nửa giây là thấy rõ (khách chốt 28/12/2026: không để sân khấu trống rồi mới có hình). **Nhịp 2, giây 3–6**: cùng lên màu và về chỗ, máy quay lùi ra, cảnh trượt vào, logo, lời chào và header hiện dần, xong ở giây 6. Đừng thêm nhịp lẻ cho từng hình. Mỗi lần mở trang đều có.
+- **Chuyển động phải êm, đúng chất truyền thống dân tộc** (khách chốt 28/12/2026): đi và dừng từ từ, không nảy mạnh. Chỉ **nhún rất nhẹ (khoảng 2%) theo tiếng trống chính** (`nudge`, khách muốn thêm cùng ngày); không nhún sau 4,67 giây vì sẽ hở mép mảng hồng. Chỉ cho chạy `transform` và `opacity`; không đổi gradient hay `filter: blur` theo từng khung, máy yếu vẽ không kịp sẽ giật.
+- **Không để lộ mép cắt của hình** (khách chốt 28/12/2026): mảng hồng bên trái (`.hill`) bị cắt sẵn theo dáng hai cô trong PDF, nên chỉ hiện nhanh tại chỗ khi hai cô đã về che đúng mép, không cho trượt vào; con ngựa (`.horse`) bị cắt theo vòng cung phải (`.arch`), nên hai hình trượt cùng nhau.
 - **Màn chờ** (đang cho khách xem thử, 23/12/2026): vào trang là sân khấu tối với nút "Lên đèn" (`.gate` trong `HeroSection.module.css`), bấm đâu trên màn hình cũng được. Trình duyệt chặn tiếng tới khi người xem bấm, nên màn diễn chỉ bắt đầu từ cú bấm này; nhờ vậy luôn có tiếng.
 - Góc trái dưới có "Bỏ qua" (ở màn chờ và lúc đang diễn) và nút loa. Loa đang tắt thì bấm vào diễn lại từ đầu có tiếng. Lăn chuột, vuốt hoặc cuộn xuống thì bỏ qua ngay, cả hình và tiếng. Máy giảm chuyển động và link thẳng thì không có màn chờ, không tự phát tiếng.
-- Nhạc là file `src/assets/home/intro/music.mp3` (nguồn: `assets.md`), phát bằng `heroSound.ts` theo đồng hồ của hiệu ứng hình. Mốc trong nhạc phải khớp mốc hình trong `HeroIntro.module.css`: trống ở 0,95 và 1,55 giây, đèn bừng ở 2,2 giây (`--lights-on` trong `global.css`), hình về chỗ ở 4,55 giây.
-- Các hình rời (`HeroIntro.tsx`, ảnh `src/assets/home/intro/`) chỉ có mặt trong lúc chạy; xong thì đổi về ảnh liền `scene-*.webp`. Vị trí cuối của chúng phải trùng ảnh liền, nếu không sẽ thấy giật.
+- Nhạc là file `src/assets/home/intro/music.mp3` (nguồn: `assets.md`), phát bằng `heroSound.ts` theo đồng hồ của hiệu ứng hình. **Hình dàn dựng theo nhạc khách đưa 28/12/2026**: bảng mốc ở đầu `HeroIntro.module.css`, lên màu ở 3,31 giây (`--lights-on` trong `global.css`). Hình xong ở giây 6, nhạc phát nốt tới tiếng gõ kết 8,84 giây. Màn diễn chỉ bắt đầu khi máy âm thanh thật sự chạy (`wakeSound`), nếu không tiếng trễ hơn hình tới 0,4 giây.
+- Các hình rời (`HeroIntro.tsx`, ảnh `src/assets/home/intro/`) chỉ có mặt trong lúc chạy; xong thì đổi về cảnh cuối (`.scene` trong `HeroSection`). Vị trí cuối của chúng phải trùng cảnh cuối, nếu không sẽ thấy giật.
+- **Rối kéo nhị luôn lắc nhẹ** (±1,3°, khách chốt 28/12/2026), kể cả khi màn mở đã dừng. Vì vậy cảnh cuối là ba lớp: `scene-back-*`, `intro/fiddle-*`, `scene-front-*`. Hai bản rối (màn mở và cảnh cuối) lắc cùng đồng hồ nhờ `rocking.ts`. Máy giảm chuyển động thì đứng yên đúng thiết kế.
 - `useHeroIntro` ghi trạng thái vào `<html data-intro="gate | loading | playing">`, xong thì gỡ. Tải lại trang (F5) ở bất kỳ đâu thì về đầu trang và chạy lại hiệu ứng (`src/reloadToTop.ts`, khách chốt 23/12/2026; phải import trước router). Không chạy khi vào thẳng một phần (`/#dat-ve`), khi máy bật giảm chuyển động, hoặc khi ảnh tải quá 3 giây.
 - `visual-check` bật giảm chuyển động nên luôn chụp bố cục cuối.
 
 ## Trailer
 
-- Khung hồng của trang 4 có hai lớp (đang cho khách xem thử, 27/12/2026): **rạp rối bóng** (`ShadowTheatre`) làm màn chờ, bấm vào khung thì chiếu video, hết phim thì về lại rạp. Giữa hai màn rối khung trở lại màu hồng trơn của thiết kế.
-- Nút phát hình tam giác to, ở **chính giữa khung** (khách chốt 27/12/2026), để không ai tưởng rạp rối là video. Bóng rối tránh nút: đứng hai bên trên desktop, nhô đầu lên trên nút ở khung dọc.
-- Video chỉ tải khi bấm. Cuộn đi thì video tạm dừng, rạp nghỉ. Đang chiếu trên desktop thì hai con rối bước sang bên để không che hình.
-- `.screen` là container riêng, bên trong đo bằng `cqw`/`cqh` của khung, không dùng `--s`.
+- Khung hồng của trang 4 có hai lớp (đang cho khách xem thử, 27/12/2026): **rạp rối bóng** (`ShadowTheatre`) làm màn chờ, bấm vào khung thì chiếu video, hết phim thì về lại rạp. Trong rạp chỉ có **một hình: cô múa quạt đen trắng** (`image/1-1.png`), đứng bên trái, chân khuất sau mép sân khấu (khách chốt 27/12/2026).
+- Nút phát hình tam giác to, ở **chính giữa khung** (khách chốt 27/12/2026), để không ai tưởng rạp rối là video. Ở khung dọc cô múa quạt đứng giữa, đầu nhô lên trên nút.
+- Video chỉ tải khi bấm. Cuộn đi thì video tạm dừng, rạp nghỉ. **Đang chiếu thì quanh video chỉ có viền hồng mảnh, đều bốn phía** (`--edge`, khách chốt 27/12/2026; bản có hai mảng hồng hai bên đã bị từ chối): video luôn **thấy trọn, không cắt mép**: trên desktop khung **luôn vừa 16:9, cả lúc chờ lẫn lúc chiếu** (`--film-width`, cao tới gần đáy màn hình, nên khác khung 1311×686 của PDF), vòng hồng và hai con rối dời theo khung. Khung dọc thì chỉ thu lại lúc chiếu. Toàn màn hình thì không có viền. Hai con rối tránh sang bên (desktop) hoặc xuống dưới video (khung dọc).
+- `.screen` là container riêng, bên trong đo bằng `cqw`/`cqh` của khung, không dùng `--s` (kể cả qua biến khác như `--edge`).
 
 ## Phóng to ảnh
 
@@ -49,6 +52,9 @@ paths:
 - `ZoomImage` vẫn là đúng một thẻ `<img>`, nhận mọi class của section, nên bố cục không đổi. Hiệu ứng dùng thuộc tính `scale`, đừng dùng `transform` và đừng đổi `z-index` khi trỏ: các hình trong thiết kế chồng nhau có thứ tự.
 - `tone` là màu nền khi phóng to, phải trùng nền của section vì ảnh có bóng và viền trong suốt. `full` là bản lớn, xem `assets.md`.
 - Ảnh có vùng trong suốt nằm đè lên ảnh khác sẽ chặn chuột của ảnh dưới: cắt vùng trống bằng `clip-path` (như cây đàn ở Hạng mục).
+- Ba vé (khách chốt 27/12/2026): phóng to thì hạng vé và **giá hiện một bên** (điện thoại ở dưới), **bấm vào vé thì lật** mặt sau/mặt trước (`otherSide`, `aside`), bấm ra ngoài mới đóng.
+- Ba khung tròn ở Biểu diễn (khách chốt 27/12/2026): bấm vào thì **vào thẳng từng hình, mỗi hình giữ viền hồng của thiết kế**, bấm tiếp thì sang hình sau, hết ba hình thì quay lại hình 1 (`details`, không có `full`), bấm ra ngoài mới đóng. **Không phóng to hình gộp ba khung** (khách chốt 28/12/2026).
+- Hình ghép ở Hoạt động trải nghiệm (28/12/2026) cũng dùng `details`: bấm tiếp thì hiện lần lượt bốn ảnh chụp khách đưa (`image/1.jpg` đến `4.jpg`), giữ nguyên ảnh, không cắt.
 - Đóng bằng cách bấm bất kỳ đâu, phím Esc, hoặc cuộn trang. Không khoá cuộn, vì mất thanh cuộn sẽ làm bố cục nhảy.
 
 ## Đặt vé

@@ -41,14 +41,198 @@
   background: var(--shade);
 }
 
+.layout {
+  /* Chỗ chừa cho phần chữ: --note-x ở bên cạnh, --note-y ở bên dưới */
+  --note-x: 0px;
+  --note-y: 0px;
+
+  position: relative;
+}
+
 /* Lớn hết mức mà vẫn thấy trọn ảnh */
 .image {
-  position: relative;
-  width: min(100vw - 2 * var(--pad), (100svh - 2 * var(--pad-y)) * var(--ratio));
-  max-width: none;
-  height: auto;
+  width: min(100vw - 2 * var(--pad) - var(--note-x), (100svh - 2 * var(--pad-y) - var(--note-y)) * var(--ratio));
   aspect-ratio: var(--ratio);
+  perspective: 1800px;
+}
+
+.image img {
+  width: 100%;
+  max-width: none;
+  height: 100%;
   object-fit: cover;
+}
+
+/* Vé hai mặt */
+.flip {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.35, 0, 0.2, 1);
+}
+
+.flip[data-flipped='true'] {
+  transform: rotateY(180deg);
+}
+
+.flip img {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+
+.flip img + img {
+  /* Viền kem như trong hình quạt vé, để vé hồng không lẫn vào nền hồng */
+  --edge: clamp(4px, 0.7vmin, 8px);
+
+  transform: rotateY(180deg);
+  filter: drop-shadow(var(--edge) 0 var(--cream-warm)) drop-shadow(calc(-1 * var(--edge)) 0 var(--cream-warm))
+    drop-shadow(0 var(--edge) var(--cream-warm)) drop-shadow(0 calc(-1 * var(--edge)) var(--cream-warm));
+}
+
+.flip:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 6px;
+}
+
+/* Ảnh ghép nhiều hình: bấm để xem lần lượt từng hình */
+.withDetails {
+  /* Chừa chỗ cho dòng nhắc ở đáy */
+  --pad-y: max(64px, var(--pad));
+}
+
+.steps {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.steps span {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  scale: 0.86;
+  transition:
+    opacity 0.35s ease-out,
+    scale 0.45s cubic-bezier(0.2, 0.75, 0.2, 1),
+    visibility 0.35s;
+}
+
+.steps span[data-shown='true'] {
+  opacity: 1;
+  visibility: visible;
+  scale: 1;
+}
+
+/* Hình riêng to hết cỡ màn hình chứ không theo khung ngang của ảnh chung */
+.steps .detail {
+  inset: 50% auto auto 50%;
+  width: min(100vw - 2 * var(--pad), (100svh - 2 * var(--pad-y)) * var(--detail));
+  aspect-ratio: var(--detail);
+  translate: -50% -50%;
+}
+
+.steps:focus-visible {
+  outline: none;
+}
+
+.steps:focus-visible span {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.hint {
+  position: absolute;
+  inset: auto 0 20px;
+  color: var(--accent);
+  font: 600 16px / 1.4 var(--font-display);
+  text-align: center;
+  pointer-events: none;
+}
+
+/* Hạng vé và giá: điện thoại nằm dưới vé, màn hình rộng nằm bên phải */
+.withAside {
+  --pad-y: 54px;
+  --note-y: 170px;
+
+  display: grid;
+  gap: 20px;
+  justify-items: center;
+}
+
+.aside {
+  color: var(--accent);
+  font-family: var(--font-display);
+  text-align: center;
+}
+
+.aside h2 {
+  color: var(--yellow);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.aside p {
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.aside small {
+  display: block;
+  margin-top: 6px;
+  font-size: 16px;
+}
+
+@media (min-width: 700px) {
+  .withAside {
+    --pad-y: var(--pad);
+    --note-x: 330px;
+    --note-y: 0px;
+
+    grid-template-columns: auto auto;
+    gap: clamp(32px, 5vw, 88px);
+    align-items: center;
+  }
+
+  .aside {
+    text-align: left;
+  }
+
+  .aside h2 {
+    font-size: clamp(28px, 2.4vw, 46px);
+  }
+
+  .aside p {
+    font-size: clamp(42px, 4.2vw, 80px);
+  }
+
+  .aside small {
+    margin-top: 16px;
+    font-size: clamp(16px, 1.1vw, 21px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flip,
+  .steps span {
+    transition: none;
+  }
 }
 
 @media (min-width: 700px) {

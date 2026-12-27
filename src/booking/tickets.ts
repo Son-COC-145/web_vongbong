@@ -1,8 +1,11 @@
 import ticketGreen from '../assets/tickets/ticket-green-900.webp'
 import ticketPink from '../assets/tickets/ticket-pink-900.webp'
 import ticketYellow from '../assets/tickets/ticket-yellow-900.webp'
+import ticketGreenFront from '../assets/tickets/full/ticket-green-front.webp'
 import ticketGreenFull from '../assets/tickets/full/ticket-green.webp'
+import ticketPinkFront from '../assets/tickets/full/ticket-pink-front.webp'
 import ticketPinkFull from '../assets/tickets/full/ticket-pink.webp'
+import ticketYellowFront from '../assets/tickets/full/ticket-yellow-front.webp'
 import ticketYellowFull from '../assets/tickets/full/ticket-yellow.webp'
 
 export type TicketId = 'green' | 'pink' | 'yellow'
@@ -17,7 +20,10 @@ export type Ticket = {
   includes: string[]
   image: string
   height: number
+  /** Mặt sau bản lớn, cùng mặt với `image`. */
   full: string
+  /** Mặt trước (hạng vé, mã QR), cùng khung với `full`. */
+  front: string
   fullWidth: number
   fullHeight: number
   alt: string
@@ -36,6 +42,7 @@ export const TICKETS: Ticket[] = [
     image: ticketGreen,
     height: 411,
     full: ticketGreenFull,
+    front: ticketGreenFront,
     fullWidth: 730,
     fullHeight: 1600,
     alt: 'Vé màu xanh in hình nghệ sĩ điều khiển con rối múa quạt',
@@ -49,6 +56,7 @@ export const TICKETS: Ticket[] = [
     image: ticketPink,
     height: 411,
     full: ticketPinkFull,
+    front: ticketPinkFront,
     fullWidth: 730,
     fullHeight: 1600,
     alt: 'Vé màu hồng in hình các thiếu nữ múa đèn lồng',
@@ -62,6 +70,7 @@ export const TICKETS: Ticket[] = [
     image: ticketYellow,
     height: 410,
     full: ticketYellowFull,
+    front: ticketYellowFront,
     fullWidth: 729,
     fullHeight: 1600,
     alt: 'Vé màu vàng in hình cô đồng',

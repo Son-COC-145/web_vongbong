@@ -1,14 +1,11 @@
-/* Rạp rối bóng trong khung Trailer. Một vòng 15 giây, ba màn, mỗi màn 5 giây:
-     đèn chập chờn rồi sáng, một vòng dội lan ra → bóng tiến sát màn, từ nhoè thành rõ → diễn → đèn tắt.
-   Giữa hai màn khung trở lại đúng màu hồng trơn của thiết kế.
+/* Rạp rối trong khung Trailer (khách chốt một hình cô múa quạt, 27/12/2026). Khi khung vào màn hình:
+     đèn chập chờn rồi sáng, một vòng dội lan ra → cô múa quạt tiến ra, từ nhoè thành rõ → múa liên tục.
    Chỉ diễn khi khung đang ở trong màn hình (data-live trên khung, xem TrailerSection.tsx).
    Khung là container nên ở đây đo bằng cqw/cqh của khung; đừng dùng --s. */
 .cloth {
-  --act: 5s;
-
   position: absolute;
-  /* Dải hồng bên dưới là mép sân khấu, cũng là chỗ của nút */
-  inset: 0 0 var(--floor);
+  /* Dải hồng bên dưới là mép sân khấu, cũng là chỗ của chữ "Xem trailer" */
+  inset: var(--edge) var(--edge) var(--floor);
   overflow: hidden;
 }
 
@@ -25,44 +22,26 @@
   opacity: 0;
 }
 
-.act {
+.dancer {
   position: absolute;
   inset: 0;
   opacity: 0;
   transform-origin: 50% 80%;
 }
 
-.act img {
+.dancer img {
+  /* Khung dọc: to để đầu nhô lên trên nút phát */
+  --tall: min(84cqh, 123cqw);
+
   position: absolute;
-  bottom: var(--drop, 0px);
-  left: var(--at, 50%);
+  /* Chân ảnh bị cắt phẳng, nên hạ xuống khuất sau mép sân khấu */
+  bottom: calc(var(--tall) * -0.14);
+  left: 50%;
   width: auto;
-  height: min(var(--tall), var(--wide) * var(--ratio));
+  height: var(--tall);
   max-width: none;
   translate: -50%;
   transform-origin: 50% 100%;
-}
-
-.nghe {
-  /* Chân ảnh bị cắt phẳng, nên hạ xuống khuất sau mép sân khấu */
-  --drop: calc(var(--tall) * -0.14);
-  --tall: min(84cqh, 130cqw * 0.945);
-  --wide: 130cqw;
-  --ratio: 0.945;
-}
-
-.sac {
-  --tall: 70cqh;
-  --wide: 150cqw;
-  --ratio: 0.736;
-  --turn: calc(var(--act) * 1);
-}
-
-.thieng {
-  --tall: 76cqh;
-  --wide: 106cqw;
-  --ratio: 1.125;
-  --turn: calc(var(--act) * 2);
 }
 
 .ripple {
@@ -81,28 +60,19 @@
 }
 
 [data-live='true'] .lamp {
-  animation: lamp var(--act) linear infinite;
+  animation: lamp 0.65s linear both;
 }
 
 [data-live='true'] .ripple {
-  animation: ripple var(--act) cubic-bezier(0.1, 0.6, 0.4, 1) infinite;
+  animation: ripple 1.5s 0.4s cubic-bezier(0.1, 0.6, 0.4, 1) both;
 }
 
-[data-live='true'] .act {
-  animation: act calc(var(--act) * 3) var(--turn, 0s) ease-out infinite;
+[data-live='true'] .dancer {
+  animation: enter 1s 0.25s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
-[data-live='true'] .nghe img {
+[data-live='true'] .dancer img {
   animation: dance 1.25s ease-in-out infinite alternate;
-}
-
-/* Các cô đi ngang qua đèn, sau nút phát, như đèn kéo quân */
-[data-live='true'] .sac img {
-  animation: procession var(--act) linear infinite;
-}
-
-[data-live='true'] .thieng img {
-  animation: offer 2.5s ease-in-out infinite alternate;
 }
 
 @keyframes lamp {
@@ -110,67 +80,46 @@
     opacity: 0;
   }
 
-  4% {
+  30% {
     opacity: 0.75;
   }
 
-  7% {
+  52% {
     opacity: 0.3;
   }
 
-  13%,
-  88% {
-    opacity: 1;
-  }
-
   100% {
-    opacity: 0;
+    opacity: 1;
   }
 }
 
 @keyframes ripple {
-  0%,
-  8% {
+  0% {
     opacity: 0;
     transform: scale(0.4);
   }
 
-  10% {
+  8% {
     opacity: 0.85;
   }
 
-  36%,
   100% {
     opacity: 0;
     transform: scale(3.6);
   }
 }
 
-@keyframes act {
-  0%,
-  2% {
+@keyframes enter {
+  from {
     opacity: 0;
     filter: blur(20px);
     transform: scale(1.3);
   }
 
-  8% {
-    opacity: 0.94;
+  to {
+    opacity: 1;
     filter: blur(0);
     transform: none;
-  }
-
-  28% {
-    opacity: 0.94;
-    filter: blur(0);
-    transform: none;
-  }
-
-  33%,
-  100% {
-    opacity: 0;
-    filter: blur(14px);
-    transform: scale(1.18);
   }
 }
 
@@ -184,48 +133,24 @@
   }
 }
 
-@keyframes procession {
-  from {
-    transform: translateX(-48%);
-  }
-
-  to {
-    transform: translateX(48%);
-  }
-}
-
-@keyframes offer {
-  from {
-    rotate: -1.6deg;
-  }
-
-  to {
-    rotate: 1.6deg;
-  }
-}
-
-/* Khung ngang: bóng đứng hai bên nút phát ở giữa. Khung dọc: bóng ở giữa, to để đầu nhô lên trên nút. */
+/* Khung ngang: cô múa quạt đứng bên trái, nút phát ở giữa */
 @media (min-width: 1100px) and (min-aspect-ratio: 5/4) {
-  .nghe {
-    --at: 27%;
-  }
+  .dancer img {
+    /* Vừa đủ để lúc nghiêng qua lại quạt không chạm viền */
+    --tall: 77cqh;
 
-  .thieng {
-    --at: 71%;
+    left: 27.5%;
   }
 }
 
 /* Máy giảm chuyển động: một cảnh đứng yên */
 @media (prefers-reduced-motion: reduce) {
-  .lamp {
+  .lamp,
+  .dancer {
     opacity: 1;
   }
 
-  .nghe {
-    opacity: 0.94;
-  }
-
-  [data-live='true'] :is(.lamp, .ripple, .act, .act img) {
+  [data-live='true'] :is(.lamp, .ripple, .dancer, .dancer img) {
     animation: none;
   }
 }

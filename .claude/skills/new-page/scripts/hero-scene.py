@@ -1,5 +1,7 @@
-# Tách cảnh múa rối ở trang 1 của image/web.pdf thành một ảnh nền trong suốt, xuất vào src/assets/home/.
+# Tách cảnh múa rối ở trang 1 của image/web.pdf thành các ảnh nền trong suốt, xuất vào src/assets/home/.
 # Dùng: python .claude/skills/new-page/scripts/hero-scene.py
+#
+# Cảnh gồm ba lớp chồng nhau: scene-back-*, rối kéo nhị (intro/fiddle-*, luôn lắc nhẹ), scene-front-*.
 #
 # Không ghép từ các ảnh nhúng: PDF trộn màu theo CMYK và có khung cắt riêng, ghép lại bên ngoài sẽ sai màu
 # vòng vàng và lộ phần ngựa bị che. Vì vậy để chính PDF vẽ cảnh, chỉ tắt nền, chữ và logo.
@@ -8,7 +10,7 @@
 import re
 
 import pymupdf
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 ZOOM = 2
 TOP = 146  # đỉnh của cảnh trong PDF
@@ -17,7 +19,7 @@ EXTRA = 700
 PINK = (237, 26, 113, 255)
 
 # Các lớp cho hiệu ứng mở trang, từ sau ra trước: tên -> bề rộng xuất ra so với đơn vị PDF.
-# Bố cục cuối vẫn là ảnh liền scene-*.webp; các lớp chỉ hiện trong lúc hình đang bay vào.
+# Bố cục cuối là scene-back-*, scene-front-* và lớp fiddle; các lớp còn lại chỉ hiện trong lúc hình đang bay vào.
 LAYERS = ("horse", "ring", "hill", "lute", "fan", "fiddle", "arch", "drum")
 LAYER_SCALES = {"small": 0.6, "large": 1.25}
 
@@ -113,9 +115,33 @@ def export(image, file, width, height, quality):
     print(file, f"{width}x{height}")
 
 
-canvas = extend(render(set().union(*groups.values())))
+def merge(*names):
+    return render(set().union(*(groups[name] for name in names)))
+
+
+back = extend(merge("horse", "ring", "hill", "lute", "fan"))
 for width in (1310, 2620, 3930):
-    export(canvas, f"src/assets/home/scene-{width}.webp", width, round(canvas.height * width / canvas.width), 84)
+    export(back, f"src/assets/home/scene-back-{width}.webp", width, round(back.height * width / back.width), 84)
+
+# Phần che trước rối kéo nhị
+front = merge("arch", "drum")
+box = front.getchannel("A").point(lambda alpha: 255 if alpha > 2 else 0).getbbox()
+front_crop = front.crop(box)
+for scale in (0.5, 1, 1.5):
+    width, height = (round(value / ZOOM * scale) for value in front_crop.size)
+    export(front_crop, f"src/assets/home/scene-front-{width}.webp", width, height, 84)
+x0, y0, x1, y1 = (value / ZOOM for value in box)
+print(f"  .front: --right: {1920 - x1:g}; --bottom: {1080 - TOP - y1:g}; --width: {x1 - x0:g}; --height: {y1 - y0:g}")
+
+# Ba lớp chồng lại phải giống hệt cảnh PDF vẽ một lần
+stacked = Image.new("RGBA", back.size, (255, 249, 239, 255))
+whole = stacked.copy()
+stacked.alpha_composite(back)
+stacked.alpha_composite(merge("fiddle"), (EXTRA * ZOOM, 0))
+stacked.alpha_composite(front, (EXTRA * ZOOM, 0))
+whole.alpha_composite(extend(merge(*LAYERS)))
+gap = ImageChops.difference(stacked.convert("RGB"), whole.convert("RGB")).convert("L")
+print("  lệch so với cảnh liền: lớn nhất", gap.getextrema()[1], "| điểm lệch quá 8:", sum(gap.histogram()[9:]), "trên", gap.width * gap.height)
 
 for name in LAYERS:
     layer = render(groups[name])

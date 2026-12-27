@@ -1,8 +1,7 @@
 import music from '../assets/home/intro/music.mp3'
 
-// Nhạc mở màn phối từ bản thu đàn tranh, trống, cồng thật (nguồn và giấy phép: .claude/rules/assets.md).
-// Các mốc trong file khớp HeroIntro.module.css: trống ở 0,95 và 1,55 giây, đèn bừng ở 2,2 giây (--lights-on),
-// các hình về chỗ ở 4,55 giây.
+// Nhạc mở màn cắt từ bài khách đưa (.claude/rules/assets.md). Các mốc tiếng trống ghi ở đầu HeroIntro.module.css;
+// phách mạnh ở 3,31 giây, đúng lúc lên màu (--lights-on). Hình xong ở 6 giây, nhạc phát nốt tới tiếng gõ kết 8,84 giây.
 let loading: Promise<AudioBuffer> | undefined
 
 /** Tải và giải mã nhạc, chỉ một lần. Gọi trước khi cần để lúc bấm là có tiếng ngay. */
@@ -16,6 +15,16 @@ export function loadSound() {
     loading = undefined
   })
   return loading
+}
+
+/** Mở máy âm thanh và chờ tới khi nó thật sự chạy. Trình duyệt báo "running" sớm hơn loa 0,2–0,4 giây;
+    không chờ thì tiếng trống luôn trễ hơn hình. */
+export async function wakeSound(context: AudioContext) {
+  await context.resume()
+  const deadline = performance.now() + 2000
+  while (context.currentTime === 0 && performance.now() < deadline) {
+    await new Promise((resolve) => window.setTimeout(resolve, 10))
+  }
 }
 
 /** Phát ngay từ giây `offset` của bài; trả về hàm tắt. `onEnd` được gọi khi phát hết bài. */

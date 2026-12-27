@@ -10,7 +10,7 @@
   --font-rounded: 'Quicksand Variable', sans-serif;
 
   /* Hiệu ứng mở trang: lúc đèn bừng sáng (HeroIntro.module.css, heroSound.ts) */
-  --lights-on: 2.2s;
+  --lights-on: 3.31s;
 
   /* 1 đơn vị thiết kế: bản thiết kế gốc rộng 1256 × cao 706.
      Dùng cqw thay vw để không tính bề rộng thanh cuộn. */

@@ -19,6 +19,12 @@
 }
 
 .stage {
+  --side: 28px;
+  /* Viền hồng đều bốn phía quanh video và màn vải */
+  --edge: 10px;
+  /* Chiều cao khung khi ôm vừa video 16:9 */
+  --film: calc((100cqw - 2 * var(--side) - 2 * var(--edge)) * 9 / 16 + 2 * var(--edge));
+
   position: relative;
   flex: 1;
   min-height: 420px;
@@ -39,19 +45,42 @@
   background: var(--pink);
 }
 
-/* Video giữ trọn khung 16:9; khung thiết kế hơi dẹt hơn nên còn lộ viền hồng hai bên */
+/* Video kín khung, chỉ chừa viền hồng đều bốn phía (khách chốt 27/12/2026). Khung vừa đúng 16:9
+   nên không cắt mất mép nào; bật toàn màn hình thì không có viền. */
 .film {
   position: absolute;
-  inset: 0;
-  width: min(100cqw, 100cqh * 16 / 9);
-  aspect-ratio: 16 / 9;
-  margin: auto;
+  inset: var(--edge);
+  width: calc(100% - 2 * var(--edge));
+  height: calc(100% - 2 * var(--edge));
+  object-fit: cover;
   background: var(--cream-warm);
   visibility: hidden;
 }
 
+.film:fullscreen {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
 [data-mode='film'] .film {
   visibility: visible;
+}
+
+/* Khung dọc: lúc chiếu thì khung thu lại vừa video, hai con rối xuống đứng ngay bên dưới */
+.stage[data-mode='film'] .screen {
+  bottom: auto;
+  height: var(--film);
+}
+
+.stage[data-mode='film'] .fiddler {
+  top: calc(var(--film) + 20px);
+}
+
+.stage[data-mode='film'] .drummer {
+  top: calc(var(--film) + 50px);
+  bottom: auto;
 }
 
 .film:focus-visible {
@@ -205,6 +234,11 @@
 }
 
 @media (min-width: 700px) {
+  .stage {
+    --side: 72px;
+    --edge: 14px;
+  }
+
   .play span {
     left: 50%;
   }
@@ -248,6 +282,18 @@
   }
 
   .stage {
+    /* Không dùng --s: bên trong .screen thì --s tính theo khung chứ không theo trang */
+    --edge: clamp(10px, 1.4svh, 16px);
+    --frame-top: calc(249.9 * var(--s) + 0.5 * var(--sy));
+    --frame: calc(1311.4 * var(--s) + 0.68 * var(--sx));
+    /* Khung vừa video 16:9 cả lúc chờ lẫn lúc chiếu (khách chốt 27/12/2026): cao tới gần đáy màn hình,
+       không rộng hơn khung thiết kế, dời vào giữa chỗ của khung thiết kế */
+    --film-width: min(
+      var(--frame),
+      (100svh - var(--frame-top) - max(20px, 2.6svh) - 2 * var(--edge)) * 16 / 9 + 2 * var(--edge)
+    );
+    --shift: calc((var(--frame) - var(--film-width)) / 2);
+
     display: contents;
   }
 
@@ -274,8 +320,23 @@
     --y: 249.9;
     --fx: 0.16;
 
-    width: calc(1311.4 * var(--s) + 0.68 * var(--sx));
-    height: calc(686.3 * var(--s));
+    width: var(--film-width);
+    height: calc((var(--film-width) - 2 * var(--edge)) * 9 / 16 + 2 * var(--edge));
+    translate: var(--shift);
+  }
+
+  /* Vòng hồng luôn bám góc trái khung */
+  .trailer .ring {
+    translate: var(--shift);
+  }
+
+  /* Hai con rối bám hai góc khung */
+  .trailer .drummer {
+    translate: var(--shift);
+  }
+
+  .trailer .fiddler {
+    translate: calc(-1 * var(--shift));
   }
 
   .drummer {
@@ -293,11 +354,16 @@
   }
 
   /* Đang chiếu: hai con rối bước sang bên, không che hình và thanh điều khiển */
-  .stage[data-mode='film'] .drummer {
-    translate: calc(-75 * var(--s));
+  .trailer .stage .drummer,
+  .trailer .stage .fiddler {
+    top: calc(var(--y) * var(--s) + 0.5 * var(--sy));
   }
 
-  .stage[data-mode='film'] .fiddler {
-    translate: calc(75 * var(--s));
+  .trailer .stage[data-mode='film'] .drummer {
+    translate: calc(var(--shift) - 85 * var(--s));
+  }
+
+  .trailer .stage[data-mode='film'] .fiddler {
+    translate: calc(105 * var(--s) - var(--shift));
   }
 }

@@ -1,11 +1,17 @@
+import fiddlerLarge from '../assets/home/intro/fiddle-large.webp'
+import fiddlerSmall from '../assets/home/intro/fiddle-small.webp'
 import logo480 from '../assets/home/logo-vong-bong-480.webp'
 import logo960 from '../assets/home/logo-vong-bong-960.webp'
-import scene1310 from '../assets/home/scene-1310.webp'
-import scene2620 from '../assets/home/scene-2620.webp'
-import scene3930 from '../assets/home/scene-3930.webp'
+import back1310 from '../assets/home/scene-back-1310.webp'
+import back2620 from '../assets/home/scene-back-2620.webp'
+import back3930 from '../assets/home/scene-back-3930.webp'
+import front333 from '../assets/home/scene-front-333.webp'
+import front666 from '../assets/home/scene-front-666.webp'
+import front999 from '../assets/home/scene-front-999.webp'
 import { Lines } from '../components/Lines'
 import { HeroIntro } from './HeroIntro'
 import styles from './HeroSection.module.css'
+import { keepInStep } from './rocking'
 import { useHeroIntro } from './useHeroIntro'
 import { useHeroSound } from './useHeroSound'
 
@@ -41,17 +47,43 @@ export function HeroSection() {
         </p>
       </div>
 
-      <img
+      {/* Từ sau ra trước: nền cảnh, rối kéo nhị luôn lắc nhẹ, rối đánh trống cùng vòng cung che phía trước */}
+      <div
         className={styles.scene}
-        src={scene2620}
-        srcSet={`${scene1310} 1310w, ${scene2620} 2620w, ${scene3930} 3930w`}
-        sizes="137vw"
-        width={2620}
-        height={934}
-        fetchPriority="high"
-        alt="Thiếu nữ gảy đàn nguyệt, con rối múa quạt áo xanh, rối kéo nhị, rối đánh trống và ngựa trên nền vòng cung hồng, vàng"
+        role="img"
+        aria-label="Thiếu nữ gảy đàn nguyệt, con rối múa quạt áo xanh, rối kéo nhị, rối đánh trống và ngựa trên nền vòng cung hồng, vàng"
         onAnimationEnd={finish}
-      />
+      >
+        <img
+          className={styles.back}
+          src={back2620}
+          srcSet={`${back1310} 1310w, ${back2620} 2620w, ${back3930} 3930w`}
+          sizes="137vw"
+          width={2620}
+          height={934}
+          fetchPriority="high"
+          alt=""
+        />
+        <img
+          ref={keepInStep}
+          className={`${styles.fiddler} ${styles.rocking}`}
+          src={fiddlerLarge}
+          srcSet={`${fiddlerSmall} 272w, ${fiddlerLarge} 567w`}
+          sizes="24vw"
+          width={567}
+          height={750}
+          alt=""
+        />
+        <img
+          className={styles.front}
+          src={front666}
+          srcSet={`${front333} 333w, ${front666} 666w, ${front999} 999w`}
+          sizes="35vw"
+          width={666}
+          height={532}
+          alt=""
+        />
+      </div>
       {phase !== 'done' && (
         <>
           <HeroIntro />
