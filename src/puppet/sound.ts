@@ -2,8 +2,9 @@ import type { Point } from './handWorker'
 import type { Hands, Side } from './hands'
 import type { Voice } from './rig'
 import type { Scene } from './show'
+import erhuLoops from '../assets/puppet/sound/erhu.json'
 
-// Tiếng trống và đàn tranh làm bằng puppet-sounds.py (nguồn: .claude/rules/assets.md). Tiếng nhị tổng hợp ở dưới.
+// Tiếng thu thật, làm bằng puppet-sounds.py (nguồn: .claude/rules/assets.md)
 const files = import.meta.glob<string>('../assets/puppet/sound/*.mp3', { eager: true, query: '?url', import: 'default' })
 
 // Thang năm cung của bộ mẫu đàn tranh (số nốt MIDI), nên gảy hay kéo kiểu gì cũng thuận tai
@@ -11,7 +12,6 @@ const SCALE = [54, 56, 59, 61, 63, 66, 68, 71, 73, 75, 78, 80]
 const SIDES: Side[] = ['left', 'right']
 
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max)
-const pitchOf = (note: number) => 440 * 2 ** ((note - 69) / 12)
 /** Tay càng cao thì nốt càng cao. `y` tính theo chiều cao con rối, từ `low` lên `high`. */
 const rung = (y: number, low: number, high: number, count: number) => clamp((low - y) / (low - high), 0, 1) * (count - 1)
 
@@ -103,63 +103,71 @@ class Drum implements Instrument {
   }
 }
 
+/** Đoạn giữa của mỗi nốt đàn nhị lặp được mãi, [đầu, cuối] tính bằng giây */
+const LOOPS = new Map(Object.entries(erhuLoops).map(([note, [start, end]]) => [Number(note), { start, end }]))
+
+type Bowed = { note: number; source: AudioBufferSourceNode; level: GainNode }
+
 /** Rối kéo nhị: cây vĩ đi nhanh thì tiếng to và sáng, dừng thì tắt; tay cầm đàn lên cao thì nốt cao. */
 class Fiddle implements Instrument {
   readonly #context: BaseAudioContext
-  readonly #pitch: ConstantSourceNode
+  readonly #sample: (note: number) => AudioBuffer | undefined
   readonly #vibrato: GainNode
   readonly #tone: BiquadFilterNode
   readonly #bow: GainNode
   readonly #onNote: (volume: number) => void
+  #voice: Bowed | null = null
   #wave = 0
   #level = 0
   #step = 4
   #held = 0
 
-  constructor(context: BaseAudioContext, output: AudioNode, onNote: (volume: number) => void) {
+  constructor(context: BaseAudioContext, output: AudioNode, sample: (note: number) => AudioBuffer | undefined, onNote: (volume: number) => void) {
     this.#context = context
+    this.#sample = sample
     this.#onNote = onNote
-    const gain = (value: number) => new GainNode(context, { gain: value })
+    // Ngón tay nhấn rung
+    const wobble = new OscillatorNode(context, { frequency: 5.4 })
+    this.#vibrato = new GainNode(context, { gain: 0 })
+    wobble.connect(this.#vibrato)
+    wobble.start()
+    this.#tone = new BiquadFilterNode(context, { type: 'lowpass', frequency: 3000, Q: 0.3 })
+    this.#bow = new GainNode(context, { gain: 0 })
+    this.#tone.connect(this.#bow).connect(output)
+  }
 
-    // Dây rung: hoạ âm giảm dần, khuyết ở chỗ cây vĩ tì lên dây
-    const size = 40
-    const waves = Float32Array.from({ length: size }, (_, n) => (n ? (Math.abs(Math.sin(n * Math.PI * 0.13)) + 0.12) / n ** 0.9 : 0))
-    const string = new OscillatorNode(context, { periodicWave: new PeriodicWave(context, { real: new Float32Array(size), imag: waves }), frequency: 0 })
-    this.#pitch = new ConstantSourceNode(context, { offset: pitchOf(SCALE[7]) })
-    this.#pitch.connect(string.frequency)
-
-    // Ngón tay nhấn rung, thêm chút xê dịch cho khỏi đều như máy
-    const wobble = new OscillatorNode(context, { frequency: 5.6 })
-    this.#vibrato = gain(0)
-    wobble.connect(this.#vibrato).connect(string.detune)
-    const drift = new OscillatorNode(context, { frequency: 0.73 })
-    drift.connect(gain(5)).connect(string.detune)
-
-    // Tiếng xát của lông vĩ
-    const noise = context.createBuffer(1, context.sampleRate * 2, context.sampleRate)
-    const samples = noise.getChannelData(0)
-    for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1
-    const hair = new AudioBufferSourceNode(context, { buffer: noise, loop: true })
-    const rasp = new BiquadFilterNode(context, { type: 'bandpass', frequency: 2600, Q: 0.7 })
-
-    // Bầu đàn nhỏ bịt da: vang ở vài dải cố định nên tiếng hơi nghẹt mũi
-    this.#tone = new BiquadFilterNode(context, { type: 'lowpass', frequency: 1500, Q: 0.3 })
-    this.#bow = gain(0)
-    let body: AudioNode = this.#tone
-    for (const [frequency, Q, boost] of [
-      [480, 2.2, 7],
-      [1150, 2.6, 8],
-      [2500, 2.4, 6],
-    ]) {
-      body = body.connect(new BiquadFilterNode(context, { type: 'peaking', frequency, Q, gain: boost }))
+  /** Sang nốt `note`. Đang kéo dở thì vuốt từ nốt cũ sang, không thì nghe cả lúc vĩ bắt vào dây. */
+  #sound(note: number) {
+    const near = [...LOOPS.keys()].reduce((a, b) => (Math.abs(b - note) < Math.abs(a - note) ? b : a))
+    const buffer = this.#sample(near)
+    if (!buffer) return
+    const now = this.#context.currentTime
+    const { start, end } = LOOPS.get(near)!
+    const before = this.#voice
+    const rate = 2 ** ((note - near) / 12)
+    const source = new AudioBufferSourceNode(this.#context, { buffer, loop: true, loopStart: start, loopEnd: end, playbackRate: rate })
+    const level = new GainNode(this.#context, { gain: before ? 0 : 1 })
+    this.#vibrato.connect(source.playbackRate)
+    source.connect(level).connect(this.#tone)
+    if (before) {
+      const slide = clamp(before.note - note, -3, 3)
+      source.playbackRate.setValueAtTime(rate * 2 ** (slide / 12), now)
+      source.playbackRate.exponentialRampToValueAtTime(rate, now + 0.08)
+      level.gain.setTargetAtTime(1, now, 0.02)
+      this.#drop(before)
     }
-    string.connect(gain(0.32)).connect(this.#tone)
-    hair.connect(rasp).connect(gain(0.05)).connect(this.#tone)
-    body
-      .connect(new BiquadFilterNode(context, { type: 'highpass', frequency: 220 }))
-      .connect(this.#bow)
-      .connect(output)
-    for (const source of [string, this.#pitch, wobble, drift, hair]) source.start()
+    source.start(now, before ? start : 0)
+    this.#voice = { note, source, level }
+  }
+
+  #drop({ source, level }: Bowed) {
+    const now = this.#context.currentTime
+    level.gain.setTargetAtTime(0, now, 0.025)
+    source.stop(now + 0.2)
+    source.onended = () => {
+      this.#vibrato.disconnect(source.playbackRate)
+      level.disconnect()
+    }
   }
 
   play({ left, right }: Partial<Record<Side, Move>>, stroke: number, dt: number) {
@@ -182,17 +190,25 @@ class Fiddle implements Instrument {
       this.#held = 0
     }
     this.#held += dt
-    this.#pitch.offset.setTargetAtTime(pitchOf(SCALE[this.#step + 3]), now, 0.035)
-    this.#vibrato.gain.setTargetAtTime(clamp((this.#held - 0.18) * 60, 0, 22), now, 0.08)
-    this.#tone.frequency.setTargetAtTime(1300 + this.#level * 3200, now, 0.03)
+    const note = SCALE[this.#step + 3]
+    if (this.#level > 0.03 && this.#voice?.note !== note) this.#sound(note)
+    else if (this.#level < 0.01 && this.#voice) {
+      this.#drop(this.#voice)
+      this.#voice = null
+    }
+    // Nốt giữ lâu mới rung, sâu nhất khoảng 20 phần trăm nửa cung
+    this.#vibrato.gain.setTargetAtTime(clamp((this.#held - 0.25) * 0.03, 0, 0.012), now, 0.08)
+    this.#tone.frequency.setTargetAtTime(1800 + this.#level * 7000, now, 0.03)
     this.#bow.gain.cancelScheduledValues(now)
-    this.#bow.gain.setTargetAtTime(this.#level * 0.5, now, 0.02)
+    this.#bow.gain.setTargetAtTime(this.#level, now, 0.02)
     // Trang ngừng vẽ (đổi thẻ, máy treo) thì tiếng tự tắt chứ không kéo dài mãi
     this.#bow.gain.setTargetAtTime(0, now + 0.25, 0.06)
   }
 
   rest() {
     this.#level = 0
+    if (this.#voice) this.#drop(this.#voice)
+    this.#voice = null
     this.#bow.gain.cancelScheduledValues(this.#context.currentTime)
     this.#bow.gain.setTargetAtTime(0, this.#context.currentTime, 0.05)
   }
@@ -228,7 +244,7 @@ export class PuppetSound {
         this.#hit(side, volume)
         onNote(side, volume)
       }),
-      fiddle: new Fiddle(context, stage, (volume) => onNote('right', volume)),
+      fiddle: new Fiddle(context, stage, (note) => this.#samples.get(`erhu-${note}`), (volume) => onNote('right', volume)),
     }
     for (const [path, url] of Object.entries(files)) void this.#load(path.replace(/.*\/|\.mp3$/g, ''), url)
   }

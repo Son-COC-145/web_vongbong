@@ -3,8 +3,17 @@ import type { Hands, Side } from './hands'
 
 /** Các khớp có sẵn: root, body, head, ground, upper-left, fore-left, upper-right, fore-right;
     thêm các khớp khai báo trong hanging và bow. */
-export type Part = { joint: string; image: string; shadow: string; x: number; y: number; width: number; height: number }
-export type Arm = { shoulder: Point; elbow: Point; hand: Point }
+/** atop: chỉ vẽ đè lên phần hình đã có, không lòi ra ngoài */
+export type Part = { atop: boolean; joint: string; image: string; shadow: string; x: number; y: number; width: number; height: number }
+export type Arm = {
+  shoulder: Point
+  elbow: Point
+  hand: Point
+  /** Bàn tay chỉ vào trong tới đây (toạ độ ngang ở tư thế nghỉ). Bắt chéo quá xa thì hình gãy, rối thật cũng không với tới. */
+  inner: number
+}
+/** Nếp vải ở khuỷu: xoay một phần góc gập, lấp khoảng hở giữa bắp tay và cẳng tay */
+export type Fold = { joint: string; side: Side; share: number }
 /** Phần treo lủng lẳng: khăn, váy, dải buộc đầu, chân. */
 export type Hanging = {
   joint: string
@@ -46,6 +55,7 @@ export type Puppet = {
   lift: { up: number; down: number }
   hanging: Hanging[]
   bow?: Bow
+  folds?: Fold[]
 }
 
 /** Ma trận 2D theo thứ tự của CSS matrix(a, b, c, d, e, f) */
@@ -191,7 +201,7 @@ export class PuppetMotion {
   }
 
   #pose(dt: number, steps: number): Pose {
-    const { waist, neck, arms, hanging, bow } = this.#puppet
+    const { waist, neck, arms, hanging, bow, folds = [] } = this.#puppet
     // Nhịp thở rất nhẹ để rối không đứng đờ khi không ai điều khiển
     const breath = this.#breathes ? Math.sin(this.#clock * 1.7) : 0
     const root = turn(this.#lean.value * 0.45, waist, this.#x.value, this.#y.value + breath * 2)
@@ -208,6 +218,8 @@ export class PuppetMotion {
       'upper-right': right.upper,
       'fore-right': right.fore,
     }
+
+    for (const { joint, side, share } of folds) joints[joint] = (side === 'left' ? left : right).fold(share)
 
     hanging.forEach(({ joint, parent, pivot, follow, swing, limit }, index) => {
       const state = this.#hanging[index]
@@ -240,7 +252,7 @@ export class PuppetMotion {
   /** Gập vai và khuỷu sao cho bàn tay rối tới đúng chỗ tay người chỉ */
   #arm(side: Side, body: Matrix, breath: number, dt: number, steps: number) {
     const { height, freeElbows } = this.#puppet
-    const { shoulder, elbow, hand } = this.#puppet.arms[side]
+    const { shoulder, elbow, hand, inner } = this.#puppet.arms[side]
     const [x, y] = this.#moves[side]
     const loose = 1 - this.#grips[side].value
     const target = {
@@ -251,12 +263,16 @@ export class PuppetMotion {
     const pivot = apply(body, shoulder)
     const [a, b] = [length(shoulder, elbow), length(elbow, hand)]
     // Chừa một chút để tay không duỗi thẳng đơ hay gập sát
-    const reach = clamp(length(pivot, target), Math.abs(a - b) + 22, (a + b) * 0.995)
+    const out = side === 'left' ? -1 : 1
+    // Quá giới hạn thì ghì lại dần chứ không khựng
+    const over = Math.max(0, (inner + this.#x.value - target.x) * out)
+    const held = { x: target.x + (over - 40 * (1 - Math.exp(-over / 40))) * out, y: target.y }
+    const reach = clamp(length(pivot, held), Math.abs(a - b) + 22, (a + b) * 0.995)
     const bend = Math.acos(clamp((a * a + reach * reach - b * b) / (2 * a * reach), -1, 1))
-    const toTarget = heading(pivot, target)
+    const toTarget = heading(pivot, held)
     const fold = this.#elbows[side]
     if (freeElbows) {
-      const outside = Math.cos(toTarget) - Math.sin(toTarget) * (side === 'left' ? -1 : 1)
+      const outside = Math.cos(toTarget) - Math.sin(toTarget) * out
       // Chừa khoảng giữa để tay ở lưng chừng không làm khuỷu lật qua lật lại
       if (Math.abs(outside) > 0.15) fold.goal = Math.sign(outside)
       for (let i = 0; i < steps; i++) fold.spring.step(fold.goal, dt / steps)
@@ -264,9 +280,12 @@ export class PuppetMotion {
     const upperAngle = toTarget + bend * fold.spring.value
     const joint = { x: pivot.x + Math.cos(upperAngle) * a, y: pivot.y + Math.sin(upperAngle) * a }
     const end = { x: pivot.x + Math.cos(toTarget) * reach, y: pivot.y + Math.sin(toTarget) * reach }
+    const upper = wrap(upperAngle - heading(shoulder, elbow))
+    const fore = wrap(heading(joint, end) - heading(elbow, hand))
     return {
-      upper: attach(wrap(upperAngle - heading(shoulder, elbow)), shoulder, pivot),
-      fore: attach(wrap(heading(joint, end) - heading(elbow, hand)), elbow, joint),
+      upper: attach(upper, shoulder, pivot),
+      fore: attach(fore, elbow, joint),
+      fold: (share: number) => attach(upper + wrap(fore - upper) * share, elbow, joint),
       target,
     }
   }

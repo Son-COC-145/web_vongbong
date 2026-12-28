@@ -1,10 +1,12 @@
-"""Làm tiếng trống và đàn tranh cho trang /mua-roi từ bộ mẫu VCSL (giấy phép CC0) vào src/assets/puppet/sound/.
+"""Làm tiếng trống, đàn tranh (bộ mẫu VCSL) và đàn nhị (bộ aliexpress-erhu) cho trang /mua-roi vào src/assets/puppet/sound/.
+Cả hai bộ đều có giấy phép CC0.
 
 Dùng: python puppet-sounds.py <đường dẫn ffmpeg>
 
-Mẫu gốc tải về .visual/vcsl/, có rồi thì dùng lại. Tiếng nhị không có file: tổng hợp trong src/puppet/sound.ts.
+Mẫu gốc tải về .visual/vcsl/, có rồi thì dùng lại. Chỗ lặp của từng nốt đàn nhị ghi vào erhu.json.
 Nốt đàn tranh được chỉnh về đúng cao độ (440 Hz); tên file là số nốt MIDI, sound.ts đọc theo tên này.
 """
+import json
 import subprocess
 import sys
 import urllib.parse
@@ -12,21 +14,23 @@ import urllib.request
 from pathlib import Path
 
 import numpy as np
+from scipy import signal
 
 sys.stdout.reconfigure(encoding="utf-8")
 FFMPEG = sys.argv[1]
 VCSL = "https://raw.githubusercontent.com/sgossner/VCSL/master/"
+ERHU = "https://raw.githubusercontent.com/sfzinstruments/aliexpress-erhu/HEAD/Samples/sus/"
 CACHE = Path(".visual/vcsl")
 TARGET = Path("src/assets/puppet/sound")
 RATE = 44100
 DRUMS = "Membranophones/Struck Membranophones/"
 
 
-def load(path):
+def load(path, base=VCSL):
     local = CACHE / path.replace("/", "_")
     if not local.exists():
         CACHE.mkdir(parents=True, exist_ok=True)
-        with urllib.request.urlopen(VCSL + urllib.parse.quote(path), timeout=60) as response:
+        with urllib.request.urlopen(base + urllib.parse.quote(path), timeout=60) as response:
             local.write_bytes(response.read())
     raw = subprocess.run(
         [FFMPEG, "-v", "error", "-i", local, "-f", "f32le", "-ac", "1", "-ar", str(RATE), "-"], capture_output=True, check=True
@@ -83,3 +87,48 @@ for name, midi in {"F#2": 54, "b2": 59, "D#3": 63, "G#3": 68, "C#4": 73, "F#4": 
     assert 0.96 < ratio < 1.04, (name, ratio)
     note = np.interp(np.arange(0, len(note) - 1, ratio), np.arange(len(note)), note)
     save(f"zither-{midi}", note, 2.6)
+
+
+def endless(sound):
+    """Nốt kéo dài mãi được: san độ to, rồi chọn hai chỗ có sóng khớp nhau nhất làm đầu và cuối vòng lặp, hoà vào nhau 0,2 giây."""
+    window = round(0.12 * RATE)
+    power = np.convolve(sound**2, np.hanning(window) / np.hanning(window).sum(), "same") ** 0.5
+    steady = np.median(power[round(0.4 * RATE) : round(1.4 * RATE)])
+    # Hết đoạn kéo vĩ thì độ to tụt hẳn
+    stop = round(0.4 * RATE) + np.argmax(power[round(0.4 * RATE) :] < steady * 0.4) - round(0.12 * RATE)
+    flat = sound * (steady / np.maximum(power, steady * 0.3)) ** 0.8
+    rise = np.clip(np.arange(len(sound)) / (0.35 * RATE), 0, 1)  # giữ nguyên lúc vĩ mới bắt dây
+    sound = sound * (1 - rise) + flat * rise
+
+    fade = round(0.2 * RATE)
+    energy = np.concatenate([[0], np.cumsum(sound**2)])
+    best = (0, 0, 0)
+    for end in range(round(1.35 * RATE), stop, round(0.01 * RATE)):
+        # Đoạn 0,2 giây trước `end` giống nhất với đoạn trước `start` nào
+        first, last = round(0.45 * RATE), end - round(0.8 * RATE)
+        tail = sound[end - fade : end]
+        match = signal.correlate(sound[first - fade : last], tail, "valid", "fft")
+        starts = np.arange(first, first + len(match))
+        match = match / np.sqrt((energy[starts] - energy[starts - fade]) * (tail @ tail))
+        best = max(best, (match.max(), int(starts[match.argmax()]), end))
+    quality, start, end = best
+    tail = sound[end - fade : end]
+    blend = np.sin(np.linspace(0, np.pi / 2, fade)) ** 2
+    looped = np.concatenate([sound[:end], sound[start : start + round(0.12 * RATE)]])
+    looped[end - fade : end] = tail * (1 - blend) + sound[start - fade : start] * blend
+    return looped / np.sqrt(np.mean(looped[start:end] ** 2)), start / RATE, end / RATE, quality
+
+
+# Đàn nhị: các nốt gần thang âm của sound.ts nhất mà vòng lặp khớp (từ 0,8 trở lên), nốt lệch thì đổi tốc độ phát. Bộ này ghi tên cao hơn thật một quãng tám.
+loops = {}
+for name, midi in {"d5_sus_rr2": 62, "eb5_sus_rr1": 63, "gb5_sus_rr1": 66, "ab5_sus_rr1": 68, "b5_sus_rr1": 71, "c6_sus_rr1": 72, "eb6_sus_rr1": 75, "f6_sus_rr2": 77}.items():
+    sound, start, end, quality = endless(load(f"erhu_{name}.wav", ERHU))
+    loops[midi] = [round(start, 4), round(end, 4)]
+    target = TARGET / f"erhu-{midi}.mp3"
+    subprocess.run(
+        [FFMPEG, "-v", "error", "-y", "-f", "f32le", "-ac", "1", "-ar", str(RATE), "-i", "-", "-map_metadata", "-1", "-b:a", "96k", target],
+        input=(sound * 0.16).astype(np.float32).tobytes(),
+        check=True,
+    )
+    print(f"{target}: lặp {start:.2f}–{end:.2f} giây, khớp {quality:.2f}, đỉnh {np.abs(sound * 0.16).max():.2f}, {target.stat().st_size / 1024:.0f} KB")
+(TARGET / "erhu.json").write_text(json.dumps(loops) + "\n", "utf8", newline="\n")

@@ -41,6 +41,15 @@ Người dùng thấy bản đầu khó điều khiển nên đã làm lại (28
 - Tính theo `pose.aims` (chỗ tay nhắm tới), không theo `pose.hands`: khuỷu lật làm bàn tay rung, trống sẽ kêu ba tiếng một nhát.
 - Chỉ kêu khi có tay đang điều khiển, im khi đang đổi con rối. `AudioContext` phải tạo trong cú bấm.
 
+- Tiếng nhị là bản thu đàn nhị thật, lặp đoạn giữa để ngân mãi (khách chê bản tổng hợp cũ, 29/12/2026). Đang kéo mà đổi nốt thì vuốt sang, không bắt lại từ đầu.
+
+## Tay và thân phải liền nhau (khách chê bị rời, 29/12/2026)
+
+- Bắp tay vẽ **trước** thân. Miếng vai `cap-*` lấy nguyên hình của thân, xoay theo bắp tay và chỉ vẽ đè lên phần hình đã có (`atop`), che đường nối. Đừng đưa bắp tay ra sau thân: tay vắt qua người là mất hẳn đoạn vai tới khuỷu.
+- `folds`: vạt tay áo cô múa quạt gồm nhiều nếp xoay ở các góc trung gian giữa bắp tay và quạt, lấp chỗ hở khi gập khuỷu.
+- `inner` của mỗi tay: bàn tay không bắt chéo quá xa sang bên kia, quá thì ghì lại dần. Chấm chỉ tay và tiếng nhạc vẫn theo đúng tay người chơi.
+- Sửa hình hay khớp thì xem lại các dáng khó: hai tay giơ cao, dang ngang, bắt chéo trước bụng, một cao một thấp. Tư thế nghỉ vẫn phải trùng hình gốc.
+
 ## Khi thêm con rối
 
 - Khai báo trong `puppets.ts`. Khung ảnh từng khớp nằm trong `parts.json` do `puppet-parts.py` ghi, đừng sửa tay. Toạ độ khớp tính theo điểm ảnh của hình trước khi cắt. Ở tư thế nghỉ hình ghép phải trùng hình gốc.

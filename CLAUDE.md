@@ -45,7 +45,7 @@ Website giới thiệu sự kiện trình diễn nghệ thuật VỌNG BÓNG. Re
 
 ## Chưa chốt với khách
 
-- Trang múa rối `/mua-roi` đã có ba con rối, âm thanh và nút vào ở phần Hoạt động, chờ khách duyệt giao diện, tiếng và chữ trên nút ("Tự tay múa rối"). Tiếng nhị đang là tổng hợp, chưa phải bản thu thật.
+- Trang múa rối `/mua-roi` đã có ba con rối, âm thanh và nút vào ở phần Hoạt động, chờ khách duyệt giao diện, tiếng và chữ trên nút ("Tự tay múa rối"). Tiếng nhị đã đổi sang bản thu đàn nhị thật và các khớp tay đã nối liền (29/12/2026), chờ khách nghe và xem lại.
 - Ba ngày 07, 08, 09.01.2027 bán riêng từng ngày và tối đa 10 vé mỗi hạng là tự đặt, chưa hỏi khách.
 - Tên bài và bản quyền của nhạc mở màn khách đưa (28/12/2026).
 - Rạp rối bóng làm màn chờ của Trailer (27/12/2026) đang cho khách xem thử, không có trong thiết kế.

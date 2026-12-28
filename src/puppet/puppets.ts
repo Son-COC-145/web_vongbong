@@ -13,11 +13,14 @@ function parts<T extends keyof typeof boxes>(puppet: T, names: (string & keyof (
     const [image, joint = image] = name.split(':')
     const box = (boxes[puppet] as Record<string, { x: number; y: number; width: number; height: number }>)[image]
     const file = (suffix: string) => images[`../assets/puppet/${puppet}/${image}${suffix}.webp`]
-    return { joint, image: file(''), shadow: file('-shadow'), ...box }
+    return { joint, atop: image.startsWith('cap-'), image: file(''), shadow: file('-shadow'), ...box }
   })
 }
 
 // Toạ độ khớp tính theo điểm ảnh của hình gốc trước khi cắt (xem puppet-parts.py).
+
+/** Các nếp tay áo xoè giữa bắp tay (0) và quạt (1); đủ dày thì mép vải mới tròn */
+const CUFF_SHARES = [1, 0.86, 0.72, 0.58, 0.44, 0.3, 0.15]
 
 const fan: Puppet = {
   id: 'fan',
@@ -27,7 +30,20 @@ const fan: Puppet = {
   face: { src: fanFace, width: 465, height: 440 },
   width: 969,
   height: 916,
-  parts: parts('fan', ['upper-left', 'upper-right', 'skirt', 'body', 'head', 'fore-left', 'fore-right', 'veil-left', 'veil-right']),
+  parts: parts('fan', [
+    'skirt',
+    'body',
+    ...CUFF_SHARES.map((share) => `cuff-right:cuff-${share}` as const),
+    'upper-left',
+    'upper-right',
+    'cap-left:upper-left',
+    'cap-right:upper-right',
+    'head',
+    'fore-left',
+    'fore-right',
+    'veil-left',
+    'veil-right',
+  ]),
   shadows: [
     { x: -34, y: 5, opacity: 0.5 },
     { x: -17, y: 3, opacity: 1 },
@@ -35,9 +51,10 @@ const fan: Puppet = {
   waist: { x: 468, y: 440 },
   neck: { x: 473, y: 212 },
   arms: {
-    left: { shoulder: { x: 358, y: 285 }, elbow: { x: 268, y: 326 }, hand: { x: 105, y: 225 } },
-    right: { shoulder: { x: 578, y: 272 }, elbow: { x: 680, y: 408 }, hand: { x: 812, y: 480 } },
+    left: { shoulder: { x: 358, y: 285 }, elbow: { x: 268, y: 326 }, hand: { x: 105, y: 225 }, inner: 300 },
+    right: { shoulder: { x: 578, y: 272 }, elbow: { x: 680, y: 408 }, hand: { x: 812, y: 480 }, inner: 640 },
   },
+  folds: CUFF_SHARES.map((share) => ({ joint: `cuff-${share}`, side: 'right', share })),
   sink: 150,
   lift: { up: 60, down: 50 },
   hanging: [
@@ -57,7 +74,7 @@ const drum: Puppet = {
   width: 874,
   height: 1065,
   // Chân và trống nằm yên trên sàn, chỉ thân trên cúi và nghiêng
-  parts: parts('drum', ['tail', 'upper-left', 'upper-right', 'legs:ground', 'body', 'barrel:ground', 'head', 'fore-left', 'fore-right']),
+  parts: parts('drum', ['tail', 'legs:ground', 'body', 'upper-left', 'upper-right', 'cap-left:upper-left', 'cap-right:upper-right', 'barrel:ground', 'head', 'fore-left', 'fore-right']),
   shadows: [
     { x: 58, y: 24, opacity: 0.42 },
     { x: 29, y: 12, opacity: 1 },
@@ -65,8 +82,8 @@ const drum: Puppet = {
   waist: { x: 450, y: 780 },
   neck: { x: 465, y: 300 },
   arms: {
-    left: { shoulder: { x: 312, y: 402 }, elbow: { x: 232, y: 645 }, hand: { x: 125, y: 530 } },
-    right: { shoulder: { x: 642, y: 402 }, elbow: { x: 796, y: 590 }, hand: { x: 510, y: 680 } },
+    left: { shoulder: { x: 312, y: 402 }, elbow: { x: 232, y: 645 }, hand: { x: 125, y: 530 }, inner: 400 },
+    right: { shoulder: { x: 642, y: 402 }, elbow: { x: 796, y: 590 }, hand: { x: 510, y: 680 }, inner: 480 },
   },
   freeElbows: true,
   sink: 50,
@@ -83,7 +100,7 @@ const fiddle: Puppet = {
   face: { src: fiddleFace, width: 272, height: 360 },
   width: 907,
   height: 1200,
-  parts: parts('fiddle', ['leg-left', 'leg-right', 'upper-left', 'upper-right', 'body', 'head', 'strings', 'fore-left', 'bow', 'fore-right']),
+  parts: parts('fiddle', ['leg-left', 'leg-right', 'body', 'upper-left', 'upper-right', 'cap-left:upper-left', 'cap-right:upper-right', 'head', 'strings', 'fore-left', 'bow', 'fore-right']),
   shadows: [
     { x: -70, y: 48, opacity: 0.1 },
     { x: -35, y: 24, opacity: 0.38 },
@@ -91,8 +108,8 @@ const fiddle: Puppet = {
   waist: { x: 410, y: 740 },
   neck: { x: 490, y: 405 },
   arms: {
-    left: { shoulder: { x: 338, y: 480 }, elbow: { x: 215, y: 600 }, hand: { x: 265, y: 390 } },
-    right: { shoulder: { x: 612, y: 500 }, elbow: { x: 742, y: 645 }, hand: { x: 835, y: 600 } },
+    left: { shoulder: { x: 338, y: 480 }, elbow: { x: 215, y: 600 }, hand: { x: 265, y: 390 }, inner: 330 },
+    right: { shoulder: { x: 612, y: 500 }, elbow: { x: 742, y: 645 }, hand: { x: 835, y: 600 }, inner: 560 },
   },
   freeElbows: true,
   sink: 24,

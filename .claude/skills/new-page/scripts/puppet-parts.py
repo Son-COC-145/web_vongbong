@@ -99,13 +99,17 @@ def fan():
     copied = filled[rows, span] * (1 - fade) + soft[rows, np.full_like(span, 352)] * fade
     mirrored[hidden] = copied[hidden]
     sleeve = polygon(size, [(338, 247), (338, 353), (285, 366), (240, 350), (232, 318), (252, 288)], [(268, 326, 40)])
-    # Phần nằm dưới thân bo tròn quanh khớp vai, nếu không hạ tay xuống sẽ lòi góc
     arm = np.maximum(visible * alpha / 255, np.where(hidden, sleeve, 0)) * np.where((xs > 350) & (ys < 300), polygon(size, [], [(358, 285, 52)]), 1)
+    add("cap-left", patch(size, 358, 285, 54))
     add("upper-left", arm, mirrored, np.full(alpha.shape, 255, np.float32))
 
     round_off = np.where(xs < 580, polygon(size, [], [(578, 272, 45)]), 1)
     round_off = np.where(ys > 288, 1, round_off)  # chỉ bo góc trên, góc dưới luôn khuất sau thân
+    # Vạt tay áo rủ dưới khuỷu: vẽ thêm vài nếp xoay ở góc giữa bắp tay và quạt, để giơ quạt lên không hở.
+    # Cắt tròn theo tâm khuỷu thì các nếp chồng nhau mới thành một mép cong liền.
+    add("cuff-right", polygon(size, [], [(680, 408, 108)]) * polygon(size, [(690, 400), (668, 436), (640, 450), (631, 500), (622, 520), (600, 470), (580, 425), (572, 395), (620, 380)], [(680, 408, 22)]))
     add("upper-right", round_off * polygon(size, [(556, 215), (604, 240), (625, 280), (662, 326), (706, 366), (708, 408), (692, 432), (668, 436), (648, 428), *fan_right_edge[3:], (622, 520), (600, 470), (580, 425), (560, 386), (545, 330), (545, 250)], [(680, 408, 26)]))
+    add("cap-right", patch(size, 578, 272, 46))
 
     # Hoa tai trái phủ lên vai: hoa tai đi theo đầu, chỗ trống trên vai lấy màu vải bên cạnh
     earring = polygon(size, [(384, 200), (424, 200), (426, 236), (412, 242), (384, 238)]) > 0.1
@@ -133,6 +137,21 @@ def paint_behind(rgb, alpha, hole, smooth):
             soft = np.where(hole[..., None], blurred, rgb)
         filled = soft * 0.8 + filled * 0.2
     return np.where(hole[..., None], filled, rgb)
+
+
+def patch(size, x, y, radius):
+    """Miếng tròn quanh khớp vai, mép mờ dần (cap-*): lấy nguyên hình của thân, xoay theo bắp tay, che đường nối vai.
+    Trang chỉ vẽ miếng này đè lên hình đã có, nên mép mờ không lòi ra ngoài thân."""
+    ys, xs = np.mgrid[0 : size[1], 0 : size[0]]
+    return np.clip((radius - np.hypot(xs - x, ys - y)) / 14, 0, 1).astype(np.float32)
+
+
+def past(size, shoulder, elbow, radius):
+    """Phần nhô qua khỏi khớp vai, phía không có cánh tay. Bắp tay bỏ phần này để đầu vai tròn, không lòi góc khi xoay."""
+    ys, xs = np.mgrid[0 : size[1], 0 : size[0]]
+    dx, dy = xs - shoulder[0], ys - shoulder[1]
+    beyond = dx * (shoulder[0] - elbow[0]) + dy * (shoulder[1] - elbow[1]) > 0
+    return (beyond & (np.hypot(dx, dy) > radius)).astype(np.float32)
 
 
 def cut(parts, name, mask, rgb, alpha, hidden=None):
@@ -166,10 +185,17 @@ def drum():
     parts = {}
     cut(parts, "tail", tail * (1 - head), rgb, alpha, polygon(size, [(612, 165), (640, 165), (650, 215), (640, 270), (690, 400), (706, 480), (680, 470), (640, 400), (604, 330), (600, 260)]))
     upper = [(345, 340), (300, 351), (258, 392), (231, 440), (214, 500), (205, 545), (222, 600), (240, 690), (285, 680), (310, 610), (320, 562), (306, 500), (293, 440), (300, 385)]
-    cut(parts, "upper-left", polygon(size, upper), behind, solid * np.maximum(alpha / 255, fore_left), polygon(size, [], [(312, 402, 48), (232, 645, 42)]))
-    cut(parts, "upper-right", polygon(size, [(600, 338), (645, 345), (675, 368), (692, 412), (700, 470), (708, 528), (760, 524), (800, 534), (832, 550), (850, 590), (800, 640), (720, 625), (652, 612), (626, 560), (604, 505), (606, 440), (590, 380)]), behind, solid * np.maximum(alpha / 255, fore_right), polygon(size, [], [(642, 402, 50), (796, 590, 42)]))
+    upper_left = polygon(size, upper)
+    past_left = past(size, (312, 402), (232, 645), 50)
+    cut(parts, "upper-left", upper_left * (1 - past_left), behind, solid * np.maximum(alpha / 255, fore_left), polygon(size, [], [(312, 402, 46), (232, 645, 38)]))
+    upper_right = polygon(size, [(600, 338), (645, 345), (675, 368), (692, 412), (700, 470), (708, 528), (760, 524), (800, 534), (832, 550), (850, 590), (800, 640), (720, 625), (652, 612), (626, 560), (604, 505), (606, 440), (590, 380)])
+    past_right = past(size, (642, 402), (796, 590), 52)
+    cut(parts, "upper-right", upper_right * (1 - past_right), behind, solid * np.maximum(alpha / 255, fore_right), polygon(size, [], [(642, 402, 48), (796, 590, 42)]))
     cut(parts, "legs", polygon(size, [(262, 690), (262, 727), (185, 727), (160, 760), (156, 830), (168, 880), (195, 903), (128, 925), (126, 990), (200, 1012), (200, 1050), (486, 1050), (490, 1000), (560, 1058), (600, 1042), (640, 980), (692, 880), (703, 838), (660, 700)]), behind, np.maximum(alpha, barrel * 255), np.maximum(polygon(size, [(163, 775), (178, 735), (215, 706), (275, 690), (275, 780)]), polygon(size, [(630, 680), (668, 700), (694, 750), (703, 838), (630, 850)])))
     torso = polygon(size, [(352, 338), (356, 300), (384, 262), (560, 285), (545, 318), (592, 335), (645, 346), (668, 400), (652, 480), (640, 540), (650, 600), (645, 700), (612, 780), (560, 830), (500, 852), (330, 850), (262, 745), (266, 560), (285, 420), (305, 352)])
+    torso = np.max([torso, upper_left * past_left, upper_right * past_right], axis=0)
+    cut(parts, "cap-left", patch(size, 312, 402, 62) * torso, behind, np.maximum(alpha, fore_left * 255))
+    cut(parts, "cap-right", patch(size, 642, 402, 62) * torso, behind, np.maximum(alpha, fore_right * 255))
     cut(parts, "body", torso, behind, np.maximum(alpha, np.maximum(head * polygon(size, [(384, 262), (560, 285), (560, 330), (384, 330)]), np.max([fore_left, fore_right, barrel], axis=0)) * 255))
     cut(parts, "barrel", barrel, rgb, alpha)
     cut(parts, "head", head, rgb, alpha)
@@ -194,17 +220,28 @@ def fiddle():
     fore_left = np.maximum(neck, sleeve)
     fore_right = polygon(size, [(726, 574), (750, 566), (790, 555), (850, 548), (907, 565), (907, 700), (870, 800), (760, 796), (742, 768), (700, 724), (708, 640)])
     front = np.max([fore_left, bow, fore_right], axis=0)
-    behind = paint_behind(rgb, alpha, np.maximum(front, head), smooth=False)
+    behind = paint_behind(rgb, alpha, np.maximum(front, head), smooth=True)
+    # Hình in chỉ có hai màu hồng và kem: ép phần vẽ bù về hai màu đó, không thì thành mảng nhoè
+    covered = ndimage.gaussian_filter((np.maximum(front, head) > 0.05).astype(np.float32), 2)[..., None]
+    tone = np.clip((behind[..., 1:2] - 118) / 60, 0, 1)
+    behind = behind * (1 - covered) + (np.array(SHADOWS["fiddle"], np.float32) * (1 - tone) + np.array((255, 245, 235), np.float32) * tone) * covered
     whole = np.maximum(alpha, front * 255)
 
     parts = {}
     hip = polygon(size, [(233, 745), (234, 700), (330, 730), (350, 768)], [(292, 762, 40)])
     cut(parts, "leg-left", polygon(size, [(236, 742), (300, 748), (346, 768), (368, 800), (396, 925), (330, 968), (278, 992), (245, 1035), (256, 1060), (238, 1184), (150, 1184), (102, 1120), (106, 1085), (170, 1050), (172, 980), (194, 880), (222, 790)]), rgb, alpha, hip)
     cut(parts, "leg-right", polygon(size, [(482, 790), (530, 790), (536, 806), (608, 880), (592, 910), (608, 960), (603, 1085), (748, 1150), (738, 1176), (690, 1200), (540, 1200), (518, 1170), (524, 1070), (500, 950), (484, 940), (492, 830)]), rgb, alpha, polygon(size, [(478, 740), (530, 740), (532, 800), (492, 805)]))
-    cut(parts, "upper-left", polygon(size, [(368, 416), (330, 437), (300, 446), (255, 452), (240, 560), (190, 620), (215, 640), (250, 620), (272, 590), (290, 560), (322, 520), (352, 470)]), behind, whole, polygon(size, [], [(338, 480, 42), (215, 600, 28)]))
-    cut(parts, "upper-right", polygon(size, [(586, 440), (640, 467), (690, 514), (736, 572), (752, 640), (728, 690), (704, 726), (680, 702), (640, 652), (614, 648), (625, 590), (622, 545), (604, 490)]), behind, whole, polygon(size, [], [(612, 500, 40), (742, 640, 40)]))
+    upper_left = polygon(size, [(368, 416), (330, 437), (300, 446), (270, 452), (250, 500), (222, 530), (190, 620), (215, 640), (250, 620), (272, 590), (290, 560), (322, 520), (352, 470)])
+    past_left = past(size, (338, 480), (215, 600), 46)
+    cut(parts, "upper-left", upper_left * (1 - past_left), behind, whole, polygon(size, [], [(338, 480, 42), (215, 600, 28)]))
+    upper_right = polygon(size, [(586, 440), (640, 467), (690, 514), (736, 572), (752, 640), (728, 690), (704, 726), (680, 702), (640, 652), (614, 648), (625, 590), (622, 545), (604, 490)])
+    past_right = past(size, (612, 500), (742, 640), 46)
+    cut(parts, "upper-right", upper_right * (1 - past_right), behind, whole, polygon(size, [], [(612, 500, 42), (742, 640, 40)]))
     under_chin = polygon(size, [(400, 380), (600, 370), (596, 420), (385, 420)]) * 255
-    cut(parts, "body", polygon(size, [(368, 424), (385, 400), (400, 378), (602, 366), (600, 440), (634, 474), (634, 560), (630, 610), (606, 655), (618, 697), (562, 727), (553, 747), (532, 752), (532, 792), (480, 792), (410, 799), (330, 768), (270, 745), (232, 738), (230, 700), (260, 640), (318, 603), (287, 585), (290, 545), (318, 500), (330, 445)]), behind, np.maximum(whole, under_chin))
+    torso = np.max([polygon(size, [(368, 424), (385, 400), (400, 378), (602, 366), (600, 440), (634, 474), (634, 560), (630, 610), (606, 655), (618, 697), (562, 727), (553, 747), (532, 752), (532, 792), (480, 792), (410, 799), (330, 768), (270, 745), (232, 738), (230, 700), (260, 640), (318, 603), (287, 585), (290, 545), (318, 500), (330, 445)]), upper_left * past_left, upper_right * past_right], axis=0)
+    cut(parts, "cap-left", patch(size, 338, 480, 58) * torso, behind, whole)
+    cut(parts, "cap-right", patch(size, 612, 500, 58) * torso, behind, whole)
+    cut(parts, "body", torso, behind, np.maximum(whole, under_chin))
     cut(parts, "head", head, rgb, alpha)
     cut(parts, "bow", bow, rgb, alpha)
     # Đàn là khớp riêng, nằm sau bàn tay, để luôn dựng đứng dù cẳng tay xoay

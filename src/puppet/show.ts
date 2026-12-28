@@ -47,8 +47,8 @@ const WAVE_SECONDS = 1.3
 export class PuppetShow {
   readonly #canvas: HTMLCanvasElement
   readonly #context: CanvasRenderingContext2D
-  /** Bóng ghép xong ở đây rồi mới dán ra, để chỗ các mảnh chồng nhau không bị đậm hơn */
-  readonly #shade = document.createElement('canvas').getContext('2d')!
+  /** Bóng rồi tới hình ghép xong ở đây mới dán ra: chỗ các mảnh chồng nhau không bị đậm hơn, miếng vai chỉ đè lên thân */
+  readonly #table = document.createElement('canvas').getContext('2d')!
   readonly #rod: string
   readonly #mark: string
   readonly #still = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -132,7 +132,7 @@ export class PuppetShow {
 
     const { width, height } = this.#stage
     const ratio = Math.min(devicePixelRatio, MAX_RATIO)
-    for (const canvas of [this.#canvas, this.#shade.canvas]) {
+    for (const canvas of [this.#canvas, this.#table.canvas]) {
       const [w, h] = [Math.round(width * ratio), Math.round(height * ratio)]
       if (canvas.width !== w) canvas.width = w
       if (canvas.height !== h) canvas.height = h
@@ -181,18 +181,21 @@ export class PuppetShow {
     const top = this.#view.top * ratio + this.#hidden ** 3 * puppet.height * 1.15 * scale
     const place = (target: CanvasRenderingContext2D, [a, b, c, d, e, f]: Matrix) =>
       target.setTransform(a * scale, b * scale, c * scale, d * scale, e * scale + left, f * scale + top)
-    const paint = (target: CanvasRenderingContext2D, kind: 'picture' | 'silhouette') => {
-      target.imageSmoothingQuality = 'medium'
+    const table = this.#table
+    const assemble = (kind: 'picture' | 'silhouette') => {
+      table.resetTransform()
+      table.clearRect(0, 0, width, height)
+      table.imageSmoothingQuality = 'medium'
       for (const sprite of sprites) {
-        place(target, joints[sprite.joint])
-        target.drawImage(sprite[kind], sprite.x, sprite.y, sprite.width, sprite.height)
+        place(table, joints[sprite.joint])
+        table.globalCompositeOperation = sprite.atop ? 'source-atop' : 'source-over'
+        table.drawImage(sprite[kind], sprite.x, sprite.y, sprite.width, sprite.height)
       }
+      table.globalCompositeOperation = 'source-over'
     }
 
-    for (const target of [context, this.#shade]) {
-      target.resetTransform()
-      target.clearRect(0, 0, width, height)
-    }
+    context.resetTransform()
+    context.clearRect(0, 0, width, height)
 
     // Sóng nằm sau con rối: toả nhanh lúc đầu rồi chậm và mờ dần
     place(context, [1, 0, 0, 1, 0, 0])
@@ -208,10 +211,10 @@ export class PuppetShow {
     context.globalAlpha = 1
     context.resetTransform()
 
-    paint(this.#shade, 'silhouette')
+    assemble('silhouette')
     for (const { x, y, opacity } of puppet.shadows) {
       context.globalAlpha = opacity
-      context.drawImage(this.#shade.canvas, x * scale, y * scale)
+      context.drawImage(table.canvas, x * scale, y * scale)
     }
     context.globalAlpha = 1
 
@@ -229,10 +232,11 @@ export class PuppetShow {
     }
     context.stroke()
 
-    paint(context, 'picture')
+    assemble('picture')
+    context.resetTransform()
+    context.drawImage(table.canvas, 0, 0)
 
     // Cỡ chấm tính theo màn hình, không theo cỡ rối
-    context.resetTransform()
     context.fillStyle = this.#rod
     context.strokeStyle = this.#mark
     context.lineWidth = 4 * ratio
