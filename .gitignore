@@ -32,3 +32,12 @@ image/web.pdf
 
 # Video gốc, 54 MB: bản nén dùng trên web nằm ở src/assets/trailer/
 image/*.mp4
+
+# Hình khách đã bỏ, không dùng trên web
+image/1-2.png
+image/4-1.png
+image/4-2.png
+image/4-3.png
+
+# Nhạc gốc khách gửi, chưa rõ bản quyền: đoạn đã cắt nằm ở src/assets/home/intro/music.mp3
+image/*.mp3
