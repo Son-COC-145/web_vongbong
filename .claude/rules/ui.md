@@ -55,6 +55,7 @@ paths:
 - Ba vé (khách chốt 27/12/2026): phóng to thì hạng vé và **giá hiện một bên** (điện thoại ở dưới), **bấm vào vé thì lật** mặt sau/mặt trước (`otherSide`, `aside`), bấm ra ngoài mới đóng.
 - Ba khung tròn ở Biểu diễn (khách chốt 27/12/2026): bấm vào thì **vào thẳng từng hình, mỗi hình giữ viền hồng của thiết kế**, bấm tiếp thì sang hình sau, hết ba hình thì quay lại hình 1 (`details`, không có `full`), bấm ra ngoài mới đóng. **Không phóng to hình gộp ba khung** (khách chốt 28/12/2026).
 - Hình ghép ở Hoạt động trải nghiệm (28/12/2026) cũng dùng `details`: bấm tiếp thì hiện lần lượt bốn ảnh chụp khách đưa (`image/1.jpg` đến `4.jpg`), giữ nguyên ảnh, không cắt.
+- Ba hình ở "Ba lớp Bóng" (khách chốt 28/12/2026): bấm vào thì **chạy ngay chuyển động của hình, cắt từ TVC** (`motion`), **không phóng to ảnh gốc trước** (khách đã từ chối bước đó). Phim tải sẵn khi hình vào tầm nhìn, không tiếng, gần 2 giây, dừng ở khung cuối; bấm vào phim để xem lại, bấm ra ngoài thì mờ đi và đóng. Điện thoại dùng bản `-tall` cắt sát hình, không có chữ. Máy giảm chuyển động, hoặc phim không phát được, thì phóng to ảnh như thường.
 - Đóng bằng cách bấm bất kỳ đâu, phím Esc, hoặc cuộn trang. Không khoá cuộn, vì mất thanh cuộn sẽ làm bố cục nhảy.
 
 ## Đặt vé

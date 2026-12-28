@@ -16,6 +16,12 @@ import figureThiengFull from '../assets/about/full/figure-thieng.webp'
 import posterNgheFull from '../assets/about/full/poster-nghe.webp'
 import posterSacFull from '../assets/about/full/poster-sac.webp'
 import posterThiengFull from '../assets/about/full/poster-thieng.webp'
+import motionNgheTall from '../assets/about/motion/nghe-tall.mp4'
+import motionNghe from '../assets/about/motion/nghe.mp4'
+import motionSacTall from '../assets/about/motion/sac-tall.mp4'
+import motionSac from '../assets/about/motion/sac.mp4'
+import motionThiengTall from '../assets/about/motion/thieng-tall.mp4'
+import motionThieng from '../assets/about/motion/thieng.mp4'
 import { Lines } from '../components/Lines'
 import { ZoomImage } from '../components/ZoomImage'
 import styles from './AboutSection.module.css'
@@ -38,6 +44,7 @@ const LAYERS_INTRO = [
   'tín ngưỡng truyền thống.',
 ]
 
+// motion: chuyển động của hình, cắt từ TVC bằng tvc-figures.py
 const LAYERS = [
   {
     id: 'nghe',
@@ -55,6 +62,10 @@ const LAYERS = [
       large: figureNghe800,
       full: figureNgheFull,
       height: 745,
+      motion: {
+        wide: { src: motionNghe, ratio: 16 / 9 },
+        tall: { src: motionNgheTall, ratio: 912 / 1080 },
+      },
       alt: 'Con rối múa quạt áo xanh, đào nương ca trù và hai con rối kéo nhị, đánh trống',
     },
   },
@@ -74,6 +85,10 @@ const LAYERS = [
       large: figureSac800,
       full: figureSacFull,
       height: 589,
+      motion: {
+        wide: { src: motionSac, ratio: 16 / 9 },
+        tall: { src: motionSacTall, ratio: 1036 / 1080 },
+      },
       alt: 'Bốn thiếu nữ múa đèn lồng, hai bên là người gảy đàn nguyệt và người thổi sáo',
     },
   },
@@ -93,6 +108,10 @@ const LAYERS = [
       large: figureThieng800,
       full: figureThiengFull,
       height: 900,
+      motion: {
+        wide: { src: motionThieng, ratio: 16 / 9 },
+        tall: { src: motionThiengTall, ratio: 816 / 1080 },
+      },
       alt: 'Cô đồng trong trang phục hầu đồng bên ngựa giấy và lầu vàng mã',
     },
   },
@@ -169,6 +188,7 @@ export function AboutSection() {
                 </div>
                 <ZoomImage
                   full={figure.full}
+                  motion={figure.motion}
                   src={figure.large}
                   srcSet={`${figure.small} 400w, ${figure.large} 800w`}
                   sizes="(min-width: 1100px) 20vw, (min-width: 700px) 30vw, 80vw"

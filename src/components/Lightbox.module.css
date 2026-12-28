@@ -153,6 +153,40 @@
   outline-offset: 4px;
 }
 
+/* Đoạn phim của hình; nền phim trùng nền trang nên không thấy khung */
+.motion {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.motion video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: opacity 0.2s ease-out;
+}
+
+.motion video[data-rolling='false'] {
+  opacity: 0;
+}
+
+.motion:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+
+/* Điện thoại: khung phim đã cắt sát hình nên cho rộng hết màn hình; nền phim trùng nền trang */
+@media (max-width: 699px) {
+  .withMotion {
+    --pad: 0px;
+  }
+}
+
 .hint {
   position: absolute;
   inset: auto 0 20px;
