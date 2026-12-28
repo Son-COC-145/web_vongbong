@@ -7,13 +7,10 @@
 # vòng vàng và lộ phần ngựa bị che. Vì vậy để chính PDF vẽ cảnh, chỉ tắt nền, chữ và logo.
 # File gốc chỉ được đọc, mọi thay đổi nằm trong bộ nhớ.
 # Cần: python -m pip install pymupdf pillow
-import re
-
-import pymupdf
 from PIL import Image, ImageChops, ImageDraw
 
-ZOOM = 2
-TOP = 146  # đỉnh của cảnh trong PDF
+from scene_layers import TOP, ZOOM, groups, merge, render
+
 # Mảng hồng vẽ thêm về bên trái, ngoài khung thiết kế, cho cửa sổ dẹt hơn 16:9
 EXTRA = 700
 PINK = (237, 26, 113, 255)
@@ -22,52 +19,6 @@ PINK = (237, 26, 113, 255)
 # Bố cục cuối là scene-back-*, scene-front-* và lớp fiddle; các lớp còn lại chỉ hiện trong lúc hình đang bay vào.
 LAYERS = ("horse", "ring", "hill", "lute", "fan", "fiddle", "arch", "drum")
 LAYER_SCALES = {"small": 0.6, "large": 1.25}
-
-source = pymupdf.open("image/web.pdf")
-source.select([0])
-data = source.tobytes(garbage=3)
-
-
-def read(page):
-    content = re.sub(r"(?s)\bBT\b.*?\bET\b", "", page.read_contents().decode("latin1"))
-    return content, list(re.finditer(r"/(?:Im|Fm)\d+ Do|/Sh\d+ sh|(?<=\s)(?:f\*?|S|s)(?=\s)", content))
-
-
-names = [paint.group(0) for paint in read(source[0])[1]]
-at = {name[1:4]: index for index, name in enumerate(names) if name.startswith("/Im")}
-# Mảng màu trong PDF không có tên, nhận ra theo vị trí so với ảnh đứng cạnh trong thứ tự vẽ
-groups = {
-    "horse": {at["Im0"]},
-    "ring": {at["Im1"], len(names) - 1},
-    "hill": {at["Im0"] - 2, at["Im1"] + 1, at["Im1"] + 2, at["Im2"], at["Im3"] + 1},
-    "lute": {at["Im3"]},
-    "fan": {at["Im4"] - 1, at["Im4"]},
-    "fiddle": {at["Im5"]},
-    "arch": {at["Im0"] - 1, at["Im6"]},
-    "drum": {at["Im7"]},
-}
-
-
-def render(keep):
-    """Để PDF tự vẽ, chỉ giữ các thao tác trong keep."""
-    doc = pymupdf.open("pdf", data)
-    page = doc[0]
-    content, paints = read(page)
-    result, last = [], 0
-    for index, paint in enumerate(paints):
-        result.append(content[last : paint.start()])
-        last = paint.end()
-        if index in keep:
-            result.append(paint.group(0))
-        elif not paint.group(0).startswith("/"):
-            result.append("n")
-    result.append(content[last:])
-    first, *rest = page.get_contents()
-    doc.update_stream(first, "".join(result).encode("latin1"))
-    for xref in rest:
-        doc.update_stream(xref, b" ")
-    pixmap = page.get_pixmap(matrix=pymupdf.Matrix(ZOOM, ZOOM), alpha=True, clip=pymupdf.Rect(0, TOP, 1920, 1080))
-    return Image.frombytes("RGBa", (pixmap.width, pixmap.height), pixmap.samples).convert("RGBA")
 
 
 def curve(p0, p1, p2, p3, steps=80):
@@ -113,10 +64,6 @@ def finish_arc(layer):
 def export(image, file, width, height, quality):
     image.convert("RGBa").resize((width, height), Image.LANCZOS).convert("RGBA").save(file, quality=quality, alpha_quality=92, method=5)
     print(file, f"{width}x{height}")
-
-
-def merge(*names):
-    return render(set().union(*(groups[name] for name in names)))
 
 
 back = extend(merge("horse", "ring", "hill", "lute", "fan"))

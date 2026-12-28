@@ -1,0 +1,36 @@
+{
+  "fan": {
+    "veil-left": {"x": 11, "y": 228, "width": 229, "height": 332},
+    "veil-right": {"x": 831, "y": 415, "width": 129, "height": 252},
+    "fore-left": {"x": 38, "y": 43, "width": 298, "height": 476},
+    "fore-right": {"x": 630, "y": 370, "width": 252, "height": 311},
+    "upper-left": {"x": 227, "y": 233, "width": 157, "height": 134},
+    "upper-right": {"x": 544, "y": 229, "width": 165, "height": 288},
+    "body": {"x": 360, "y": 199, "width": 238, "height": 260},
+    "skirt": {"x": 145, "y": 427, "width": 745, "height": 489},
+    "head": {"x": 343, "y": 1, "width": 229, "height": 236}
+  },
+  "drum": {
+    "tail": {"x": 599, "y": 164, "width": 153, "height": 341},
+    "upper-left": {"x": 189, "y": 340, "width": 172, "height": 351},
+    "upper-right": {"x": 589, "y": 339, "width": 262, "height": 302},
+    "legs": {"x": 130, "y": 680, "width": 574, "height": 371},
+    "body": {"x": 261, "y": 262, "width": 408, "height": 591},
+    "barrel": {"x": 202, "y": 767, "width": 301, "height": 298},
+    "head": {"x": 332, "y": 2, "width": 375, "height": 304},
+    "fore-left": {"x": 9, "y": 289, "width": 264, "height": 442},
+    "fore-right": {"x": 206, "y": 553, "width": 647, "height": 293}
+  },
+  "fiddle": {
+    "leg-left": {"x": 107, "y": 700, "width": 284, "height": 479},
+    "leg-right": {"x": 477, "y": 739, "width": 263, "height": 459},
+    "upper-left": {"x": 186, "y": 416, "width": 195, "height": 225},
+    "upper-right": {"x": 571, "y": 440, "width": 212, "height": 287},
+    "body": {"x": 233, "y": 366, "width": 402, "height": 430},
+    "head": {"x": 342, "y": 110, "width": 300, "height": 307},
+    "bow": {"x": 62, "y": 563, "width": 723, "height": 146},
+    "strings": {"x": 92, "y": 2, "width": 264, "height": 642},
+    "fore-left": {"x": 84, "y": 321, "width": 243, "height": 350},
+    "fore-right": {"x": 701, "y": 553, "width": 204, "height": 244}
+  }
+}

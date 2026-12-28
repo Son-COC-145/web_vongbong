@@ -5,6 +5,9 @@
   position: relative;
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
+  /* Cỡ nút chọn con rối */
+  --cast: clamp(52px, 9svh, 76px);
+
   height: 100svh;
   overflow: hidden;
   background: var(--pink);
@@ -26,31 +29,43 @@
   cursor: grabbing;
 }
 
-.lamp {
+.lamp,
+.lamp::after {
+  /* Màu giữa vùng đèn */
+  --glow: var(--cream-warm);
+
   position: absolute;
   inset: 0;
   background: radial-gradient(
     ellipse 70% 86% at 50% 60%,
-    var(--cream-warm) 34%,
-    color-mix(in srgb, var(--yellow) 45%, var(--cream-warm)) 58%,
+    var(--glow) 34%,
+    color-mix(in srgb, var(--yellow) 45%, var(--glow)) 58%,
     color-mix(in srgb, var(--yellow) 55%, var(--pink)) 80%,
     var(--pink) 100%
   );
 }
 
-.spot {
-  position: absolute;
-  inset: 0;
-  transition: translate 1.1s cubic-bezier(0.4, 0, 0.2, 1);
+/* Rối kéo nhị màu kem, cần nền vàng để nổi lên. Đèn vàng phủ lên trên rồi sáng dần, không đổi màu đột ngột. */
+.lamp::after {
+  --glow: color-mix(in srgb, var(--yellow) 72%, var(--cream-warm));
+
+  content: '';
+  opacity: 0;
+  transition: opacity 0.8s;
 }
 
-.holder {
+[data-on-stage='fiddle'] .lamp::after {
+  opacity: 1;
+}
+
+.puppet {
   position: absolute;
-  top: 0;
-  left: 0;
-  transform-origin: 0 0;
-  /* Chỉ đổi khi sân khấu đổi cỡ, nên chuyển êm được mà không làm trễ lúc múa */
-  transition: transform 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* PuppetShow lấy màu que từ color */
+  color: var(--pink-deep);
+  transition: translate 1.1s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* Mép sân khấu: che chân rối và tay người múa */
@@ -59,7 +74,7 @@
   right: 0;
   bottom: 0;
   left: 0;
-  height: 6%;
+  height: max(var(--cast) + 24px, 6%);
   background: var(--pink);
   box-shadow: 0 -10px 0 var(--yellow);
 }
@@ -67,7 +82,79 @@
 /* Màn hình dọc: mép sân khấu cao lên cho rối đứng gần giữa, chừa chỗ cho khung camera */
 [data-mode='camera'] .front,
 [data-mode='touch'] .front {
-  height: 24%;
+  height: max(var(--cast) + 24px, 24%);
+}
+
+/* Ba con rối để chọn, đứng trên mép sân khấu */
+.cast {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  display: flex;
+  gap: 12px;
+  translate: -50%;
+}
+
+/* Màn hình dọc: nhường góc phải cho khung camera */
+[data-mode='camera'] .cast,
+[data-mode='touch'] .cast {
+  left: 16px;
+  translate: none;
+}
+
+.cast button {
+  position: relative;
+  width: var(--cast);
+  height: var(--cast);
+  padding: 0;
+  overflow: hidden;
+  border: 3px solid var(--cream);
+  border-radius: 50%;
+  background: var(--cream-warm);
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.cast button[aria-pressed='true'] {
+  border-color: var(--yellow);
+  box-shadow: 0 0 0 4px var(--yellow);
+}
+
+.cast button:hover {
+  border-color: var(--yellow);
+}
+
+.cast button:focus-visible {
+  outline: 3px solid var(--cream);
+  outline-offset: 6px;
+}
+
+/* Cắt lấy khuôn mặt */
+.cast img {
+  position: absolute;
+  max-width: none;
+  width: auto;
+  height: calc(var(--cast) * var(--zoom));
+  top: calc(var(--cast) * var(--top));
+  left: calc(var(--cast) * var(--left));
+}
+
+[data-puppet='fan'] {
+  --zoom: 3.4;
+  --top: -0.02;
+  --left: -1.3;
+}
+
+[data-puppet='drum'] {
+  --zoom: 2.7;
+  --top: -0.03;
+  --left: -0.87;
+}
+
+[data-puppet='fiddle'] {
+  --zoom: 3.1;
+  --top: -0.27;
+  --left: -0.82;
 }
 
 .back,
@@ -242,19 +329,30 @@
 }
 
 @media (min-width: 600px) and (min-aspect-ratio: 5/4) {
-  .spot {
+  .puppet {
     translate: 19% 0;
   }
 
-  [data-mode='camera'] .spot,
-  [data-mode='touch'] .spot {
+  [data-mode='camera'] .puppet,
+  [data-mode='touch'] .puppet {
     translate: 0 0;
   }
 
   .front,
   [data-mode='camera'] .front,
   [data-mode='touch'] .front {
-    height: 13%;
+    height: max(var(--cast) + 24px, 13%);
+  }
+
+  /* Ngay dưới con rối, tránh bảng chữ */
+  .cast {
+    left: 69%;
+  }
+
+  [data-mode='camera'] .cast,
+  [data-mode='touch'] .cast {
+    left: 50%;
+    translate: -50%;
   }
 
   .panel {
@@ -313,8 +411,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .spot,
-  .holder,
+  .lamp::after,
+  .puppet,
   .hint {
     transition: none;
   }

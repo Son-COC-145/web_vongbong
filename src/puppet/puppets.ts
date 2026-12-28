@@ -1,0 +1,102 @@
+import boxes from './parts.json'
+import type { Puppet } from './rig'
+import drumFace from '../assets/home/intro/drum-small.webp'
+import fanFace from '../assets/home/intro/fan-small.webp'
+import fiddleFace from '../assets/home/intro/fiddle-small.webp'
+
+const images = import.meta.glob<string>('../assets/puppet/*/*.webp', { eager: true, query: '?url', import: 'default' })
+
+/** Ghép ảnh với khung do puppet-parts.py ghi trong parts.json. `names` xếp từ sau ra trước;
+    'ảnh:khớp' là ảnh đi theo khớp khác tên. */
+function parts<T extends keyof typeof boxes>(puppet: T, names: (string & keyof (typeof boxes)[T] | `${string & keyof (typeof boxes)[T]}:${string}`)[]) {
+  return names.map((name) => {
+    const [image, joint = image] = name.split(':')
+    const box = (boxes[puppet] as Record<string, { x: number; y: number; width: number; height: number }>)[image]
+    const file = (suffix: string) => images[`../assets/puppet/${puppet}/${image}${suffix}.webp`]
+    return { joint, image: file(''), shadow: file('-shadow'), ...box }
+  })
+}
+
+// Toạ độ khớp tính theo điểm ảnh của hình gốc trước khi cắt (xem puppet-parts.py).
+
+const fan: Puppet = {
+  id: 'fan',
+  name: 'Cô múa quạt',
+  face: { src: fanFace, width: 465, height: 440 },
+  width: 969,
+  height: 916,
+  parts: parts('fan', ['upper-left', 'upper-right', 'skirt', 'body', 'head', 'fore-left', 'fore-right', 'veil-left', 'veil-right']),
+  shadows: [
+    { x: -34, y: 5, opacity: 0.5 },
+    { x: -17, y: 3, opacity: 1 },
+  ],
+  waist: { x: 468, y: 440 },
+  neck: { x: 473, y: 212 },
+  arms: {
+    left: { shoulder: { x: 358, y: 285 }, elbow: { x: 268, y: 326 }, hand: { x: 105, y: 225 } },
+    right: { shoulder: { x: 578, y: 272 }, elbow: { x: 680, y: 408 }, hand: { x: 812, y: 480 } },
+  },
+  sink: 150,
+  lift: { up: 60, down: 50 },
+  hanging: [
+    { joint: 'skirt', parent: 'root', pivot: { x: 468, y: 440 }, follow: 1, rate: 6.5, damping: 0.28, swing: 0.00026, limit: 0.13 },
+    { joint: 'veil-left', parent: 'fore-left', pivot: { x: 62, y: 246 }, follow: 0.12, rate: 7, damping: 0.3, swing: 0.0007, limit: 0.7 },
+    { joint: 'veil-right', parent: 'fore-right', pivot: { x: 856, y: 442 }, follow: 0.12, rate: 7, damping: 0.3, swing: 0.0007, limit: 0.7 },
+  ],
+}
+
+const drum: Puppet = {
+  id: 'drum',
+  name: 'Rối đánh trống',
+  face: { src: drumFace, width: 262, height: 320 },
+  width: 874,
+  height: 1065,
+  // Chân và trống nằm yên trên sàn, chỉ thân trên cúi và nghiêng
+  parts: parts('drum', ['tail', 'upper-left', 'upper-right', 'legs:ground', 'body', 'barrel:ground', 'head', 'fore-left', 'fore-right']),
+  shadows: [
+    { x: 58, y: 24, opacity: 0.42 },
+    { x: 29, y: 12, opacity: 1 },
+  ],
+  waist: { x: 450, y: 780 },
+  neck: { x: 465, y: 300 },
+  arms: {
+    left: { shoulder: { x: 312, y: 402 }, elbow: { x: 232, y: 645 }, hand: { x: 125, y: 530 } },
+    right: { shoulder: { x: 642, y: 402 }, elbow: { x: 796, y: 590 }, hand: { x: 510, y: 680 } },
+  },
+  freeElbows: true,
+  sink: 50,
+  lift: { up: 22, down: 14 },
+  hanging: [{ joint: 'tail', parent: 'head', pivot: { x: 630, y: 172 }, follow: 0.35, rate: 6, damping: 0.25, swing: 0.0005, limit: 0.3 }],
+}
+
+const fiddle: Puppet = {
+  id: 'fiddle',
+  name: 'Rối kéo nhị',
+  face: { src: fiddleFace, width: 272, height: 360 },
+  width: 907,
+  height: 1200,
+  parts: parts('fiddle', ['leg-left', 'leg-right', 'upper-left', 'upper-right', 'body', 'head', 'strings', 'fore-left', 'bow', 'fore-right']),
+  shadows: [
+    { x: -70, y: 48, opacity: 0.1 },
+    { x: -35, y: 24, opacity: 0.38 },
+  ],
+  waist: { x: 410, y: 740 },
+  neck: { x: 490, y: 405 },
+  arms: {
+    left: { shoulder: { x: 338, y: 480 }, elbow: { x: 215, y: 600 }, hand: { x: 265, y: 390 } },
+    right: { shoulder: { x: 612, y: 500 }, elbow: { x: 742, y: 645 }, hand: { x: 835, y: 600 } },
+  },
+  freeElbows: true,
+  sink: 24,
+  // Rối có chân: giơ cao hai tay thì nhún nhảy lên khỏi mặt sàn
+  lift: { up: 110, down: 0 },
+  hanging: [
+    { joint: 'strings', parent: 'fore-left', pivot: { x: 272, y: 388 }, follow: 0.18, rate: 9, damping: 0.6, swing: 0.0002, limit: 0.2 },
+    { joint: 'leg-left', parent: 'root', pivot: { x: 292, y: 762 }, follow: 0.4, rate: 8, damping: 0.3, swing: 0.0005, limit: 0.4 },
+    { joint: 'leg-right', parent: 'root', pivot: { x: 508, y: 770 }, follow: 0.4, rate: 9, damping: 0.3, swing: 0.0005, limit: 0.4 },
+  ],
+  // Cây vĩ nằm trong tay phải nhưng luôn tì lên dây đàn
+  bow: { joint: 'bow', parent: 'fore-right', pivot: { x: 772, y: 576 }, on: 'strings', touch: { x: 340, y: 652 }, limit: 0.9 },
+}
+
+export const PUPPETS = [fan, drum, fiddle]

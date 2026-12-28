@@ -1,14 +1,12 @@
 import { Link } from '@tanstack/react-router'
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
-import { FAN } from './fan'
 import { CameraError, watchHands, type CameraProblem } from './handCamera'
 import type { Point } from './handWorker'
 import { HandSides, type Hands, type Side } from './hands'
-import { PuppetFigure, type FigureHandle } from './PuppetFigure'
 import styles from './PuppetPage.module.css'
-import { PuppetMotion, SINK } from './rig'
+import { PUPPETS } from './puppets'
+import { loadPuppet, PuppetShow } from './show'
 
-const PUPPET = FAN
 const NO_HANDS: Hands = { left: null, right: null }
 
 /** intro: chưa bắt đầu · loading: đang mở camera và tải bộ nhận diện · camera: múa bằng tay · touch: kéo bằng chuột hay ngón tay */
@@ -62,51 +60,51 @@ function drawHands(canvas: HTMLCanvasElement | null, hands: Point[][]) {
 /** Trang múa rối: người xem giơ hai tay trước camera để điều khiển con rối. Không có trong bản thiết kế. */
 export function PuppetPage() {
   const [mode, setMode] = useState<Mode>('intro')
+  const [puppet, setPuppet] = useState(PUPPETS[0])
   const [problem, setProblem] = useState<keyof typeof PROBLEMS | null>(null)
   const [seen, setSeen] = useState(0)
 
   const stage = useRef<HTMLDivElement>(null)
-  const holder = useRef<HTMLDivElement>(null)
+  const canvas = useRef<HTMLCanvasElement>(null)
   const front = useRef<HTMLElement>(null)
-  const figure = useRef<FigureHandle>(null)
   const video = useRef<HTMLVideoElement>(null)
   const overlay = useRef<HTMLCanvasElement>(null)
   const session = useRef<AbortController>(null)
 
   const hands = useRef<Hands>(NO_HANDS)
-  const motion = useRef<PuppetMotion>(null)
-  /** Cỡ rối trên màn hình và chỗ rối đứng, đo lại khi cửa sổ đổi cỡ */
-  const view = useRef({ scale: 1, left: 0, top: 0, limit: 0 })
+  const show = useRef<PuppetShow>(null)
   const grabs = useRef(new Map<number, Side>())
 
   useEffect(() => {
-    motion.current ??= new PuppetMotion(PUPPET)
-    const area = stage.current!
+    const current = new PuppetShow(canvas.current!)
+    show.current = current
     const measure = () => {
-      const { width, height } = area.getBoundingClientRect()
-      const scale = Math.min((height * 0.76) / PUPPET.height, width / PUPPET.width)
-      const left = width / 2 - PUPPET.waist.x * scale
-      const top = height - front.current!.offsetHeight - (PUPPET.height - SINK) * scale
-      view.current = { scale, left, top, limit: Math.max(0, width / 2 / scale - 330) }
-      holder.current!.style.transform = `translate(${left}px, ${top}px) scale(${scale})`
+      const { width, height } = stage.current!.getBoundingClientRect()
+      current.resize(width, height, front.current!.offsetHeight)
     }
     const observer = new ResizeObserver(measure)
-    observer.observe(area)
+    observer.observe(stage.current!)
     observer.observe(front.current!)
     measure()
 
     let last = performance.now()
     let frame = requestAnimationFrame(function draw(now) {
-      const pose = motion.current!.step(hands.current, (now - last) / 1000, view.current.limit)
+      current.frame(hands.current, Math.max(0, now - last) / 1000)
       last = now
-      figure.current?.show(pose, PUPPET.height)
       frame = requestAnimationFrame(draw)
     })
+
+    // Tải sẵn cả ba con rối, để lúc đổi là hiện ngay
+    for (const choice of PUPPETS) loadPuppet(choice).catch(() => {})
     return () => {
       observer.disconnect()
       cancelAnimationFrame(frame)
     }
   }, [])
+
+  useEffect(() => {
+    show.current!.play(puppet).catch(() => {})
+  }, [puppet])
 
   // Rời trang là tắt camera ngay
   useEffect(() => () => session.current?.abort(), [])
@@ -150,10 +148,9 @@ export function PuppetPage() {
   const drag = (event: PointerEvent) => {
     const side = grabs.current.get(event.pointerId)
     if (!side) return
-    const { left, top, scale } = view.current
     const box = stage.current!.getBoundingClientRect()
-    const at = { x: (event.clientX - box.left - left) / scale, y: (event.clientY - box.top - top) / scale }
-    hands.current = { ...hands.current, [side]: motion.current!.toHand(side, at) }
+    const at = show.current!.toHand(side, { x: event.clientX - box.left, y: event.clientY - box.top })
+    hands.current = { ...hands.current, [side]: at }
   }
   const grab = (event: PointerEvent) => {
     if (mode !== 'touch' || grabs.current.size > 1) return
@@ -183,7 +180,7 @@ export function PuppetPage() {
 
   return (
     <main>
-      <section className={styles.page} data-mode={mode}>
+      <section className={styles.page} data-mode={mode} data-on-stage={puppet.id}>
         <div
           ref={stage}
           className={styles.stage}
@@ -193,12 +190,29 @@ export function PuppetPage() {
           onPointerCancel={release}
         >
           <i className={styles.lamp} />
-          <div className={styles.spot} role="img" aria-label={`Con rối ${PUPPET.name.toLowerCase()} trên sân khấu`}>
-            <div ref={holder} className={styles.holder}>
-              <PuppetFigure ref={figure} puppet={PUPPET} />
-            </div>
-          </div>
+          <canvas
+            ref={canvas}
+            className={styles.puppet}
+            role="img"
+            aria-label={`Con rối ${puppet.name.toLowerCase()} trên sân khấu`}
+          />
           <i ref={front} className={styles.front} />
+          <div className={styles.cast} role="group" aria-label="Chọn con rối">
+            {PUPPETS.map((choice) => (
+              <button
+                key={choice.id}
+                type="button"
+                data-puppet={choice.id}
+                aria-label={choice.name}
+                title={choice.name}
+                aria-pressed={choice === puppet}
+                onPointerDown={(event) => event.stopPropagation()}
+                onClick={() => setPuppet(choice)}
+              >
+                <img {...choice.face} draggable={false} alt="" />
+              </button>
+            ))}
+          </div>
         </div>
 
         <Link to="/" className={styles.back}>
@@ -208,7 +222,7 @@ export function PuppetPage() {
         {!dancing && (
           <div className={styles.panel}>
             <h1>Múa rối cùng Vọng Bóng</h1>
-            <p>Giơ hai bàn tay trước camera, tay bạn đi đâu thì tay con rối theo tới đó.</p>
+            <p>Chọn con rối dưới sân khấu, rồi giơ hai bàn tay trước camera. Tay bạn đi đâu, tay con rối theo tới đó.</p>
             {problem && (
               <p className={styles.problem} role="alert">
                 {PROBLEMS[problem]}
