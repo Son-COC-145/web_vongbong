@@ -22,6 +22,7 @@ function parts<T extends keyof typeof boxes>(puppet: T, names: (string & keyof (
 const fan: Puppet = {
   id: 'fan',
   name: 'Cô múa quạt',
+  voice: 'zither',
   face: { src: fanFace, width: 465, height: 440 },
   width: 969,
   height: 916,
@@ -48,6 +49,7 @@ const fan: Puppet = {
 const drum: Puppet = {
   id: 'drum',
   name: 'Rối đánh trống',
+  voice: 'drum',
   face: { src: drumFace, width: 262, height: 320 },
   width: 874,
   height: 1065,
@@ -72,6 +74,7 @@ const drum: Puppet = {
 const fiddle: Puppet = {
   id: 'fiddle',
   name: 'Rối kéo nhị',
+  voice: 'fiddle',
   face: { src: fiddleFace, width: 272, height: 360 },
   width: 907,
   height: 1200,

@@ -178,6 +178,30 @@
   outline-offset: calc(var(--ring) * 2 + 4px);
 }
 
+/* Điện thoại: dải hồng đã có rối đánh trống và chữ "Xem trailer", nên nút nằm ngay dưới khung */
+.puppets {
+  position: absolute;
+  right: 0;
+  bottom: -60px;
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 24px;
+  background: var(--pink);
+  color: var(--cream-warm);
+  font: 700 17px/1.2 var(--font-display);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+
+.puppets:hover {
+  background: var(--pink-deep);
+}
+
 /* Hai con rối đệm nhạc cho rạp; không chặn chuột của khung bên dưới */
 .drummer,
 .fiddler {
@@ -241,6 +265,21 @@
 
   .play span {
     left: 50%;
+  }
+
+  /* Đầu phải của dải hồng dưới màn vải */
+  .puppets {
+    right: 3cqw;
+    bottom: calc(var(--floor) / 2);
+    padding: 0 26px;
+    background: var(--cream-warm);
+    color: var(--pink-deep);
+    font-size: clamp(17px, 1.7cqw, 22px);
+    translate: 0 50%;
+  }
+
+  .puppets:hover {
+    background: var(--yellow);
   }
 
   .trailer {

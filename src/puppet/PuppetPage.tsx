@@ -1,11 +1,13 @@
 import { Link } from '@tanstack/react-router'
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { SpeakerIcon } from '../components/SpeakerIcon'
 import { CameraError, watchHands, type CameraProblem } from './handCamera'
 import type { Point } from './handWorker'
 import { HandSides, type Hands, type Side } from './hands'
 import styles from './PuppetPage.module.css'
 import { PUPPETS } from './puppets'
 import { loadPuppet, PuppetShow } from './show'
+import { PuppetSound } from './sound'
 
 const NO_HANDS: Hands = { left: null, right: null }
 
@@ -63,6 +65,7 @@ export function PuppetPage() {
   const [puppet, setPuppet] = useState(PUPPETS[0])
   const [problem, setProblem] = useState<keyof typeof PROBLEMS | null>(null)
   const [seen, setSeen] = useState(0)
+  const [muted, setMuted] = useState(false)
 
   const stage = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -73,6 +76,7 @@ export function PuppetPage() {
 
   const hands = useRef<Hands>(NO_HANDS)
   const show = useRef<PuppetShow>(null)
+  const sound = useRef<PuppetSound>(null)
   const grabs = useRef(new Map<number, Side>())
 
   useEffect(() => {
@@ -89,7 +93,10 @@ export function PuppetPage() {
 
     let last = performance.now()
     let frame = requestAnimationFrame(function draw(now) {
-      current.frame(hands.current, Math.max(0, now - last) / 1000)
+      const seconds = Math.max(0, now - last) / 1000
+      // Vẽ ở dòng riêng: gộp vào lời gọi sau dấu ?. thì chưa có tiếng là không vẽ gì cả
+      const scene = current.frame(hands.current, seconds)
+      sound.current?.follow(scene, hands.current, seconds)
       last = now
       frame = requestAnimationFrame(draw)
     })
@@ -106,8 +113,15 @@ export function PuppetPage() {
     show.current!.play(puppet).catch(() => {})
   }, [puppet])
 
-  // Rời trang là tắt camera ngay
-  useEffect(() => () => session.current?.abort(), [])
+  // Rời trang là tắt camera và tiếng ngay
+  useEffect(
+    () => () => {
+      session.current?.abort()
+      sound.current?.close()
+      sound.current = null
+    },
+    [],
+  )
 
   const stop = (next: Mode, reason: keyof typeof PROBLEMS | null = null) => {
     session.current?.abort()
@@ -117,6 +131,17 @@ export function PuppetPage() {
     setSeen(0)
     setProblem(reason)
     setMode(next)
+    if (next === 'intro') sound.current?.pause()
+    else {
+      // Vẫn đang trong cú bấm của người xem, trình duyệt mới cho mở tiếng
+      sound.current ??= new PuppetSound()
+      sound.current.start()
+    }
+  }
+
+  const toggleSound = () => {
+    if (sound.current) sound.current.muted = !muted
+    setMuted(!muted)
   }
 
   const startCamera = async () => {
@@ -169,6 +194,7 @@ export function PuppetPage() {
   }
 
   const dancing = mode === 'camera' || mode === 'touch'
+  const soundLabel = muted ? 'Bật tiếng' : 'Tắt tiếng'
   const hint =
     mode === 'touch'
       ? 'Giữ và kéo tay của con rối'
@@ -215,7 +241,7 @@ export function PuppetPage() {
           </div>
         </div>
 
-        <Link to="/" className={styles.back}>
+        <Link to="/" hash="hoat-dong" className={styles.back}>
           Về trang chủ
         </Link>
 
@@ -246,9 +272,14 @@ export function PuppetPage() {
             <p className={styles.hint} role="status" data-shown={hint !== ''}>
               {hint}
             </p>
-            <button type="button" className={styles.stop} onClick={() => stop('intro')}>
-              {mode === 'camera' ? 'Tắt camera' : 'Dừng'}
-            </button>
+            <div className={styles.tools}>
+              <button type="button" aria-label={soundLabel} title={soundLabel} onClick={toggleSound}>
+                <SpeakerIcon on={!muted} />
+              </button>
+              <button type="button" onClick={() => stop('intro')}>
+                {mode === 'camera' ? 'Tắt camera' : 'Dừng'}
+              </button>
+            </div>
           </>
         )}
 

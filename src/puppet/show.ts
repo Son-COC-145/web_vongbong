@@ -31,6 +31,8 @@ export function loadPuppet(puppet: Puppet) {
 }
 
 type Actor = { puppet: Puppet; sprites: Sprite[]; motion: PuppetMotion }
+/** Con rối đang diễn và dáng của nó, để phần tiếng đi theo */
+export type Scene = { puppet: Puppet; pose: Pose }
 /** Cỡ rối trên màn hình và chỗ rối đứng */
 type View = { scale: number; left: number; top: number }
 
@@ -83,7 +85,8 @@ export class PuppetShow {
     return this.#actor?.motion.toHand(side, { x: (x - left) / scale, y: (y - top) / scale }) ?? null
   }
 
-  frame(hands: Hands, seconds: number) {
+  /** Trả về cảnh đang diễn; không có gì khi con rối đang lặn xuống hay mới nhô lên */
+  frame(hands: Hands, seconds: number): Scene | null {
     const dt = Math.min(seconds, 0.1)
     if (!this.#actor) this.#hidden = 1
     else if (this.#next) this.#hidden = Math.min(1, this.#hidden + dt / SINK_SECONDS)
@@ -104,11 +107,13 @@ export class PuppetShow {
       if (canvas.height !== h) canvas.height = h
     }
 
-    if (!this.#actor || !width) return
+    if (!this.#actor || !width) return null
     const { puppet, motion } = this.#actor
     this.#follow(puppet, swap ? 1 : dt === 0 ? 0 : 1 - Math.exp(-dt * 6))
     const limit = Math.max(0, width / 2 / this.#view.scale - puppet.width * 0.34)
-    this.#draw(this.#actor, motion.step(hands, dt, limit), ratio)
+    const pose = motion.step(hands, dt, limit)
+    this.#draw(this.#actor, pose, ratio)
+    return this.#next || this.#hidden > 0.4 ? null : { puppet, pose }
   }
 
   /** Sân khấu đổi cỡ thì rối đi dần tới cỡ và chỗ đứng mới. Con rối vừa ra thì đúng cỡ ngay. */

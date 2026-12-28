@@ -10,7 +10,7 @@ paths:
 
 - Chỉ ba nhân vật: cô múa quạt, rối đánh trống, rối kéo nhị. **Bỏ cô gảy đàn.** Đã dựng đủ cả ba, đổi được ngay lúc đang múa.
 - Giao diện tự dựng theo phong cách sẵn có rồi cho khách duyệt. Lối vào là một nút ở phần Hoạt động, không thêm mục vào menu.
-- Âm thanh tự tìm (phải rõ nguồn và giấy phép, ghi vào `assets.md`). Không làm chụp ảnh hay quay clip.
+- Nút "Tự tay múa rối" nằm trong dải hồng dưới rạp của Trailer, điện thoại thì ngay dưới khung. Âm thanh tự tìm (phải rõ nguồn và giấy phép, ghi vào `assets.md`). Không làm chụp ảnh hay quay clip.
 
 ## Cách chạy
 
@@ -22,6 +22,12 @@ paths:
 - Rời trang hoặc bấm "Tắt camera" thì phải tắt hẳn camera (đèn camera tắt).
 - Cổng vào thứ hai là kéo bằng chuột hoặc ngón tay, cho máy không có camera hay trình duyệt trong Zalo, Facebook. Hai cách dùng chung `Hands`.
 - Trình duyệt chỉ cho dùng camera trên https hoặc localhost. Thử trên điện thoại phải dùng bản đã đưa lên mạng.
+
+## Âm thanh (`sound.ts`)
+
+- Tiếng đi theo động tác, không có nhạc nền: cô múa quạt lướt tay thì đàn tranh ngân (tay cao nốt cao), rối trống vung tay xuống là một tiếng (tay phải "tùng", tay trái "cắc"), rối nhị kéo tay phải thì có tiếng, tay trái cao thấp đổi nốt. Đàn tranh và nhị cùng một thang năm cung.
+- Tính theo `pose.aims` (chỗ tay nhắm tới), không theo `pose.hands`: khuỷu lật làm bàn tay rung, trống sẽ kêu ba tiếng một nhát.
+- Chỉ kêu khi có tay đang điều khiển, im khi đang đổi con rối. `AudioContext` phải tạo trong cú bấm.
 
 ## Khi thêm con rối
 

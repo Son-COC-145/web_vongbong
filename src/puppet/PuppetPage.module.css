@@ -158,9 +158,13 @@
 }
 
 .back,
-.stop {
+.tools {
   position: absolute;
   top: 16px;
+}
+
+.back,
+.tools button {
   display: flex;
   align-items: center;
   min-height: 44px;
@@ -178,12 +182,30 @@
   left: 16px;
 }
 
-.stop {
+.tools {
   right: 16px;
+  display: flex;
+  gap: 8px;
+}
+
+/* Nút loa */
+.tools button:first-child {
+  justify-content: center;
+  width: 44px;
+  padding: 0;
+}
+
+.tools svg {
+  width: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
 }
 
 .back:hover,
-.stop:hover {
+.tools button:hover {
   background: var(--pink-deep);
   color: var(--cream);
 }

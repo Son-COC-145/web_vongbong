@@ -19,9 +19,12 @@ export type Hanging = {
   limit: number
 }
 export type Bow = { joint: string; parent: string; pivot: Point; on: string; touch: Point; limit: number }
+/** Tiếng nhạc cụ đi theo động tác, xem sound.ts */
+export type Voice = 'zither' | 'drum' | 'fiddle'
 export type Puppet = {
   id: string
   name: string
+  voice: Voice
   face: { src: string; width: number; height: number }
   width: number
   height: number
@@ -46,6 +49,8 @@ export type Matrix = readonly [number, number, number, number, number, number]
 export type Pose = {
   joints: Record<string, Matrix>
   hands: Record<Side, Point>
+  /** Chỗ mỗi tay đang nhắm tới, chưa qua khuỷu nên không rung khi khuỷu lật */
+  aims: Record<Side, Point>
 }
 
 const multiply = (m: Matrix, n: Matrix): Matrix => [
@@ -231,7 +236,11 @@ export class PuppetMotion {
       joints[bow.joint] = attach(this.#bow.value, bow.pivot, at)
     }
 
-    return { joints, hands: { left: apply(left.fore, arms.left.hand), right: apply(right.fore, arms.right.hand) } }
+    return {
+      joints,
+      hands: { left: apply(left.fore, arms.left.hand), right: apply(right.fore, arms.right.hand) },
+      aims: { left: left.target, right: right.target },
+    }
   }
 
   /** Gập vai và khuỷu sao cho bàn tay rối tới đúng chỗ tay người chỉ */
@@ -265,6 +274,7 @@ export class PuppetMotion {
     return {
       upper: attach(wrap(upperAngle - heading(shoulder, elbow)), shoulder, pivot),
       fore: attach(wrap(heading(joint, end) - heading(elbow, hand)), elbow, joint),
+      target,
     }
   }
 }

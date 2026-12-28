@@ -9,6 +9,7 @@ import front333 from '../assets/home/scene-front-333.webp'
 import front666 from '../assets/home/scene-front-666.webp'
 import front999 from '../assets/home/scene-front-999.webp'
 import { Lines } from '../components/Lines'
+import { SpeakerIcon } from '../components/SpeakerIcon'
 import { HeroIntro } from './HeroIntro'
 import styles from './HeroSection.module.css'
 import { keepInStep } from './rocking'
@@ -102,10 +103,7 @@ export function HeroSection() {
             title={soundLabel}
             onClick={sound.on ? sound.silence : sound.perform}
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" />
-              <path d={sound.on ? 'M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11' : 'M16 9.5l5 5M21 9.5l-5 5'} />
-            </svg>
+            <SpeakerIcon on={sound.on} />
           </button>
         )}
         {phase !== 'done' && (

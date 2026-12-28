@@ -3,6 +3,7 @@ import fiddler from '../assets/trailer/fiddler-600.webp'
 import ring from '../assets/trailer/ring-800.webp'
 import trailer1080 from '../assets/trailer/trailer-1080.mp4'
 import trailer720 from '../assets/trailer/trailer-720.mp4'
+import { Link } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import board from '../components/artboard.module.css'
 import { ShadowTheatre } from './ShadowTheatre'
@@ -85,6 +86,10 @@ export function TrailerSection() {
               </svg>
               <span>{LABELS[mode]}</span>
             </button>
+            {/* Lối vào trang múa rối bằng tay (khách chốt đặt ở phần này), không có trong thiết kế */}
+            <Link to="/mua-roi" className={styles.puppets}>
+              Tự tay múa rối
+            </Link>
           </div>
         </div>
         <img
