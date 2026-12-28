@@ -7,7 +7,7 @@ import erhuLoops from '../assets/puppet/sound/erhu.json'
 // Tiếng thu thật, làm bằng puppet-sounds.py (nguồn: .claude/rules/assets.md)
 const files = import.meta.glob<string>('../assets/puppet/sound/*.mp3', { eager: true, query: '?url', import: 'default' })
 
-// Thang năm cung của bộ mẫu đàn tranh (số nốt MIDI), nên gảy hay kéo kiểu gì cũng thuận tai
+// Thang năm cung của bộ mẫu đàn tranh (số nốt MIDI), nên gảy kiểu gì cũng thuận tai
 const SCALE = [54, 56, 59, 61, 63, 66, 68, 71, 73, 75, 78, 80]
 const SIDES: Side[] = ['left', 'right']
 
@@ -106,9 +106,15 @@ class Drum implements Instrument {
 /** Đoạn giữa của mỗi nốt đàn nhị lặp được mãi, [đầu, cuối] tính bằng giây */
 const LOOPS = new Map(Object.entries(erhuLoops).map(([note, [start, end]]) => [Number(note), { start, end }]))
 
+/** Câu nhạc của rối nhị: [nốt MIDI, số giây khi kéo đều tay]. Chỉ dùng các nốt có bản thu. */
+const TUNE = [
+  [69, 1.32], [71, 0.44], [74, 0.88], [71, 0.88], [69, 0.88], [67, 0.44], [69, 0.44], [64, 1.76],
+  [67, 0.88], [69, 0.44], [71, 0.44], [69, 0.88], [67, 0.44], [64, 0.44], [62, 2.64],
+]
+
 type Bowed = { note: number; source: AudioBufferSourceNode; level: GainNode }
 
-/** Rối kéo nhị: cây vĩ đi nhanh thì tiếng to và sáng, dừng thì tắt; tay cầm đàn lên cao thì nốt cao. */
+/** Rối kéo nhị: cây vĩ đi tới đâu giai điệu ra tới đó, dừng tay thì nhạc ngân rồi tắt, kéo tiếp thì chơi tiếp. */
 class Fiddle implements Instrument {
   readonly #context: BaseAudioContext
   readonly #sample: (note: number) => AudioBuffer | undefined
@@ -119,7 +125,8 @@ class Fiddle implements Instrument {
   #voice: Bowed | null = null
   #wave = 0
   #level = 0
-  #step = 4
+  #step = 0
+  /** Đã kéo được bao lâu trong nốt đang chơi */
   #held = 0
 
   constructor(context: BaseAudioContext, output: AudioNode, sample: (note: number) => AudioBuffer | undefined, onNote: (volume: number) => void) {
@@ -127,7 +134,7 @@ class Fiddle implements Instrument {
     this.#sample = sample
     this.#onNote = onNote
     // Ngón tay nhấn rung
-    const wobble = new OscillatorNode(context, { frequency: 5.4 })
+    const wobble = new OscillatorNode(context, { frequency: 5.2 })
     this.#vibrato = new GainNode(context, { gain: 0 })
     wobble.connect(this.#vibrato)
     wobble.start()
@@ -138,43 +145,41 @@ class Fiddle implements Instrument {
 
   /** Sang nốt `note`. Đang kéo dở thì vuốt từ nốt cũ sang, không thì nghe cả lúc vĩ bắt vào dây. */
   #sound(note: number) {
-    const near = [...LOOPS.keys()].reduce((a, b) => (Math.abs(b - note) < Math.abs(a - note) ? b : a))
-    const buffer = this.#sample(near)
-    if (!buffer) return
+    const buffer = this.#sample(note)
+    const loop = LOOPS.get(note)
+    if (!buffer || !loop) return
     const now = this.#context.currentTime
-    const { start, end } = LOOPS.get(near)!
     const before = this.#voice
-    const rate = 2 ** ((note - near) / 12)
-    const source = new AudioBufferSourceNode(this.#context, { buffer, loop: true, loopStart: start, loopEnd: end, playbackRate: rate })
+    const source = new AudioBufferSourceNode(this.#context, { buffer, loop: true, loopStart: loop.start, loopEnd: loop.end })
     const level = new GainNode(this.#context, { gain: before ? 0 : 1 })
     this.#vibrato.connect(source.playbackRate)
     source.connect(level).connect(this.#tone)
     if (before) {
       const slide = clamp(before.note - note, -3, 3)
-      source.playbackRate.setValueAtTime(rate * 2 ** (slide / 12), now)
-      source.playbackRate.exponentialRampToValueAtTime(rate, now + 0.08)
-      level.gain.setTargetAtTime(1, now, 0.02)
+      source.playbackRate.setValueAtTime(2 ** (slide / 12), now)
+      source.playbackRate.exponentialRampToValueAtTime(1, now + 0.1)
+      level.gain.setTargetAtTime(1, now, 0.03)
       this.#drop(before)
     }
-    source.start(now, before ? start : 0)
+    source.start(now, before ? loop.start / 2 : 0)
     this.#voice = { note, source, level }
   }
 
   #drop({ source, level }: Bowed) {
     const now = this.#context.currentTime
-    level.gain.setTargetAtTime(0, now, 0.025)
-    source.stop(now + 0.2)
+    level.gain.setTargetAtTime(0, now, 0.045)
+    source.stop(now + 0.35)
     source.onended = () => {
       this.#vibrato.disconnect(source.playbackRate)
       level.disconnect()
     }
   }
 
-  play({ left, right }: Partial<Record<Side, Move>>, stroke: number, dt: number) {
+  play({ right }: Partial<Record<Side, Move>>, stroke: number, dt: number) {
     const now = this.#context.currentTime
-    const goal = right ? clamp((stroke - 0.06) / 1.1, 0, 1) ** 0.7 : 0
+    const goal = right ? clamp((stroke - 0.1) / 0.8, 0, 1) ** 0.6 : 0
     // Vĩ đổi chiều thì khựng một thoáng, tiếng chỉ hẹp lại chứ không đứt
-    this.#level += (goal - this.#level) * (1 - Math.exp(-dt / (goal > this.#level ? 0.05 : 0.16)))
+    this.#level += (goal - this.#level) * (1 - Math.exp(-dt / (goal > this.#level ? 0.06 : 0.26)))
 
     // Tiếng kéo dài thì sóng lan đều đều, kéo mạnh thì dồn hơn
     this.#wave += dt * this.#level
@@ -183,30 +188,47 @@ class Fiddle implements Instrument {
       this.#onNote(this.#level)
     }
 
-    const place = rung(left?.y ?? 0.33, 0.62, 0.05, 9)
-    // Phải lệch hẳn sang nốt khác mới đổi, để tay run không làm tiếng nhảy qua nhảy lại
-    if (Math.abs(place - this.#step) > 0.65) {
-      this.#step = Math.round(place)
-      this.#held = 0
+    // Kéo khoan thai thì nhạc chậm lại một chút, nhưng vẫn ra câu nhạc
+    if (this.#level > 0.2) this.#held += dt * (0.75 + 0.3 * this.#level)
+    let [note, length] = TUNE[this.#step]
+    if (this.#held > length) {
+      this.#next()
+      ;[note, length] = TUNE[this.#step]
     }
-    this.#held += dt
-    const note = SCALE[this.#step + 3]
-    if (this.#level > 0.03 && this.#voice?.note !== note) this.#sound(note)
+    if (this.#level > 0.05 && this.#voice?.note !== note) this.#sound(note)
     else if (this.#level < 0.01 && this.#voice) {
       this.#drop(this.#voice)
       this.#voice = null
+      // Nốt bỏ dở đã nghe được quá nửa thì lần sau vào nốt kế
+      if (this.#held > length / 2) this.#next()
+      this.#held = 0
     }
-    // Nốt giữ lâu mới rung, sâu nhất khoảng 20 phần trăm nửa cung
-    this.#vibrato.gain.setTargetAtTime(clamp((this.#held - 0.25) * 0.03, 0, 0.012), now, 0.08)
-    this.#tone.frequency.setTargetAtTime(1800 + this.#level * 7000, now, 0.03)
+
+    // Nốt giữ lâu mới rung, sâu khoảng một phần tư nửa cung
+    this.#vibrato.gain.setTargetAtTime(clamp((this.#held - 0.22) * 0.028, 0, 0.014), now, 0.05)
+    this.#tone.frequency.setTargetAtTime(2200 + this.#level * 7000, now, 0.03)
+    // Mỗi nốt nở ra rồi lắng xuống
+    const swell = 0.72 + 0.28 * Math.sin(Math.PI * Math.min(this.#held / length, 1))
     this.#bow.gain.cancelScheduledValues(now)
-    this.#bow.gain.setTargetAtTime(this.#level, now, 0.02)
+    this.#bow.gain.setTargetAtTime(this.#level * swell, now, 0.03)
     // Trang ngừng vẽ (đổi thẻ, máy treo) thì tiếng tự tắt chứ không kéo dài mãi
     this.#bow.gain.setTargetAtTime(0, now + 0.25, 0.06)
   }
 
+  #next() {
+    this.#held = 0
+    this.#step = (this.#step + 1) % TUNE.length
+    // Hết câu thì nhấc vĩ, vào lại từ đầu
+    if (this.#step === 0 && this.#voice) {
+      this.#drop(this.#voice)
+      this.#voice = null
+    }
+  }
+
   rest() {
     this.#level = 0
+    this.#step = 0
+    this.#held = 0
     if (this.#voice) this.#drop(this.#voice)
     this.#voice = null
     this.#bow.gain.cancelScheduledValues(this.#context.currentTime)
@@ -230,11 +252,14 @@ export class PuppetSound {
     const context = this.#context
     const limiter = new DynamicsCompressorNode(context, { threshold: -10, ratio: 8, attack: 0.002, release: 0.15 })
     this.#volume.connect(limiter).connect(context.destination)
-    this.#room = new ConvolverNode(context, { buffer: this.#echo() })
+    this.#room = new ConvolverNode(context, { buffer: this.#echo(1.4) })
     this.#room.connect(new GainNode(context, { gain: 0.3 })).connect(this.#volume)
 
-    const stage = new GainNode(context)
-    this.#wire(stage, 0.6)
+    // Tiếng nhị ngân trong khán phòng rộng hơn
+    const stage = new GainNode(context, { gain: 0.65 })
+    const hall = new ConvolverNode(context, { buffer: this.#echo(2.2) })
+    stage.connect(this.#volume)
+    stage.connect(hall).connect(new GainNode(context, { gain: 0.33 })).connect(this.#volume)
     this.#instruments = {
       zither: new Zither((note, volume, pan) => {
         this.#pluck(note, volume, pan)
@@ -317,9 +342,9 @@ export class PuppetSound {
     node.connect(new GainNode(this.#context, { gain: echo })).connect(this.#room)
   }
 
-  #echo() {
+  #echo(seconds: number) {
     const { sampleRate } = this.#context
-    const buffer = this.#context.createBuffer(2, sampleRate * 1.4, sampleRate)
+    const buffer = this.#context.createBuffer(2, sampleRate * seconds, sampleRate)
     for (const channel of [0, 1]) {
       const samples = buffer.getChannelData(channel)
       let soft = 0

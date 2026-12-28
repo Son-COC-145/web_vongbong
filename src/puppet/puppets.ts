@@ -95,7 +95,7 @@ const fiddle: Puppet = {
   id: 'fiddle',
   name: 'Rối kéo nhị',
   voice: 'fiddle',
-  tip: 'Tay phải kéo vĩ, tay trái lên xuống để đổi nốt',
+  tip: 'Tay phải kéo vĩ là ra giai điệu',
   instrument: { joint: 'strings', at: { x: 340, y: 652 } },
   face: { src: fiddleFace, width: 272, height: 360 },
   width: 907,

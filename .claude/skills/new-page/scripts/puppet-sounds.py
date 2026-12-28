@@ -119,16 +119,45 @@ def endless(sound):
     return looped / np.sqrt(np.mean(looped[start:end] ** 2)), start / RATE, end / RATE, quality
 
 
-# Đàn nhị: các nốt gần thang âm của sound.ts nhất mà vòng lặp khớp (từ 0,8 trở lên), nốt lệch thì đổi tốc độ phát. Bộ này ghi tên cao hơn thật một quãng tám.
+def biquad(sound, kind, frequency, q, gain=0):
+    """Bộ lọc theo công thức của trình duyệt (Audio EQ Cookbook)."""
+    w = 2 * np.pi * frequency / RATE
+    alpha, cos, amp = np.sin(w) / (2 * q), np.cos(w), 10 ** (gain / 40)
+    b, a = {
+        "peaking": ([1 + alpha * amp, -2 * cos, 1 - alpha * amp], [1 + alpha / amp, -2 * cos, 1 - alpha / amp]),
+        "lowpass": ([(1 - cos) / 2, 1 - cos, (1 - cos) / 2], [1 + alpha, -2 * cos, 1 - alpha]),
+        "highpass": ([(1 + cos) / 2, -1 - cos, (1 + cos) / 2], [1 + alpha, -2 * cos, 1 - alpha]),
+    }[kind]
+    return signal.lfilter(np.array(b) / a[0], np.array(a) / a[0], sound)
+
+
+def mellow(sound):
+    """Cây nhị này thu sát nên gắt: bớt quãng mũi và quãng chói, thêm phần ấm (khách chọn mẫu tiếng này 29/12/2026)."""
+    for band in (("peaking", 1400, 0.8, -7), ("peaking", 3000, 0.9, -6), ("peaking", 420, 0.7, 5), ("lowpass", 4200, 0.707), ("highpass", 180, 0.707)):
+        sound = biquad(sound, *band)
+    return sound
+
+
+# Đàn nhị: đúng các nốt của giai điệu trong sound.ts, mỗi nốt lấy bản thu có vòng lặp khớp hơn. Bộ này ghi tên cao hơn thật một quãng tám.
 loops = {}
-for name, midi in {"d5_sus_rr2": 62, "eb5_sus_rr1": 63, "gb5_sus_rr1": 66, "ab5_sus_rr1": 68, "b5_sus_rr1": 71, "c6_sus_rr1": 72, "eb6_sus_rr1": 75, "f6_sus_rr2": 77}.items():
-    sound, start, end, quality = endless(load(f"erhu_{name}.wav", ERHU))
+for old in TARGET.glob("erhu-*.mp3"):
+    old.unlink()
+for name, midi in {"d5": 62, "e5": 64, "g5": 67, "a5": 69, "b5": 71, "d6": 74}.items():
+    takes = []
+    for take in (1, 2):
+        note = load(f"erhu_{name}_sus_rr{take}.wav", ERHU)
+        ratio = 440 * 2 ** ((midi - 69) / 12) / pitch(note)
+        assert 0.96 < ratio < 1.04, (name, ratio)
+        takes.append((*endless(np.interp(np.arange(0, len(note) - 1, ratio), np.arange(len(note)), note)), ratio))
+    sound, start, end, quality, ratio = max(takes, key=lambda take: take[3])
+    sound = mellow(sound) * 0.3
     loops[midi] = [round(start, 4), round(end, 4)]
     target = TARGET / f"erhu-{midi}.mp3"
     subprocess.run(
         [FFMPEG, "-v", "error", "-y", "-f", "f32le", "-ac", "1", "-ar", str(RATE), "-i", "-", "-map_metadata", "-1", "-b:a", "96k", target],
-        input=(sound * 0.16).astype(np.float32).tobytes(),
+        input=sound.astype(np.float32).tobytes(),
         check=True,
     )
-    print(f"{target}: lặp {start:.2f}–{end:.2f} giây, khớp {quality:.2f}, đỉnh {np.abs(sound * 0.16).max():.2f}, {target.stat().st_size / 1024:.0f} KB")
+    level = np.sqrt(np.mean(sound[round(start * RATE) : round(end * RATE)] ** 2))
+    print(f"{target}: lặp {start:.2f}–{end:.2f} giây, khớp {quality:.2f}, chỉnh {-1200 * np.log2(ratio):+.0f} cent, độ to {level:.3f}, đỉnh {np.abs(sound).max():.2f}, {target.stat().st_size / 1024:.0f} KB")
 (TARGET / "erhu.json").write_text(json.dumps(loops) + "\n", "utf8", newline="\n")

@@ -37,11 +37,12 @@ Người dùng thấy bản đầu khó điều khiển nên đã làm lại (28
 
 ## Âm thanh (`sound.ts`)
 
-- Tiếng đi theo động tác, không có nhạc nền: cô múa quạt lướt tay thì đàn tranh ngân (tay cao nốt cao), rối trống vung tay xuống là một tiếng (tay phải "tùng", tay trái "cắc"), rối nhị kéo tay phải thì có tiếng, tay trái cao thấp đổi nốt. Đàn tranh và nhị cùng một thang năm cung.
+- Tiếng đi theo động tác, không có nhạc nền: cô múa quạt lướt tay thì đàn tranh ngân (tay cao nốt cao), rối trống vung tay xuống là một tiếng (tay phải "tùng", tay trái "cắc"), rối nhị kéo tay phải là ra lần lượt câu nhạc (`TUNE`), dừng tay thì nhạc dừng, kéo tiếp thì chơi tiếp.
 - Tính theo `pose.aims` (chỗ tay nhắm tới), không theo `pose.hands`: khuỷu lật làm bàn tay rung, trống sẽ kêu ba tiếng một nhát.
 - Chỉ kêu khi có tay đang điều khiển, im khi đang đổi con rối. `AudioContext` phải tạo trong cú bấm.
 
-- Tiếng nhị là bản thu đàn nhị thật, lặp đoạn giữa để ngân mãi (khách chê bản tổng hợp cũ, 29/12/2026). Đang kéo mà đổi nốt thì vuốt sang, không bắt lại từ đầu.
+- Tiếng nhị là bản thu đàn nhị thật đã lọc cho êm, lặp đoạn giữa để ngân mãi. Người dùng chọn kiểu này trong sáu mẫu nghe thử (mẫu 3, 29/12/2026), sau khi chê bản tổng hợp và bản tay trái đổi nốt là khó nghe: nốt chạy theo độ cao tay thì không thành giai điệu, đừng quay lại.
+- Câu nhạc trong `TUNE` là tự đặt, không phải làn điệu có sẵn. Đổi câu nhạc mà có nốt mới thì thêm nốt đó vào `puppet-sounds.py` rồi chạy lại.
 
 ## Tay và thân phải liền nhau (khách chê bị rời, 29/12/2026)
 
