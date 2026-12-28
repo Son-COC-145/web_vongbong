@@ -21,6 +21,7 @@ Website giới thiệu sự kiện trình diễn nghệ thuật VỌNG BÓNG. Re
   | 4 | `TrailerSection` | `hoat-dong` |
   | 5 | `TicketsSection` | `dat-ve` |
   | 6 | `ContactFooter` | `lien-he` |
+- `src/puppet/`: trang riêng `/mua-roi`, múa rối bằng tay qua camera (khách yêu cầu 28/12/2026, không có trong PDF). Tải riêng, không làm nặng trang chủ. Chi tiết ở `.claude/rules/puppet.md`.
 - `src/booking/`: cửa sổ đặt vé (mô phỏng, không gửi đơn) và dữ liệu hạng vé, giá vé.
 - `src/sections/`: các section. `src/components/`: phần dùng chung.
 - `src/router.tsx`: đường dẫn riêng như `/dat-ve` chuyển về đúng section. `PlaceholderPage` chỉ còn dùng cho trang không tồn tại.
@@ -44,6 +45,7 @@ Website giới thiệu sự kiện trình diễn nghệ thuật VỌNG BÓNG. Re
 
 ## Chưa chốt với khách
 
+- Trang múa rối `/mua-roi` đang là bản thử với cô múa quạt, chờ khách duyệt giao diện và cảm giác điều khiển. Chưa có lối vào từ trang chủ.
 - Ba ngày 07, 08, 09.01.2027 bán riêng từng ngày và tối đa 10 vé mỗi hạng là tự đặt, chưa hỏi khách.
 - Tên bài và bản quyền của nhạc mở màn khách đưa (28/12/2026).
 - Rạp rối bóng làm màn chờ của Trailer (27/12/2026) đang cho khách xem thử, không có trong thiết kế.

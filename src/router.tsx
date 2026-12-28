@@ -1,4 +1,4 @@
-import { createRootRoute, createRoute, createRouter, redirect } from '@tanstack/react-router'
+import { createRootRoute, createRoute, createRouter, lazyRouteComponent, redirect } from '@tanstack/react-router'
 import { RootLayout } from './components/RootLayout'
 import { HomePage } from './pages/HomePage'
 import { PlaceholderPage } from './pages/PlaceholderPage'
@@ -16,6 +16,13 @@ const homeRoute = createRoute({
   component: HomePage,
 })
 
+// Trang riêng, tải riêng: trang chủ không phải mang theo mã và hình của phần múa rối.
+const puppetRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/mua-roi',
+  component: lazyRouteComponent(() => import('./puppet/PuppetPage'), 'PuppetPage'),
+})
+
 // Mọi phần nằm chung trong trang chủ; các đường dẫn này chỉ để chuyển tới đúng chỗ.
 const sectionRoute = <T extends string>(path: T, hash: string) =>
   createRoute({
@@ -29,6 +36,7 @@ const sectionRoute = <T extends string>(path: T, hash: string) =>
 export const router = createRouter({
   routeTree: rootRoute.addChildren([
     homeRoute,
+    puppetRoute,
     sectionRoute('/gioi-thieu', 'gioi-thieu'),
     sectionRoute('/hang-muc', 'hang-muc'),
     sectionRoute('/hoat-dong', 'hoat-dong'),
