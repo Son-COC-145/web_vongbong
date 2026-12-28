@@ -27,8 +27,10 @@ TALL = {
 }
 # Chữ bắt đầu hiện từ giây này, sau khi vòng loang đã ra khỏi khung
 TEXT_FROM = 0.68
-# Đưa nền TVC (253, 244, 236) về đúng nền trang --cream-warm (255, 245, 235) để không lộ mép khung
-CREAM = "lutrgb=r='clip(val+2,0,255)':g='clip(val+1,0,255)':b='clip(val-1,0,255)'"
+# File TVC không ghi hệ màu; không chỉ rõ bt709 thì ffmpeg đọc nhầm sang bt601, màu hồng và xanh bị lệch
+READ = "scale=in_color_matrix=bt709:in_range=tv,format=gbrp"
+# Đưa nền TVC (254, 244, 235) về đúng nền trang --cream-warm (255, 245, 235) để không lộ mép khung
+CREAM = "lutrgb=r='clip(val+1,0,255)':g='clip(val+1,0,255)'"
 
 os.makedirs(TARGET, exist_ok=True)
 for name, (first, count) in CLIPS.items():
@@ -44,7 +46,7 @@ for name, (first, count) in CLIPS.items():
     for output, extra in ((file, ""), (file.replace(".mp4", "-tall.mp4"), tall)):
         subprocess.run(
             [FFMPEG, "-v", "error", "-y", "-ss", f"{first / FPS:.4f}", "-i", TVC, "-frames:v", str(count), "-an", "-map_metadata", "-1",
-             "-vf", f"format=gbrp,{CREAM},{extra}scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
+             "-vf", f"{READ},{CREAM},{extra}scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
              "-c:v", "libx264", "-preset", "veryslow", "-crf", "20", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
              "-movflags", "+faststart", output],
             check=True,
