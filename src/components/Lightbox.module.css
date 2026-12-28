@@ -88,10 +88,13 @@
 }
 
 .flip img + img {
-  /* Viền kem như trong hình quạt vé, để vé hồng không lẫn vào nền hồng */
+  transform: rotateY(180deg);
+}
+
+/* Viền kem như trong hình quạt vé, chỉ cho mặt vé trùng màu nền */
+.flip img[data-edged='true'] {
   --edge: clamp(4px, 0.7vmin, 8px);
 
-  transform: rotateY(180deg);
   filter: drop-shadow(var(--edge) 0 var(--cream-warm)) drop-shadow(calc(-1 * var(--edge)) 0 var(--cream-warm))
     drop-shadow(0 var(--edge) var(--cream-warm)) drop-shadow(0 calc(-1 * var(--edge)) var(--cream-warm));
 }

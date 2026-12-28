@@ -47,7 +47,8 @@ export function TicketsSection() {
           </div>
           <ZoomImage
             full={full}
-            otherSide={{ src: front, alt: `Mặt trước vé ${tier}: mã vé ${code} và mã QR` }}
+            // Chỉ mặt trước VIP 1 trùng màu nền hồng nên mới cần viền
+            otherSide={{ src: front, alt: `Mặt trước vé ${tier}: mã vé ${code} và mã QR`, edged: id === 'pink' }}
             aside={
               <>
                 <h2>Vé {tier}</h2>

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { Lightbox, type LightboxDetail, type LightboxTone } from './Lightbox'
+import { Lightbox, type LightboxDetail, type LightboxOtherSide, type LightboxTone } from './Lightbox'
 import { pickClip, type LightboxMotion } from './motionClip'
 import styles from './ZoomImage.module.css'
 
@@ -15,7 +15,7 @@ type ZoomImageProps = Omit<ComponentProps<'img'>, 'width' | 'height' | 'ref'> & 
   /** Ảnh nhỏ nằm ngang (xoay 90 độ), bản lớn đứng thẳng. */
   turned?: boolean
   /** Mặt còn lại (vé): bấm vào ảnh lớn thì lật qua lại, bấm ra ngoài mới đóng. */
-  otherSide?: { src: string; alt: string }
+  otherSide?: LightboxOtherSide
   /** Nội dung hiện cạnh ảnh lớn. */
   aside?: ReactNode
   /** Ảnh ghép nhiều hình: bấm vào ảnh lớn thì hiện lần lượt từng hình, bấm ra ngoài mới đóng. */

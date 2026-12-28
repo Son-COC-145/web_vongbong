@@ -13,6 +13,9 @@ import { isReduced, pickClip, type LightboxMotion } from './motionClip'
 
 export type LightboxTone = 'cream' | 'pink'
 
+/** Mặt còn lại của vé. `edged`: thêm viền kem vì mặt này trùng màu nền phóng to. */
+export type LightboxOtherSide = { src: string; alt: string; edged?: boolean }
+
 export type LightboxDetail = { src: string; alt: string; ratio: number }
 
 type LightboxProps = {
@@ -23,7 +26,7 @@ type LightboxProps = {
   ratio: number
   tone: LightboxTone
   turned: boolean
-  otherSide?: { src: string; alt: string }
+  otherSide?: LightboxOtherSide
   aside?: ReactNode
   details?: LightboxDetail[]
   motion?: LightboxMotion
@@ -176,7 +179,7 @@ export function Lightbox({ thumb, src, alt, ratio, tone, turned, otherSide, asid
               }}
             >
               <img src={src} alt="" />
-              <img src={otherSide.src} alt="" />
+              <img src={otherSide.src} alt="" data-edged={otherSide.edged} />
             </button>
           ) : motion ? (
             <button
