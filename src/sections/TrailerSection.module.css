@@ -178,15 +178,16 @@
   outline-offset: calc(var(--ring) * 2 + 4px);
 }
 
-/* Điện thoại: dải hồng đã có rối đánh trống và chữ "Xem trailer", nên nút nằm ngay dưới khung */
+/* Nút sang trang múa rối, luôn nằm ngoài khung trailer. Khung dọc: dưới khung, bên phải rối đánh trống. */
 .puppets {
   position: absolute;
   right: 0;
   bottom: -60px;
   display: flex;
   align-items: center;
+  gap: 10px;
   min-height: 48px;
-  padding: 0 22px;
+  padding: 0 22px 0 18px;
   border-radius: 24px;
   background: var(--pink);
   color: var(--cream-warm);
@@ -200,6 +201,15 @@
 
 .puppets:hover {
   background: var(--pink-deep);
+}
+
+.puppets svg {
+  width: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
 }
 
 /* Hai con rối đệm nhạc cho rạp; không chặn chuột của khung bên dưới */
@@ -267,19 +277,12 @@
     left: 50%;
   }
 
-  /* Đầu phải của dải hồng dưới màn vải */
   .puppets {
-    right: 3cqw;
-    bottom: calc(var(--floor) / 2);
-    padding: 0 26px;
-    background: var(--cream-warm);
-    color: var(--pink-deep);
-    font-size: clamp(17px, 1.7cqw, 22px);
-    translate: 0 50%;
-  }
-
-  .puppets:hover {
-    background: var(--yellow);
+    bottom: -84px;
+    min-height: 60px;
+    padding: 0 30px 0 24px;
+    border-radius: 30px;
+    font-size: 21px;
   }
 
   .trailer {
@@ -404,5 +407,34 @@
 
   .trailer .stage[data-mode='film'] .fiddler {
     translate: calc(105 * var(--s) - var(--shift));
+  }
+
+  /* Nút tròn ở lề phải, dưới chân rối kéo nhị: đối xứng với rối đánh trống ở lề trái.
+     --x là giữa lề, tính cả phần khung thu hẹp lại (--shift). */
+  .trailer .stage .puppets {
+    --x: 1768.3;
+    --y: 800;
+    --fx: 0.92;
+
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    width: max(116px, calc(176 * var(--s)));
+    min-height: 0;
+    padding: 0;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    box-shadow: 0 0 0 max(5px, calc(8 * var(--s))) var(--yellow);
+    font-size: max(16px, calc(23 * var(--s)));
+    text-align: center;
+    translate: calc(-50% - 0.5 * var(--shift));
+  }
+
+  .puppets span span {
+    display: block;
+  }
+
+  .puppets svg {
+    width: max(30px, calc(48 * var(--s)));
   }
 }

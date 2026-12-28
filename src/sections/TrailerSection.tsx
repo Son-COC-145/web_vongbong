@@ -86,10 +86,6 @@ export function TrailerSection() {
               </svg>
               <span>{LABELS[mode]}</span>
             </button>
-            {/* Lối vào trang múa rối bằng tay (khách chốt đặt ở phần này), không có trong thiết kế */}
-            <Link to="/mua-roi" className={styles.puppets}>
-              Tự tay múa rối
-            </Link>
           </div>
         </div>
         <img
@@ -108,6 +104,16 @@ export function TrailerSection() {
           loading="lazy"
           alt="Con rối kéo nhị"
         />
+        {/* Lối vào trang múa rối bằng tay, không có trong thiết kế. Nút riêng, nằm ngoài khung trailer (khách chốt 28/12/2026). */}
+        <Link to="/mua-roi" className={`${board.place} ${styles.puppets}`}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8" />
+            <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
+          </svg>
+          <span>
+            Tự tay <span>múa rối</span>
+          </span>
+        </Link>
       </div>
     </section>
   )

@@ -10,7 +10,7 @@ paths:
 
 - Chỉ ba nhân vật: cô múa quạt, rối đánh trống, rối kéo nhị. **Bỏ cô gảy đàn.** Đã dựng đủ cả ba, đổi được ngay lúc đang múa.
 - Giao diện tự dựng theo phong cách sẵn có rồi cho khách duyệt. Lối vào là một nút ở phần Hoạt động, không thêm mục vào menu.
-- Nút "Tự tay múa rối" nằm trong dải hồng dưới rạp của Trailer, điện thoại thì ngay dưới khung. Âm thanh tự tìm (phải rõ nguồn và giấy phép, ghi vào `assets.md`). Không làm chụp ảnh hay quay clip.
+- Nút "Tự tay múa rối" là **nút riêng, nằm ngoài khung trailer** (khách đã từ chối bản gộp trong khung): nút tròn ở lề phải trên desktop, ngay dưới khung trên điện thoại. Đang chiếu trailer vẫn hiện. Âm thanh tự tìm (phải rõ nguồn và giấy phép, ghi vào `assets.md`). Không làm chụp ảnh hay quay clip.
 
 ## Cách chạy
 
