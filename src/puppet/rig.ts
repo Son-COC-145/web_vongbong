@@ -25,6 +25,10 @@ export type Puppet = {
   id: string
   name: string
   voice: Voice
+  /** Cách chơi, hiện lúc bắt đầu */
+  tip: string
+  /** Chỗ phát ra tiếng, để vòng sóng lan từ đó; không có thì lan từ bàn tay */
+  instrument?: { joint: string; at: Point }
   face: { src: string; width: number; height: number }
   width: number
   height: number
@@ -67,6 +71,9 @@ const turn = (angle: number, { x, y }: Point, dx = 0, dy = 0): Matrix => {
   return [cos, sin, -sin, cos, x - cos * x + sin * y + dx, y - sin * x - cos * y + dy]
 }
 
+/** Phần hai tay cùng làm: cùng đi một phía thì lấy tay đi ít hơn, một tay đứng yên hay ngược phía thì bằng 0 */
+export const shared = (a: number, b: number) => (a * b > 0 ? Math.sign(a) * Math.min(Math.abs(a), Math.abs(b)) : 0)
+
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max)
 const heading = (from: Point, to: Point) => Math.atan2(to.y - from.y, to.x - from.x)
 const wrap = (angle: number) => Math.atan2(Math.sin(angle), Math.cos(angle))
@@ -95,11 +102,6 @@ class Spring {
   }
 }
 
-// Tính theo chiều cao con rối, để rối nào cũng đi theo tay một quãng như nhau trên màn hình.
-// Khung camera 4:3 nên bề cao đi ít hơn bề ngang, tay di chuyển thật sẽ đều hai chiều.
-const REACH = { x: 1.31, y: 0.98 }
-/** Cả hai tay cùng đi ngang thì rối đi xa hơn tay, để tới được hai bên sân khấu. */
-const TRAVEL = 1.965
 /** Các hệ số lò xo chỉnh trên cô múa quạt, cao 916 */
 const TUNED_HEIGHT = 916
 const STEP = 1 / 240
@@ -108,15 +110,13 @@ const STEP = 1 / 240
 export class PuppetMotion {
   readonly #puppet: Puppet
   readonly #unit: number
-  /** Độ cao ngang giữa khung camera */
-  readonly #chest: number
-  /** Vị trí nghỉ của hai tay trên khung camera, cân giữa khung */
-  readonly #rest: Record<Side, Point>
-  /** Giữa hai tay rối lúc nghỉ lệch khỏi eo bao nhiêu */
-  readonly #offset: number
-  #targets: Record<Side, [Spring, Spring]>
-  #x = new Spring(0, 11)
-  #y = new Spring(0, 12)
+  /** Chỗ hai tay đang được kéo tới, tính từ tư thế nghỉ. Buông ra thì từ từ về 0. */
+  readonly #goals: Record<Side, Point> = { left: { x: 0, y: 0 }, right: { x: 0, y: 0 } }
+  readonly #moves: Record<Side, [Spring, Spring]>
+  /** 1: tay đang có người giữ, đứng đúng chỗ người chỉ; 0: tay buông, đi theo thân */
+  readonly #grips = { left: new Spring(0, 9), right: new Spring(0, 9) }
+  #x = new Spring(0, 15)
+  #y = new Spring(0, 16)
   #lean = new Spring(0, 10, 0.8)
   #head = new Spring(0, 8, 0.35)
   /** Khuỷu gập về bên nào: -1 hoặc 1, ở giữa là đang lật */
@@ -131,16 +131,8 @@ export class PuppetMotion {
     const { left, right } = puppet.arms
     this.#puppet = puppet
     this.#unit = puppet.height / TUNED_HEIGHT
-    this.#chest = (left.hand.y + right.hand.y) / 2
-    const middle = (left.hand.x + right.hand.x) / 2
-    this.#offset = middle - puppet.waist.x
-    const rest = ({ hand }: Arm) => ({
-      x: 0.5 + (hand.x - middle) / (REACH.x * puppet.height),
-      y: 0.5 + (hand.y - this.#chest) / (REACH.y * puppet.height),
-    })
-    this.#rest = { left: rest(left), right: rest(right) }
-    const springs = ({ x, y }: Point): [Spring, Spring] => [new Spring(x, 22), new Spring(y, 22)]
-    this.#targets = { left: springs(this.#rest.left), right: springs(this.#rest.right) }
+    const springs = (): [Spring, Spring] => [new Spring(0, 34), new Spring(0, 34)]
+    this.#moves = { left: springs(), right: springs() }
     const elbow = ({ shoulder, elbow, hand }: Arm) => {
       const rest = Math.sign(wrap(heading(shoulder, elbow) - heading(shoulder, hand)))
       return { goal: rest, spring: new Spring(rest, 13) }
@@ -149,51 +141,53 @@ export class PuppetMotion {
     this.#hanging = puppet.hanging.map(({ rate, damping }) => ({ spring: new Spring(0, rate, damping), last: null }))
   }
 
-  /** Điểm trên sân khấu (đơn vị rối, gốc ở chỗ rối đứng) ứng với vị trí tay nào, dùng khi kéo bằng chuột. */
+  /** Kéo tay rối tới một điểm trên sân khấu (đơn vị rối, gốc ở chỗ rối đứng) thì ứng với độ lệch nào */
   toHand(side: Side, { x, y }: Point): Point {
-    const { height, waist } = this.#puppet
-    const aside = this.#rest[side].x - 0.5
-    const middle = 0.5 + (x - waist.x - this.#offset - aside * REACH.x * height) / (TRAVEL * height)
-    return { x: middle + aside, y: 0.5 + (y - this.#chest) / (REACH.y * height) }
+    const { arms, height } = this.#puppet
+    return { x: (x - arms[side].hand.x) / height, y: (y - arms[side].hand.y) / height }
   }
 
   /** `limit`: rối được đi sang mỗi bên bao xa */
   step(hands: Hands, seconds: number, limit: number): Pose {
-    const goal = this.#goal(hands)
     const dt = Math.min(seconds, 0.1)
+    for (const side of ['left', 'right'] as const) {
+      const goal = this.#goals[side]
+      const fade = Math.exp(-dt / 0.45)
+      this.#goals[side] = hands[side] ?? { x: goal.x * fade, y: goal.y * fade }
+    }
     // Chia nhỏ bước để lò xo không vọt khi máy vẽ chậm
     const steps = Math.max(1, Math.ceil(dt / STEP))
-    for (let i = 0; i < steps; i++) this.#advance(goal, dt / steps, limit)
+    for (let i = 0; i < steps; i++) this.#advance(hands, dt / steps, limit)
     this.#clock += dt
     return this.#pose(dt, steps)
   }
 
-  /** Không thấy tay nào thì tay rối đó về tư thế nghỉ, nhưng vẫn đi theo tay còn lại. */
-  #goal(hands: Hands): Record<Side, Point> {
-    const { left, right } = this.#rest
-    const gap = right.x - left.x
-    return {
-      left: hands.left ?? { x: hands.right ? hands.right.x - gap : left.x, y: left.y },
-      right: hands.right ?? { x: hands.left ? hands.left.x + gap : right.x, y: right.y },
-    }
-  }
-
-  #advance(goal: Record<Side, Point>, dt: number, limit: number) {
+  #advance(hands: Hands, dt: number, limit: number) {
+    const { height, lift, arms } = this.#puppet
     const place = (side: Side) => {
-      const [x, y] = this.#targets[side]
-      return { x: x.step(goal[side].x, dt), y: y.step(goal[side].y, dt) }
+      const [x, y] = this.#moves[side]
+      this.#grips[side].step(hands[side] ? 1 : 0, dt)
+      return { x: x.step(this.#goals[side].x, dt), y: y.step(this.#goals[side].y, dt) }
     }
     const left = place('left')
     const right = place('right')
-    const { height, lift } = this.#puppet
-    const unit = this.#unit
 
-    const tilt = right.y - left.y - (this.#rest.right.y - this.#rest.left.y)
-    const speed = this.#x.speed / unit
-    this.#x.step(clamp(((left.x + right.x) / 2 - 0.5) * TRAVEL * height, -limit, limit), dt)
-    this.#y.step(clamp(((left.y + right.y) / 2 - 0.5) * 300 * unit, -lift.up, lift.down), dt)
-    this.#lean.step(clamp(tilt * 0.32 + speed * 0.00006, -0.16, 0.16), dt)
-    this.#head.step(clamp(-speed * 0.00028 + tilt * 0.12, -0.24, 0.24), dt)
+    // Thân chỉ đi khi cả hai tay cùng đi, hoặc khi một tay kéo quá tầm với
+    const drag = (side: Side, move: Point, stand: number) => {
+      const { shoulder, elbow, hand } = arms[side]
+      const [x, y] = [hand.x + move.x * height - shoulder.x - stand, hand.y + move.y * height - shoulder.y]
+      const far = Math.hypot(x, y)
+      return x * Math.max(0, 1 - (length(shoulder, elbow) + length(elbow, hand)) / Math.max(far, 1))
+    }
+    let stand = shared(left.x, right.x) * height
+    // Tìm chỗ đứng mà hai tay đỡ bị kéo căng nhất: tay này kéo thì tay kia giữ lại
+    for (let i = 0; i < 3; i++) stand += (drag('left', left, stand) + drag('right', right, stand)) * 0.45
+    const tilt = right.y - left.y
+    const speed = this.#x.speed / this.#unit
+    this.#x.step(clamp(stand, -limit, limit), dt)
+    this.#y.step(clamp(shared(left.y, right.y) * height * 0.33, -lift.up, lift.down), dt)
+    this.#lean.step(clamp(tilt * 0.24 + speed * 0.00006, -0.16, 0.16), dt)
+    this.#head.step(clamp(-speed * 0.00028 + tilt * 0.1, -0.24, 0.24), dt)
   }
 
   #pose(dt: number, steps: number): Pose {
@@ -245,14 +239,13 @@ export class PuppetMotion {
 
   /** Gập vai và khuỷu sao cho bàn tay rối tới đúng chỗ tay người chỉ */
   #arm(side: Side, body: Matrix, breath: number, dt: number, steps: number) {
-    const { waist, height, freeElbows } = this.#puppet
+    const { height, freeElbows } = this.#puppet
     const { shoulder, elbow, hand } = this.#puppet.arms[side]
-    const [x, y] = this.#targets[side]
-    const middle = (this.#targets.left[0].value + this.#targets.right[0].value) / 2
+    const [x, y] = this.#moves[side]
+    const loose = 1 - this.#grips[side].value
     const target = {
-      // Theo giữa hai tay chứ không theo giữa khung, vì cả con rối đã đi theo phần đó
-      x: waist.x + this.#offset + this.#x.value + (x.value - middle) * REACH.x * height,
-      y: this.#chest + (y.value - 0.5) * REACH.y * height + breath * 4,
+      x: hand.x + x.value * height + this.#x.value * loose,
+      y: hand.y + y.value * height + this.#y.value * loose + breath * 4,
     }
 
     const pivot = apply(body, shoulder)

@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { SpeakerIcon } from '../components/SpeakerIcon'
+import { Centering } from './centering'
 import { CameraError, watchHands, type CameraProblem } from './handCamera'
 import type { Point } from './handWorker'
 import { HandSides, type Hands, type Side } from './hands'
@@ -65,6 +66,8 @@ export function PuppetPage() {
   const [puppet, setPuppet] = useState(PUPPETS[0])
   const [problem, setProblem] = useState<keyof typeof PROBLEMS | null>(null)
   const [seen, setSeen] = useState(0)
+  /** Đã căn xong theo người chơi, con rối bắt đầu nghe theo tay */
+  const [ready, setReady] = useState(false)
   const [muted, setMuted] = useState(false)
 
   const stage = useRef<HTMLDivElement>(null)
@@ -73,6 +76,8 @@ export function PuppetPage() {
   const video = useRef<HTMLVideoElement>(null)
   const overlay = useRef<HTMLCanvasElement>(null)
   const session = useRef<AbortController>(null)
+  const centering = useRef(new Centering())
+  const bar = useRef<HTMLElement>(null)
 
   const hands = useRef<Hands>(NO_HANDS)
   const show = useRef<PuppetShow>(null)
@@ -95,7 +100,7 @@ export function PuppetPage() {
     let frame = requestAnimationFrame(function draw(now) {
       const seconds = Math.max(0, now - last) / 1000
       // Vẽ ở dòng riêng: gộp vào lời gọi sau dấu ?. thì chưa có tiếng là không vẽ gì cả
-      const scene = current.frame(hands.current, seconds)
+      const scene = current.frame(hands.current, seconds, session.current !== null)
       sound.current?.follow(scene, hands.current, seconds)
       last = now
       frame = requestAnimationFrame(draw)
@@ -123,18 +128,25 @@ export function PuppetPage() {
     [],
   )
 
+  const recenter = () => {
+    centering.current = new Centering()
+    hands.current = NO_HANDS
+    setReady(false)
+  }
+
   const stop = (next: Mode, reason: keyof typeof PROBLEMS | null = null) => {
     session.current?.abort()
     session.current = null
     hands.current = NO_HANDS
     grabs.current.clear()
     setSeen(0)
+    recenter()
     setProblem(reason)
     setMode(next)
     if (next === 'intro') sound.current?.pause()
     else {
       // Vẫn đang trong cú bấm của người xem, trình duyệt mới cho mở tiếng
-      sound.current ??= new PuppetSound()
+      sound.current ??= new PuppetSound((side, volume) => show.current?.ripple(side, volume))
       sound.current.start()
     }
   }
@@ -155,8 +167,19 @@ export function PuppetPage() {
         current.signal,
         (found) => {
           if (current.signal.aborted) return
-          hands.current = sides.update(found, performance.now())
-          setSeen(Number(hands.current.left !== null) + Number(hands.current.right !== null))
+          const now = performance.now()
+          const { videoWidth, videoHeight } = video.current!
+          const palms = sides.update(found, now, videoWidth / videoHeight)
+          setSeen(Number(palms.left !== null) + Number(palms.right !== null))
+          if (!centering.current.done) {
+            const progress = centering.current.watch(palms, sides.size, now)
+            if (bar.current) bar.current.style.transform = `scaleX(${progress})`
+            if (centering.current.done) setReady(true)
+          }
+          hands.current = centering.current.apply(palms)
+          // Cùng tỉ lệ với hình camera thì mới bị cắt mép giống nhau, xương tay mới khớp
+          const height = Math.round((480 * videoHeight) / videoWidth)
+          if (overlay.current && overlay.current.height !== height) overlay.current.height = height
           drawHands(overlay.current, found)
         },
         () => {
@@ -180,7 +203,8 @@ export function PuppetPage() {
   const grab = (event: PointerEvent) => {
     if (mode !== 'touch' || grabs.current.size > 1) return
     const taken = [...grabs.current.values()][0]
-    const near = event.clientX < window.innerWidth / 2 ? 'left' : 'right'
+    const box = stage.current!.getBoundingClientRect()
+    const near = show.current!.nearestHand({ x: event.clientX - box.left, y: event.clientY - box.top })
     const side: Side = taken ? (taken === 'left' ? 'right' : 'left') : near
     grabs.current.set(event.pointerId, side)
     event.currentTarget.setPointerCapture(event.pointerId)
@@ -195,14 +219,21 @@ export function PuppetPage() {
 
   const dancing = mode === 'camera' || mode === 'touch'
   const soundLabel = muted ? 'Bật tiếng' : 'Tắt tiếng'
-  const hint =
-    mode === 'touch'
-      ? 'Giữ và kéo tay của con rối'
-      : seen === 0
-        ? 'Giơ hai bàn tay vào khung camera'
-        : seen === 1
-          ? 'Giơ thêm một bàn tay nữa'
-          : ''
+  const centered = mode !== 'camera' || ready
+
+  // Cách chơi hiện vài giây mỗi lần bắt đầu hoặc đổi con rối, rồi nhường chỗ cho sân khấu
+  const lesson = dancing && centered ? `${mode} ${puppet.id}` : ''
+  const [learned, setLearned] = useState('')
+  useEffect(() => {
+    const timer = window.setTimeout(() => setLearned(lesson), 7000)
+    return () => window.clearTimeout(timer)
+  }, [lesson])
+
+  let hint = lesson !== learned ? puppet.tip : ''
+  if (mode === 'touch' && hint) hint = `Giữ và kéo tay con rối. ${hint}`
+  if (mode === 'camera' && !ready) {
+    hint = ['Giơ hai bàn tay ngang ngực', 'Giơ thêm tay kia, hoặc giữ yên để múa một tay', 'Giữ yên hai tay một chút'][seen]
+  } else if (mode === 'camera' && seen === 0) hint = 'Giơ tay vào khung camera'
 
   return (
     <main>
@@ -271,6 +302,7 @@ export function PuppetPage() {
             <h1 className={styles.hidden}>Múa rối cùng Vọng Bóng</h1>
             <p className={styles.hint} role="status" data-shown={hint !== ''}>
               {hint}
+              {centered || <i ref={bar} />}
             </p>
             <div className={styles.tools}>
               <button type="button" aria-label={soundLabel} title={soundLabel} onClick={toggleSound}>
@@ -284,9 +316,16 @@ export function PuppetPage() {
         )}
 
         {/* Luôn có mặt vì camera cần thẻ video từ trước khi bắt đầu */}
-        <div className={styles.preview}>
-          <video ref={video} muted playsInline aria-label="Hình từ camera của bạn" />
-          <canvas ref={overlay} width={480} height={360} aria-hidden="true" />
+        <div className={styles.corner}>
+          {ready && (
+            <button type="button" onClick={recenter}>
+              Căn lại tay
+            </button>
+          )}
+          <div className={styles.preview}>
+            <video ref={video} muted playsInline aria-label="Hình từ camera của bạn" />
+            <canvas ref={overlay} width={480} height={360} aria-hidden="true" />
+          </div>
         </div>
       </section>
     </main>

@@ -40,6 +40,7 @@ const SINK_SECONDS = 0.28
 const RISE_SECONDS = 0.75
 /** Màn hình rất nét cũng chỉ vẽ gấp đôi, nét hơn nữa mắt không thấy mà máy phải vẽ nhiều hơn hẳn */
 const MAX_RATIO = 2
+const WAVE_SECONDS = 1.3
 
 /** Vẽ con rối đang diễn lên một canvas duy nhất. Mỗi mảnh một thẻ ảnh thì trình duyệt phải giữ khoảng 30 lớp
     chồng nhau, máy thiếu bộ nhớ đồ hoạ sẽ bỏ sót lớp và nhấp nháy. */
@@ -49,6 +50,7 @@ export class PuppetShow {
   /** Bóng ghép xong ở đây rồi mới dán ra, để chỗ các mảnh chồng nhau không bị đậm hơn */
   readonly #shade = document.createElement('canvas').getContext('2d')!
   readonly #rod: string
+  readonly #mark: string
   readonly #still = matchMedia('(prefers-reduced-motion: reduce)').matches
   #stage = { width: 0, height: 0, front: 0 }
   #wanted: Puppet | null = null
@@ -57,11 +59,18 @@ export class PuppetShow {
   #view: View = { scale: 1, left: 0, top: 0 }
   /** 0: đang đứng trên sân khấu, 1: đã khuất hẳn phía dưới */
   #hidden = 1
+  #pose: Pose | null = null
+  /** Vòng sóng lan ra theo tiếng nhạc; toạ độ trên sân khấu, đơn vị rối */
+  #waves: (Point & { age: number; volume: number })[] = []
+  /** Hai chấm chỉ chỗ tay người chơi, đậm dần khi tay rối với không tới */
+  #marks: Record<Side, number> = { left: 0, right: 0 }
 
   constructor(canvas: HTMLCanvasElement) {
     this.#canvas = canvas
     this.#context = canvas.getContext('2d')!
-    this.#rod = getComputedStyle(canvas).color
+    const { color, outlineColor } = getComputedStyle(canvas)
+    this.#rod = color
+    this.#mark = outlineColor
   }
 
   /** Đổi con rối: con cũ lặn xuống, con mới nhô lên. Hình chưa tải xong thì con cũ diễn tiếp. */
@@ -85,8 +94,29 @@ export class PuppetShow {
     return this.#actor?.motion.toHand(side, { x: (x - left) / scale, y: (y - top) / scale }) ?? null
   }
 
+  /** Tay rối nào ở gần điểm này hơn, để chuột hay ngón tay nắm lấy */
+  nearestHand({ x, y }: Point): Side {
+    if (!this.#pose) return 'left'
+    const { scale, left, top } = this.#view
+    const far = (hand: Point) => Math.hypot(hand.x * scale + left - x, hand.y * scale + top - y)
+    return far(this.#pose.hands.left) <= far(this.#pose.hands.right) ? 'left' : 'right'
+  }
+
+  /** Có tiếng nhạc: một vòng sóng lan ra từ nhạc cụ */
+  ripple(side: Side, volume: number) {
+    if (this.#still || !this.#pose || !this.#actor || (this.#waves.at(-1)?.age ?? 1) < 0.13) return
+    const { instrument } = this.#actor.puppet
+    let at = this.#pose.hands[side]
+    if (instrument) {
+      const [a, b, c, d, e, f] = this.#pose.joints[instrument.joint]
+      const { x, y } = instrument.at
+      at = { x: a * x + c * y + e, y: b * x + d * y + f }
+    }
+    this.#waves.push({ ...at, age: 0, volume })
+  }
+
   /** Trả về cảnh đang diễn; không có gì khi con rối đang lặn xuống hay mới nhô lên */
-  frame(hands: Hands, seconds: number): Scene | null {
+  frame(hands: Hands, seconds: number, marks = false): Scene | null {
     const dt = Math.min(seconds, 0.1)
     if (!this.#actor) this.#hidden = 1
     else if (this.#next) this.#hidden = Math.min(1, this.#hidden + dt / SINK_SECONDS)
@@ -97,6 +127,7 @@ export class PuppetShow {
     if (swap) {
       this.#actor = this.#next
       this.#next = null
+      this.#waves = []
     }
 
     const { width, height } = this.#stage
@@ -112,6 +143,15 @@ export class PuppetShow {
     this.#follow(puppet, swap ? 1 : dt === 0 ? 0 : 1 - Math.exp(-dt * 6))
     const limit = Math.max(0, width / 2 / this.#view.scale - puppet.width * 0.34)
     const pose = motion.step(hands, dt, limit)
+    this.#pose = pose
+    for (const wave of this.#waves) wave.age += dt / WAVE_SECONDS
+    this.#waves = this.#waves.filter(({ age }) => age < 1)
+    for (const side of ['left', 'right'] as const) {
+      const [hand, aim] = [pose.hands[side], pose.aims[side]]
+      const apart = Math.hypot(hand.x - aim.x, hand.y - aim.y) / puppet.height
+      const goal = marks && hands[side] && !this.#next ? Math.min(1, 0.35 + apart * 8) : 0
+      this.#marks[side] += (goal - this.#marks[side]) * (1 - Math.exp(-dt * 10))
+    }
     this.#draw(this.#actor, pose, ratio)
     return this.#next || this.#hidden > 0.4 ? null : { puppet, pose }
   }
@@ -132,7 +172,7 @@ export class PuppetShow {
     }
   }
 
-  #draw({ puppet, sprites }: Actor, { joints, hands }: Pose, ratio: number) {
+  #draw({ puppet, sprites }: Actor, { joints, hands, aims }: Pose, ratio: number) {
     const context = this.#context
     const { width, height } = this.#canvas
     const scale = this.#view.scale * ratio
@@ -153,6 +193,20 @@ export class PuppetShow {
       target.resetTransform()
       target.clearRect(0, 0, width, height)
     }
+
+    // Sóng nằm sau con rối: toả nhanh lúc đầu rồi chậm và mờ dần
+    place(context, [1, 0, 0, 1, 0, 0])
+    context.strokeStyle = this.#rod
+    for (const { x, y, age, volume } of this.#waves) {
+      const spread = 1 - (1 - age) ** 2
+      context.globalAlpha = (0.2 + 0.35 * volume) * (1 - age) ** 1.5
+      context.lineWidth = puppet.height * (0.014 - 0.01 * spread)
+      context.beginPath()
+      context.arc(x, y, puppet.height * (0.05 + (0.3 + 0.4 * volume) * spread), 0, Math.PI * 2)
+      context.stroke()
+    }
+    context.globalAlpha = 1
+    context.resetTransform()
 
     paint(this.#shade, 'silhouette')
     for (const { x, y, opacity } of puppet.shadows) {
@@ -176,5 +230,19 @@ export class PuppetShow {
     context.stroke()
 
     paint(context, 'picture')
+
+    // Cỡ chấm tính theo màn hình, không theo cỡ rối
+    context.resetTransform()
+    context.fillStyle = this.#rod
+    context.strokeStyle = this.#mark
+    context.lineWidth = 4 * ratio
+    for (const side of ['left', 'right'] as const) {
+      context.globalAlpha = this.#marks[side]
+      context.beginPath()
+      context.arc(aims[side].x * scale + left, aims[side].y * scale + top, 11 * ratio, 0, Math.PI * 2)
+      context.fill()
+      context.stroke()
+    }
+    context.globalAlpha = 1
   }
 }

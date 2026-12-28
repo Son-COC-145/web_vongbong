@@ -5,8 +5,8 @@
   position: relative;
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
-  /* Cỡ nút chọn con rối */
-  --cast: clamp(52px, 9svh, 76px);
+  /* Cỡ nút chọn con rối. Điện thoại hẹp thì nhỏ lại, để cả ba đứng vừa cạnh khung camera */
+  --cast: min(clamp(52px, 9svh, 76px), (100vw - 200px) / 3);
 
   height: 100svh;
   overflow: hidden;
@@ -63,8 +63,9 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  /* PuppetShow lấy màu que từ color */
+  /* PuppetShow lấy màu que, vòng sóng từ color và viền chấm tay từ outline-color */
   color: var(--pink-deep);
+  outline-color: var(--yellow);
   transition: translate 1.1s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -164,7 +165,8 @@
 }
 
 .back,
-.tools button {
+.tools button,
+.corner button {
   display: flex;
   align-items: center;
   min-height: 44px;
@@ -205,7 +207,8 @@
 }
 
 .back:hover,
-.tools button:hover {
+.tools button:hover,
+.corner button:hover {
   background: var(--pink-deep);
   color: var(--cream);
 }
@@ -285,9 +288,24 @@
   font-size: 16px;
   font-weight: 600;
   text-align: center;
+  text-wrap: balance;
   translate: -50%;
   pointer-events: none;
   transition: opacity 0.4s;
+}
+
+/* Thanh chạy trong lúc giữ yên tay để căn */
+.hint i {
+  position: absolute;
+  right: 20px;
+  bottom: 5px;
+  left: 20px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--yellow);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.12s linear;
 }
 
 .hint[data-shown='false'] {
@@ -295,10 +313,23 @@
 }
 
 /* Khung camera nhỏ, soi gương */
-.preview {
+.corner {
   position: absolute;
   right: 16px;
   bottom: 16px;
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+  /* Khung trống này đè lên sân khấu, đừng chặn chuột đang kéo rối */
+  pointer-events: none;
+}
+
+.corner button {
+  pointer-events: auto;
+}
+
+.preview {
+  position: relative;
   width: clamp(120px, 17vw, 240px);
   aspect-ratio: 4 / 3;
   overflow: hidden;
@@ -344,9 +375,13 @@
     grid-template-columns: auto auto;
     justify-content: start;
   }
+}
 
+/* Đủ rộng thì lời chỉ dẫn nằm cùng hàng với các nút phía trên, giữa hai nút hai bên */
+@media (min-width: 1000px), (min-aspect-ratio: 5/4) and (max-height: 520px) {
   .hint {
     top: 16px;
+    max-width: calc(100% - 400px);
   }
 }
 
@@ -428,6 +463,10 @@
 
   .actions button {
     min-height: 44px;
+    font-size: 14px;
+  }
+
+  .hint {
     font-size: 14px;
   }
 }

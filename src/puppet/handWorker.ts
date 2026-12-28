@@ -16,7 +16,14 @@ const send = (message: WorkerMessage) => self.postMessage(message)
 function create(delegate: 'GPU' | 'CPU') {
   return HandLandmarker.createFromOptions(
     { wasmLoaderPath, wasmBinaryPath },
-    { baseOptions: { modelAssetPath, delegate }, runningMode: 'VIDEO', numHands: 2 },
+    {
+      baseOptions: { modelAssetPath, delegate },
+      runningMode: 'VIDEO',
+      numHands: 2,
+      // Đã thấy tay rồi thì dễ tính hơn mặc định (0,5), để vung nhanh bị nhoè vẫn bám theo
+      minHandPresenceConfidence: 0.4,
+      minTrackingConfidence: 0.4,
+    },
   )
 }
 

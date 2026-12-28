@@ -110,12 +110,15 @@ class Fiddle implements Instrument {
   readonly #vibrato: GainNode
   readonly #tone: BiquadFilterNode
   readonly #bow: GainNode
+  readonly #onNote: (volume: number) => void
+  #wave = 0
   #level = 0
   #step = 4
   #held = 0
 
-  constructor(context: BaseAudioContext, output: AudioNode) {
+  constructor(context: BaseAudioContext, output: AudioNode, onNote: (volume: number) => void) {
     this.#context = context
+    this.#onNote = onNote
     const gain = (value: number) => new GainNode(context, { gain: value })
 
     // Dây rung: hoạ âm giảm dần, khuyết ở chỗ cây vĩ tì lên dây
@@ -165,6 +168,13 @@ class Fiddle implements Instrument {
     // Vĩ đổi chiều thì khựng một thoáng, tiếng chỉ hẹp lại chứ không đứt
     this.#level += (goal - this.#level) * (1 - Math.exp(-dt / (goal > this.#level ? 0.05 : 0.16)))
 
+    // Tiếng kéo dài thì sóng lan đều đều, kéo mạnh thì dồn hơn
+    this.#wave += dt * this.#level
+    if (this.#wave > 0.28) {
+      this.#wave = 0
+      this.#onNote(this.#level)
+    }
+
     const place = rung(left?.y ?? 0.33, 0.62, 0.05, 9)
     // Phải lệch hẳn sang nốt khác mới đổi, để tay run không làm tiếng nhảy qua nhảy lại
     if (Math.abs(place - this.#step) > 0.65) {
@@ -199,7 +209,8 @@ export class PuppetSound {
   #last: Partial<Record<Side, Point & { since: number; speed: Point }>> = {}
   #turn = 0
 
-  constructor() {
+  /** `onNote` được gọi mỗi lần có tiếng, để vẽ vòng sóng */
+  constructor(onNote: (side: Side, volume: number) => void) {
     const context = this.#context
     const limiter = new DynamicsCompressorNode(context, { threshold: -10, ratio: 8, attack: 0.002, release: 0.15 })
     this.#volume.connect(limiter).connect(context.destination)
@@ -209,9 +220,15 @@ export class PuppetSound {
     const stage = new GainNode(context)
     this.#wire(stage, 0.6)
     this.#instruments = {
-      zither: new Zither((note, volume, pan) => this.#pluck(note, volume, pan)),
-      drum: new Drum((side, volume) => this.#hit(side, volume)),
-      fiddle: new Fiddle(context, stage),
+      zither: new Zither((note, volume, pan) => {
+        this.#pluck(note, volume, pan)
+        onNote(pan < 0 ? 'left' : 'right', volume)
+      }),
+      drum: new Drum((side, volume) => {
+        this.#hit(side, volume)
+        onNote(side, volume)
+      }),
+      fiddle: new Fiddle(context, stage, (volume) => onNote('right', volume)),
     }
     for (const [path, url] of Object.entries(files)) void this.#load(path.replace(/.*\/|\.mp3$/g, ''), url)
   }
