@@ -53,8 +53,8 @@ const fan: Puppet = {
   waist: { x: 468, y: 440 },
   neck: { x: 473, y: 212 },
   arms: {
-    left: { shoulder: { x: 358, y: 285 }, elbow: { x: 268, y: 326 }, hand: { x: 105, y: 225 }, inner: 300, freeElbow: true },
-    right: { shoulder: { x: 578, y: 272 }, elbow: { x: 680, y: 408 }, hand: { x: 812, y: 480 }, inner: 640 },
+    left: { shoulder: { x: 358, y: 285 }, elbow: { x: 268, y: 326 }, hand: { x: 105, y: 225 }, inner: 300, freeElbow: true, gusset: { top: { x: 372, y: 270 }, body: { x: 402, y: 384 }, arm: { x: 292, y: 358 }, cloth: [{ x: 358, y: 285 }, { x: 292, y: 285 }, { x: 295, y: 350 }] } },
+    right: { shoulder: { x: 578, y: 272 }, elbow: { x: 680, y: 408 }, hand: { x: 812, y: 480 }, inner: 640, gusset: { top: { x: 572, y: 265 }, body: { x: 545, y: 392 }, arm: { x: 584, y: 424 }, cloth: [{ x: 602, y: 280 }, { x: 640, y: 370 }, { x: 574, y: 386 }] } },
   },
   folds: CUFF_SHARES.map((share) => ({ joint: `cuff-${share}`, side: 'right', share })),
   sink: 150,
@@ -86,8 +86,8 @@ const drum: Puppet = {
   waist: { x: 450, y: 780 },
   neck: { x: 465, y: 300 },
   arms: {
-    left: { shoulder: { x: 284, y: 404 }, elbow: { x: 262, y: 648 }, hand: { x: 125, y: 530 }, inner: 400, freeElbow: true },
-    right: { shoulder: { x: 642, y: 402 }, elbow: { x: 796, y: 590 }, hand: { x: 510, y: 680 }, inner: 480, freeElbow: true },
+    left: { shoulder: { x: 284, y: 404 }, elbow: { x: 262, y: 648 }, hand: { x: 125, y: 530 }, inner: 400, freeElbow: true, gusset: { top: { x: 302, y: 404 }, body: { x: 348, y: 590 }, arm: { x: 314, y: 570 }, cloth: [{ x: 276, y: 405 }, { x: 218, y: 560 }, { x: 312, y: 560 }] } },
+    right: { shoulder: { x: 642, y: 402 }, elbow: { x: 796, y: 590 }, hand: { x: 510, y: 680 }, inner: 480, freeElbow: true, gusset: { top: { x: 588, y: 400 }, body: { x: 582, y: 580 }, arm: { x: 634, y: 585 }, cloth: [{ x: 642, y: 402 }, { x: 692, y: 500 }, { x: 634, y: 565 }] } },
   },
   sink: 50,
   lift: { up: 22, down: 14 },
@@ -113,8 +113,8 @@ const fiddle: Puppet = {
   waist: { x: 410, y: 740 },
   neck: { x: 490, y: 405 },
   arms: {
-    left: { shoulder: { x: 338, y: 480 }, elbow: { x: 215, y: 600 }, hand: { x: 265, y: 390 }, inner: 330, floor: 560, keepOut: { x: 480, y: 660, radius: 344 } },
-    right: { shoulder: { x: 612, y: 500 }, elbow: { x: 742, y: 645 }, hand: { x: 835, y: 600 }, inner: 560, freeElbow: true },
+    left: { shoulder: { x: 338, y: 480 }, elbow: { x: 215, y: 600 }, hand: { x: 265, y: 390 }, inner: 330, floor: 560, keepOut: { x: 480, y: 660, radius: 344 }, gusset: { top: { x: 362, y: 470 }, body: { x: 362, y: 600 }, arm: { x: 300, y: 590 }, cloth: [{ x: 350, y: 470 }, { x: 270, y: 522 }, { x: 318, y: 572 }] } },
+    right: { shoulder: { x: 612, y: 500 }, elbow: { x: 742, y: 645 }, hand: { x: 835, y: 600 }, inner: 560, freeElbow: true, gusset: { top: { x: 578, y: 480 }, body: { x: 552, y: 606 }, arm: { x: 596, y: 622 }, cloth: [{ x: 612, y: 482 }, { x: 680, y: 576 }, { x: 582, y: 590 }] } },
   },
   sink: 24,
   // Rối có chân: giơ cao hai tay thì nhún nhảy lên khỏi mặt sàn

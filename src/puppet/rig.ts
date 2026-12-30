@@ -17,6 +17,9 @@ export type Arm = {
   keepOut?: Point & { radius: number }
   /** Khuỷu tự lật để luôn trĩu xuống và ra ngoài, cho tay áo không che mặt; không có thì gập một phía như hình gốc */
   freeElbow?: boolean
+  /** Miếng vải nách căng ra khi giơ tay: góc `top` ở vai và góc `body` ở sườn giấu dưới thân, góc `arm` giấu dưới bắp tay.
+      `cloth`: ba góc lấy vải trên hình tay áo, ứng với ba góc trên; phải nằm gọn trong phần có vải. */
+  gusset: { top: Point; body: Point; arm: Point; cloth: [Point, Point, Point] }
 }
 /** Nếp vải ở khuỷu: xoay một phần góc gập, lấp khoảng hở giữa bắp tay và cẳng tay */
 export type Fold = { joint: string; side: Side; share: number }
@@ -94,7 +97,7 @@ const multiply = (m: Matrix, n: Matrix): Matrix => [
   m[0] * n[4] + m[2] * n[5] + m[4],
   m[1] * n[4] + m[3] * n[5] + m[5],
 ]
-const apply = (m: Matrix, { x, y }: Point): Point => ({ x: m[0] * x + m[2] * y + m[4], y: m[1] * x + m[3] * y + m[5] })
+export const apply = (m: Matrix, { x, y }: Point): Point => ({ x: m[0] * x + m[2] * y + m[4], y: m[1] * x + m[3] * y + m[5] })
 const turn = (angle: number, { x, y }: Point, dx = 0, dy = 0): Matrix => {
   const [cos, sin] = [Math.cos(angle), Math.sin(angle)]
   return [cos, sin, -sin, cos, x - cos * x + sin * y + dx, y - sin * x - cos * y + dy]
@@ -110,12 +113,12 @@ const yielding = (value: number, min: number, max: number, give: number) => {
   return inside + Math.sign(value - inside) * give * (1 - Math.exp(-Math.abs(value - inside) / give))
 }
 const heading = (from: Point, to: Point) => Math.atan2(to.y - from.y, to.x - from.x)
-const wrap = (angle: number) => Math.atan2(Math.sin(angle), Math.cos(angle))
-const angleOf = (m: Matrix) => Math.atan2(m[1], m[0])
+export const wrap = (angle: number) => Math.atan2(Math.sin(angle), Math.cos(angle))
+export const angleOf = (m: Matrix) => Math.atan2(m[1], m[0])
 /** Xoay một khớp góc `angle` rồi đặt điểm `from` của nó vào chỗ `to` */
 const attach = (angle: number, from: Point, to: Point) => turn(angle, from, to.x - from.x, to.y - from.y)
 const length = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y)
-const between = (a: Point, b: Point, share: number) => ({ x: a.x + (b.x - a.x) * share, y: a.y + (b.y - a.y) * share })
+export const between = (a: Point, b: Point, share: number) => ({ x: a.x + (b.x - a.x) * share, y: a.y + (b.y - a.y) * share })
 
 /** Lò xo: damping 1 là đến nơi rồi dừng, nhỏ hơn 1 thì đung đưa thêm vài nhịp như vải và đầu rối. */
 class Spring {

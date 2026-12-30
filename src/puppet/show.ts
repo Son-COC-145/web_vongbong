@@ -1,6 +1,6 @@
 import type { Point } from './handWorker'
 import type { Hands, Side } from './hands'
-import { PuppetMotion, type Matrix, type Part, type Pose, type Puppet } from './rig'
+import { angleOf, apply, between, PuppetMotion, wrap, type Matrix, type Part, type Pose, type Puppet } from './rig'
 
 type Sprite = Part & { picture: ImageBitmap; silhouette: ImageBitmap }
 
@@ -35,6 +35,15 @@ type Actor = { puppet: Puppet; sprites: Sprite[]; motion: PuppetMotion }
 export type Scene = { puppet: Puppet; pose: Pose }
 /** Cỡ rối trên màn hình và chỗ rối đứng */
 type View = { scale: number; left: number; top: number }
+
+/** Ma trận kéo tam giác này thành tam giác kia */
+function spanning([a, b, c]: [Point, Point, Point], [p, q, r]: [Point, Point, Point]): Matrix {
+  const area = (b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y)
+  const across = (key: 'x' | 'y') => ((q[key] - p[key]) * (c.y - a.y) - (r[key] - p[key]) * (b.y - a.y)) / area
+  const down = (key: 'x' | 'y') => ((r[key] - p[key]) * (b.x - a.x) - (q[key] - p[key]) * (c.x - a.x)) / area
+  const [m, n, k, l] = [across('x'), across('y'), down('x'), down('y')]
+  return [m, n, k, l, p.x - m * a.x - k * a.y, p.y - n * a.x - l * a.y]
+}
 
 const SINK_SECONDS = 0.28
 const RISE_SECONDS = 0.75
@@ -182,11 +191,36 @@ export class PuppetShow {
     const place = (target: CanvasRenderingContext2D, [a, b, c, d, e, f]: Matrix) =>
       target.setTransform(a * scale, b * scale, c * scale, d * scale, e * scale + left, f * scale + top)
     const table = this.#table
+    /** Tay giơ lên thì vải ở nách căng thành một đường võng từ sườn tới bắp tay. Vẽ sau thân và tay, nên chỉ lấp chỗ khuyết. */
+    const stretch = (side: Side, kind: 'picture' | 'silhouette') => {
+      const sleeve = sprites.find(({ joint, atop }) => joint === `upper-${side}` && !atop)
+      const [body, arm] = [joints.body, joints[`upper-${side}`]]
+      const { gusset } = puppet.arms[side]
+      const out = side === 'left' ? 1 : -1
+      const raised = wrap(angleOf(arm) - angleOf(body) - out * 1.2) * out + 1.2
+      if (!sleeve || raised <= 0.05) return
+      const open = Math.min(1, raised / 0.6)
+      const root = apply(body, gusset.top)
+      const [from, to] = [apply(body, gusset.body), apply(arm, gusset.arm)].map((end) => between(root, end, open))
+      const dip = between(root, between(from, to, 0.5), 0.62)
+      table.save()
+      place(table, [1, 0, 0, 1, 0, 0])
+      table.beginPath()
+      table.moveTo(root.x, root.y)
+      table.lineTo(from.x, from.y)
+      table.quadraticCurveTo(dip.x, dip.y, to.x, to.y)
+      table.closePath()
+      table.clip()
+      place(table, spanning(gusset.cloth, [root, from, to]))
+      table.drawImage(sleeve[kind], sleeve.x, sleeve.y, sleeve.width, sleeve.height)
+      table.restore()
+    }
     const assemble = (kind: 'picture' | 'silhouette') => {
       table.resetTransform()
       table.clearRect(0, 0, width, height)
       table.imageSmoothingQuality = 'medium'
       for (const sprite of sprites) {
+        if (sprite.joint === 'body') for (const side of ['left', 'right'] as const) stretch(side, kind)
         place(table, joints[sprite.joint])
         table.globalCompositeOperation = sprite.atop ? 'source-atop' : 'source-over'
         table.drawImage(sprite[kind], sprite.x, sprite.y, sprite.width, sprite.height)
