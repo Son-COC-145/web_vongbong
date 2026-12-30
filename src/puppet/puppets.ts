@@ -1,5 +1,4 @@
 import boxes from './parts.json'
-import type { Side } from './hands'
 import type { Puppet } from './rig'
 import drumFace from '../assets/home/intro/drum-small.webp'
 import fanFace from '../assets/home/intro/fan-small.webp'
@@ -14,8 +13,7 @@ function parts<T extends keyof typeof boxes>(puppet: T, names: (string & keyof (
     const [image, joint = image] = name.split(':')
     const box = (boxes[puppet] as Record<string, { x: number; y: number; width: number; height: number }>)[image]
     const file = (suffix: string) => images[`../assets/puppet/${puppet}/${image}${suffix}.webp`]
-    const sleeve: Side | undefined = image === 'upper-left' ? 'left' : image === 'upper-right' ? 'right' : undefined
-    return { joint, sleeve, image: file(''), shadow: file('-shadow'), ...box }
+    return { joint, atop: image.startsWith('cap-'), image: file(''), shadow: file('-shadow'), ...box }
   })
 }
 
@@ -36,10 +34,10 @@ const fan: Puppet = {
     'skirt',
     'body',
     ...CUFF_SHARES.map((share) => `cuff-right:cuff-${share}` as const),
-    'drape-right',
     'upper-left',
     'upper-right',
-    'drape-left',
+    'cap-left:upper-left',
+    'cap-right:upper-right',
     'head',
     'fore-left',
     'fore-right',
@@ -53,15 +51,13 @@ const fan: Puppet = {
   waist: { x: 468, y: 440 },
   neck: { x: 473, y: 212 },
   arms: {
-    left: { shoulder: { x: 358, y: 285 }, elbow: { x: 268, y: 326 }, hand: { x: 105, y: 225 }, inner: 300, freeElbow: true, armhole: { top: { x: 374, y: 232 }, pit: { x: 374, y: 338 }, spread: { top: 37, pit: 62 } } },
-    right: { shoulder: { x: 578, y: 272 }, elbow: { x: 680, y: 408 }, hand: { x: 812, y: 480 }, inner: 640, armhole: { top: { x: 594, y: 236 }, pit: { x: 566, y: 384 }, spread: { top: 57, pit: 95 } } },
+    left: { shoulder: { x: 358, y: 285 }, elbow: { x: 268, y: 326 }, hand: { x: 105, y: 225 }, inner: 300 },
+    right: { shoulder: { x: 578, y: 272 }, elbow: { x: 680, y: 408 }, hand: { x: 812, y: 480 }, inner: 640 },
   },
   folds: CUFF_SHARES.map((share) => ({ joint: `cuff-${share}`, side: 'right', share })),
   sink: 150,
   lift: { up: 60, down: 50 },
   hanging: [
-    { joint: 'drape-left', parent: 'upper-left', pivot: { x: 268, y: 326 }, follow: 0.15, rate: 7, damping: 0.35, swing: 0.0005, limit: 0.5 },
-    { joint: 'drape-right', parent: 'upper-right', pivot: { x: 680, y: 408 }, follow: 0.15, rate: 7, damping: 0.35, swing: 0.0005, limit: 0.5 },
     { joint: 'skirt', parent: 'root', pivot: { x: 468, y: 440 }, follow: 1, rate: 6.5, damping: 0.28, swing: 0.00026, limit: 0.13 },
     { joint: 'veil-left', parent: 'fore-left', pivot: { x: 62, y: 246 }, follow: 0.12, rate: 7, damping: 0.3, swing: 0.0007, limit: 0.7 },
     { joint: 'veil-right', parent: 'fore-right', pivot: { x: 856, y: 442 }, follow: 0.12, rate: 7, damping: 0.3, swing: 0.0007, limit: 0.7 },
@@ -78,7 +74,7 @@ const drum: Puppet = {
   width: 874,
   height: 1065,
   // Chân và trống nằm yên trên sàn, chỉ thân trên cúi và nghiêng
-  parts: parts('drum', ['tail', 'legs:ground', 'body', 'upper-left', 'upper-right', 'barrel:ground', 'head', 'fore-left', 'fore-right']),
+  parts: parts('drum', ['tail', 'legs:ground', 'body', 'upper-left', 'upper-right', 'cap-left:upper-left', 'cap-right:upper-right', 'barrel:ground', 'head', 'fore-left', 'fore-right']),
   shadows: [
     { x: 58, y: 24, opacity: 0.42 },
     { x: 29, y: 12, opacity: 1 },
@@ -86,14 +82,13 @@ const drum: Puppet = {
   waist: { x: 450, y: 780 },
   neck: { x: 465, y: 300 },
   arms: {
-    left: { shoulder: { x: 284, y: 404 }, elbow: { x: 262, y: 648 }, hand: { x: 125, y: 530 }, inner: 400, freeElbow: true, armhole: { top: { x: 300, y: 358 }, pit: { x: 302, y: 478 }, spread: { top: 57, pit: 95 } } },
-    right: { shoulder: { x: 642, y: 402 }, elbow: { x: 796, y: 590 }, hand: { x: 510, y: 680 }, inner: 480, freeElbow: true, armhole: { top: { x: 594, y: 336 }, pit: { x: 611, y: 495 }, spread: { top: 63, pit: 105 } } },
+    left: { shoulder: { x: 312, y: 402 }, elbow: { x: 232, y: 645 }, hand: { x: 125, y: 530 }, inner: 400 },
+    right: { shoulder: { x: 642, y: 402 }, elbow: { x: 796, y: 590 }, hand: { x: 510, y: 680 }, inner: 480 },
   },
+  freeElbows: true,
   sink: 50,
   lift: { up: 22, down: 14 },
-  hanging: [
-    { joint: 'tail', parent: 'head', pivot: { x: 630, y: 172 }, follow: 0.35, rate: 6, damping: 0.25, swing: 0.0005, limit: 0.3 },
-  ],
+  hanging: [{ joint: 'tail', parent: 'head', pivot: { x: 630, y: 172 }, follow: 0.35, rate: 6, damping: 0.25, swing: 0.0005, limit: 0.3 }],
 }
 
 const fiddle: Puppet = {
@@ -101,11 +96,11 @@ const fiddle: Puppet = {
   name: 'Rối kéo nhị',
   voice: 'fiddle',
   tip: 'Tay phải kéo vĩ là ra giai điệu',
-  instrument: { joint: 'erhu', at: { x: 340, y: 652 } },
+  instrument: { joint: 'strings', at: { x: 340, y: 652 } },
   face: { src: fiddleFace, width: 272, height: 360 },
   width: 907,
   height: 1200,
-  parts: parts('fiddle', ['leg-left', 'leg-right', 'body', 'upper-left', 'upper-right', 'head', 'erhu', 'fore-left', 'bow', 'fore-right']),
+  parts: parts('fiddle', ['leg-left', 'leg-right', 'body', 'upper-left', 'upper-right', 'cap-left:upper-left', 'cap-right:upper-right', 'head', 'strings', 'fore-left', 'bow', 'fore-right']),
   shadows: [
     { x: -70, y: 48, opacity: 0.1 },
     { x: -35, y: 24, opacity: 0.38 },
@@ -113,18 +108,20 @@ const fiddle: Puppet = {
   waist: { x: 410, y: 740 },
   neck: { x: 490, y: 405 },
   arms: {
-    left: { shoulder: { x: 338, y: 480 }, elbow: { x: 215, y: 600 }, hand: { x: 265, y: 390 }, inner: 330, floor: 560, keepOut: { x: 480, y: 660, radius: 344 }, armhole: { top: { x: 370, y: 424 }, pit: { x: 340, y: 538 }, spread: { top: 48, pit: 80 } } },
-    right: { shoulder: { x: 612, y: 500 }, elbow: { x: 742, y: 645 }, hand: { x: 835, y: 600 }, inner: 560, freeElbow: true, armhole: { top: { x: 590, y: 440 }, pit: { x: 570, y: 545 }, spread: { top: 54, pit: 90 } } },
+    left: { shoulder: { x: 338, y: 480 }, elbow: { x: 215, y: 600 }, hand: { x: 265, y: 390 }, inner: 330 },
+    right: { shoulder: { x: 612, y: 500 }, elbow: { x: 742, y: 645 }, hand: { x: 835, y: 600 }, inner: 560 },
   },
+  freeElbows: true,
   sink: 24,
   // Rối có chân: giơ cao hai tay thì nhún nhảy lên khỏi mặt sàn
   lift: { up: 110, down: 0 },
   hanging: [
+    { joint: 'strings', parent: 'fore-left', pivot: { x: 272, y: 388 }, follow: 0.18, rate: 9, damping: 0.6, swing: 0.0002, limit: 0.2 },
     { joint: 'leg-left', parent: 'root', pivot: { x: 292, y: 762 }, follow: 0.4, rate: 8, damping: 0.3, swing: 0.0005, limit: 0.4 },
     { joint: 'leg-right', parent: 'root', pivot: { x: 508, y: 770 }, follow: 0.4, rate: 9, damping: 0.3, swing: 0.0005, limit: 0.4 },
   ],
-  held: { joint: 'erhu', side: 'left', on: 'body', rest: { x: 353, y: 700 }, grip: { x: 275, y: 388 }, slide: { up: 110, down: 180 }, tilt: { left: 0.68, right: 0.3 } },
-  bow: { joint: 'bow', parent: 'fore-right', pivot: { x: 772, y: 576 }, on: 'erhu', touch: { x: 341, y: 652 }, limit: 1.2 },
+  // Cây vĩ nằm trong tay phải nhưng luôn tì lên dây đàn
+  bow: { joint: 'bow', parent: 'fore-right', pivot: { x: 772, y: 576 }, on: 'strings', touch: { x: 340, y: 652 }, limit: 0.9 },
 }
 
 export const PUPPETS = [fan, drum, fiddle]

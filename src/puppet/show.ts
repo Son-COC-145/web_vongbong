@@ -1,9 +1,8 @@
 import type { Point } from './handWorker'
 import type { Hands, Side } from './hands'
-import { ClothPainter, Sleeve } from './cloth'
 import { PuppetMotion, type Matrix, type Part, type Pose, type Puppet } from './rig'
 
-type Sprite = Omit<Part, 'sleeve'> & { picture: ImageBitmap; silhouette: ImageBitmap; cloth?: { side: Side; sleeve: Sleeve } }
+type Sprite = Part & { picture: ImageBitmap; silhouette: ImageBitmap }
 
 const loaded = new Map<Puppet, Promise<Sprite[]>>()
 
@@ -19,10 +18,9 @@ export function loadPuppet(puppet: Puppet) {
   let sprites = loaded.get(puppet)
   if (!sprites) {
     sprites = Promise.all(
-      puppet.parts.map(async ({ sleeve: side, ...part }) => {
+      puppet.parts.map(async (part) => {
         const [picture, silhouette] = await Promise.all([loadBitmap(part.image), loadBitmap(part.shadow)])
-        const arm = side && puppet.arms[side]
-        return { ...part, picture, silhouette, cloth: arm && { side, sleeve: new Sleeve(part, side, arm.shoulder, arm.armhole) } }
+        return { ...part, picture, silhouette }
       }),
     )
     // Lỗi mạng thì lần chọn sau tải lại
@@ -49,9 +47,8 @@ const WAVE_SECONDS = 1.3
 export class PuppetShow {
   readonly #canvas: HTMLCanvasElement
   readonly #context: CanvasRenderingContext2D
-  /** Bóng rồi tới hình ghép xong ở đây mới dán ra: chỗ các mảnh chồng nhau không bị đậm hơn */
+  /** Bóng rồi tới hình ghép xong ở đây mới dán ra: chỗ các mảnh chồng nhau không bị đậm hơn, miếng vai chỉ đè lên thân */
   readonly #table = document.createElement('canvas').getContext('2d')!
-  readonly #cloth = new ClothPainter()
   readonly #rod: string
   readonly #mark: string
   readonly #still = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -175,32 +172,27 @@ export class PuppetShow {
     }
   }
 
-  #draw({ puppet, sprites }: Actor, { joints, bends, hands, aims }: Pose, ratio: number) {
+  #draw({ puppet, sprites }: Actor, { joints, hands, aims }: Pose, ratio: number) {
     const context = this.#context
     const { width, height } = this.#canvas
     const scale = this.#view.scale * ratio
     const left = this.#view.left * ratio
     // Lặn nhanh dần, nhô lên chậm dần
     const top = this.#view.top * ratio + this.#hidden ** 3 * puppet.height * 1.15 * scale
-    const onStage = ([a, b, c, d, e, f]: Matrix): Matrix => [a * scale, b * scale, c * scale, d * scale, e * scale + left, f * scale + top]
-    const place = (target: CanvasRenderingContext2D, matrix: Matrix) => target.setTransform(...onStage(matrix))
+    const place = (target: CanvasRenderingContext2D, [a, b, c, d, e, f]: Matrix) =>
+      target.setTransform(a * scale, b * scale, c * scale, d * scale, e * scale + left, f * scale + top)
     const table = this.#table
     const assemble = (kind: 'picture' | 'silhouette') => {
       table.resetTransform()
       table.clearRect(0, 0, width, height)
       table.imageSmoothingQuality = 'medium'
-      sprites.forEach((sprite, index) => {
-        if (!sprite.cloth) {
-          place(table, joints[sprite.joint])
-          table.drawImage(sprite[kind], sprite.x, sprite.y, sprite.width, sprite.height)
-        } else if (!sprites[index - 1]?.cloth) {
-          // Hai tay áo nằm liền nhau thì vẽ chung một lượt
-          const next = sprites.findIndex((other, i) => i > index && !other.cloth)
-          this.#cloth.draw(table, sprites.slice(index, next < 0 ? undefined : next).map(({ cloth, [kind]: picture }) => ({ sleeve: cloth!.sleeve, picture })))
-        }
-      })
+      for (const sprite of sprites) {
+        place(table, joints[sprite.joint])
+        table.globalCompositeOperation = sprite.atop ? 'source-atop' : 'source-over'
+        table.drawImage(sprite[kind], sprite.x, sprite.y, sprite.width, sprite.height)
+      }
+      table.globalCompositeOperation = 'source-over'
     }
-    for (const { cloth } of sprites) cloth?.sleeve.pose(bends[cloth.side], onStage(joints.body))
 
     context.resetTransform()
     context.clearRect(0, 0, width, height)
