@@ -47,16 +47,24 @@ Người dùng thấy bản đầu khó điều khiển nên đã làm lại (28
 ## Tay và thân phải liền nhau (khách chê bị rời, 29/12/2026)
 
 - Bắp tay vẽ **trước** thân. Miếng vai `cap-*` lấy nguyên hình của thân, xoay theo bắp tay và chỉ vẽ đè lên phần hình đã có (`atop`), che đường nối. Đừng đưa bắp tay ra sau thân: tay vắt qua người là mất hẳn đoạn vai tới khuỷu.
+- **Thân cắt đúng đường may nách áo**, phần tay áo thuộc hết về bắp tay (khách báo giơ tay lên mà còn một dải tay dính vào thân, 30/12/2026). Riêng đỉnh vai của cô múa quạt để cho thân giữ, để tay xoay đi vai không hở khe hay lòi góc.
+- Tâm vai đặt giữa bề ngang cánh tay. Lệch vào trong thì giơ tay lên sẽ lòi một cục tròn ở nách.
+- Đã thử thay bắp tay bằng tấm lưới vải co giãn cho nách khỏi teo (commit 8dea3ce): người dùng chê xấu khi múa thật (bắp tay phồng, khuỷu chĩa gai, tay áo che mặt) và yêu cầu bỏ, 30/12/2026.
 - `folds`: vạt tay áo cô múa quạt gồm nhiều nếp xoay ở các góc trung gian giữa bắp tay và quạt, lấp chỗ hở khi gập khuỷu.
-- `inner` của mỗi tay: bàn tay không bắt chéo quá xa sang bên kia, quá thì ghì lại dần. Chấm chỉ tay và tiếng nhạc vẫn theo đúng tay người chơi.
-- Sửa hình hay khớp thì xem lại các dáng khó: hai tay giơ cao, dang ngang, bắt chéo trước bụng, một cao một thấp. Tư thế nghỉ vẫn phải trùng hình gốc.
+- `inner` của mỗi tay: bàn tay không bắt chéo quá xa sang bên kia, quá thì ghì lại dần (`floor`: không xuống quá thấp). Chấm chỉ tay và tiếng nhạc vẫn theo đúng tay người chơi.
+- Vạt tay áo cô múa quạt (`drape-*`) treo ở khuỷu và luôn rủ xuống. Để dính vào quạt hay bắp tay thì xoay tay là nó chĩa ra như gai.
+- **Cây đàn nhị là một khớp liền `erhu`** (khách báo đàn đứt đôi, 30/12/2026): thùng đàn tựa trên đùi, tay trái cầm và trượt dọc cần (`held`), quá tầm thì cả cây đi theo tay. Cây vĩ (`bow`) tì vào chỗ gần nhất trên dây. Đừng tách thùng đàn khỏi cần.
+- Tay trái rối nhị có `keepOut`: bàn tay trượt vòng quanh người chứ không đi sát qua vai. Bỏ đi thì khuỷu phải lật, cả cây đàn văng một nhịp.
+- Khuỷu lật (`freeElbow`) là tay vươn ra rồi gập lại. Hướng cẳng tay tính từ góc của hai đoạn tay, đừng tính từ khuỷu tới bàn tay: lúc lật hai điểm trùng nhau, bàn tay sẽ văng sang phía đối diện.
+- Sửa hình hay khớp thì xem lại các dáng khó: hai tay giơ cao, dang ngang, bắt chéo trước bụng, một cao một thấp; và xem cả lúc đang chuyển động, không chỉ dáng đứng yên. Tư thế nghỉ vẫn phải trùng hình gốc.
 
 ## Khi thêm con rối
 
 - Khai báo trong `puppets.ts`. Khung ảnh từng khớp nằm trong `parts.json` do `puppet-parts.py` ghi, đừng sửa tay. Toạ độ khớp tính theo điểm ảnh của hình trước khi cắt. Ở tư thế nghỉ hình ghép phải trùng hình gốc.
 - Mỗi khớp chừa phần nằm khuất dưới khớp trên, bo tròn quanh tâm xoay, nếu không lúc xoay sẽ hở hoặc lòi góc.
 - Đáy hình bị cắt phẳng nên luôn chìm dưới mép sân khấu (`sink`). Tăng độ nhấc hay độ nghiêng thì kiểm tra lại chỗ này.
-- Phần treo (khăn, váy, dải buộc đầu, chân, đàn) khai báo ở `hanging`: tự rủ theo trọng lực, không xoay theo tay. Cây vĩ (`bow`) luôn tì lên dây đàn. Trống và chân của rối đánh trống đi theo khớp `ground`, không nghiêng.
-- Tay áo rộng dễ che mặt thì bật `freeElbows`. Cô múa quạt không bật.
+- Phần treo (khăn, váy, dải buộc đầu, chân) khai báo ở `hanging`: tự rủ theo trọng lực, không xoay theo tay. Trống và chân của rối đánh trống đi theo khớp `ground`, không nghiêng.
+- Tay áo rộng dễ che mặt thì bật `freeElbow` cho tay đó. Tay phải cô múa quạt và tay cầm đàn của rối nhị không bật.
+- Vải nằm khuất sau tay phải vẽ bù, vì tay rời đi là lộ ra. `puppet-parts.py` có ba cách: `graft` chép vải thật rồi chỉnh màu cho khớp mép (đẹp nhất), `weave` chắp từng miếng nhỏ, `flow` nối màu theo cột dọc (chỉ hợp dải hẹp, mảng rộng sẽ nhoè).
 - Rối kéo nhị hai màu hồng và kem là đúng thiết kế, không có bản nhiều màu; người dùng chốt giữ nguyên (28/12/2026). Vì vậy sân khấu đổi sang nền vàng (`--glow`).
 - Thử bằng camera giả của Chrome: `--use-fake-device-for-media-stream --use-file-for-fake-video-capture=<file.mjpeg>`.
