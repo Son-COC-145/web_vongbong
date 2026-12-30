@@ -5,6 +5,9 @@ import type { Hands, Side } from './hands'
     thêm các khớp khai báo trong hanging và bow. */
 /** atop: chỉ vẽ đè lên phần hình đã có, không lòi ra ngoài */
 export type Part = { atop: boolean; joint: string; image: string; shadow: string; x: number; y: number; width: number; height: number }
+/** Miếng vải căng giữa thân và bắp tay, vẽ sau cả hai nên chỉ lấp chỗ khuyết. Góc `top` và `body` giấu dưới thân, góc `arm` giấu dưới bắp tay.
+    `cloth`: ba góc lấy vải trên hình tay áo, ứng với ba góc trên; phải nằm gọn trong phần có vải. */
+export type Stretch = { top: Point; body: Point; arm: Point; cloth: [Point, Point, Point] }
 export type Arm = {
   shoulder: Point
   elbow: Point
@@ -17,9 +20,10 @@ export type Arm = {
   keepOut?: Point & { radius: number }
   /** Khuỷu tự lật để luôn trĩu xuống và ra ngoài, cho tay áo không che mặt; không có thì gập một phía như hình gốc */
   freeElbow?: boolean
-  /** Miếng vải nách căng ra khi giơ tay: góc `top` ở vai và góc `body` ở sườn giấu dưới thân, góc `arm` giấu dưới bắp tay.
-      `cloth`: ba góc lấy vải trên hình tay áo, ứng với ba góc trên; phải nằm gọn trong phần có vải. */
-  gusset: { top: Point; body: Point; arm: Point; cloth: [Point, Point, Point] }
+  /** Miếng vải nách, căng ra khi giơ tay */
+  gusset: Stretch
+  /** Miếng vải đỉnh vai, nối cổ áo với mặt trên bắp tay */
+  yoke?: Stretch
 }
 /** Nếp vải ở khuỷu: xoay một phần góc gập, lấp khoảng hở giữa bắp tay và cẳng tay */
 export type Fold = { joint: string; side: Side; share: number }
@@ -87,6 +91,8 @@ export type Pose = {
   hands: Record<Side, Point>
   /** Chỗ mỗi tay đang nhắm tới, chưa qua khuỷu nên không rung khi khuỷu lật */
   aims: Record<Side, Point>
+  /** Bắp tay đã giơ lên bao nhiêu so với thân, tính từ tư thế nghỉ; âm là hạ xuống */
+  raised: Record<Side, number>
 }
 
 const multiply = (m: Matrix, n: Matrix): Matrix => [
@@ -113,8 +119,8 @@ const yielding = (value: number, min: number, max: number, give: number) => {
   return inside + Math.sign(value - inside) * give * (1 - Math.exp(-Math.abs(value - inside) / give))
 }
 const heading = (from: Point, to: Point) => Math.atan2(to.y - from.y, to.x - from.x)
-export const wrap = (angle: number) => Math.atan2(Math.sin(angle), Math.cos(angle))
-export const angleOf = (m: Matrix) => Math.atan2(m[1], m[0])
+const wrap = (angle: number) => Math.atan2(Math.sin(angle), Math.cos(angle))
+const angleOf = (m: Matrix) => Math.atan2(m[1], m[0])
 /** Xoay một khớp góc `angle` rồi đặt điểm `from` của nó vào chỗ `to` */
 const attach = (angle: number, from: Point, to: Point) => turn(angle, from, to.x - from.x, to.y - from.y)
 const length = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y)
@@ -246,8 +252,10 @@ export class PuppetMotion {
       ground: [1, 0, 0, 1, this.#x.value, this.#y.value],
       head: multiply(body, turn(this.#head.value + breath * 0.012, neck)),
       'upper-left': left.upper,
+      'cap-left': left.cap,
       'fore-left': left.fore,
       'upper-right': right.upper,
+      'cap-right': right.cap,
       'fore-right': right.fore,
     }
 
@@ -296,6 +304,7 @@ export class PuppetMotion {
       joints,
       hands: { left: apply(left.fore, arms.left.hand), right: apply(right.fore, arms.right.hand) },
       aims: { left: left.target, right: right.target },
+      raised: { left: left.raised, right: right.raised },
     }
   }
 
@@ -342,10 +351,14 @@ export class PuppetMotion {
     const upperAngle = toTarget + bend * fold.spring.value
     const joint = { x: pivot.x + Math.cos(upperAngle) * a, y: pivot.y + Math.sin(upperAngle) * a }
     const upper = wrap(upperAngle - heading(shoulder, elbow))
+    // Tay giơ được hơn nửa vòng, nên lấy khoảng góc lệch về phía đó để không nhảy từ 180 sang -180 độ
+    const raised = wrap((upper - angleOf(body)) * -out - 1.2) + 1.2
     // Khuỷu đang lật thì tay vươn thẳng ra rồi gập lại, đừng tính hướng cẳng tay từ hai điểm: có lúc chúng trùng nhau
     const fore = wrap(toTarget - wrist * fold.spring.value - heading(elbow, hand))
     return {
       upper: attach(upper, shoulder, pivot),
+      cap: attach(upper + raised * out * 0.5, shoulder, pivot),
+      raised,
       fore: attach(fore, elbow, joint),
       fold: (share: number) => attach(upper + wrap(fore - upper) * share, elbow, joint),
       target,

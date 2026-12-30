@@ -51,6 +51,7 @@ Người dùng thấy bản đầu khó điều khiển nên đã làm lại (28
 - Tâm vai đặt giữa bề ngang cánh tay. Lệch vào trong thì giơ tay lên sẽ lòi một cục tròn ở nách.
 - Đã thử thay bắp tay bằng tấm lưới vải co giãn cho nách khỏi teo (commit 8dea3ce): người dùng chê xấu khi múa thật (bắp tay phồng, khuỷu chĩa gai, tay áo che mặt) và yêu cầu bỏ, 30/12/2026.
 - Nách không khuyết nhờ miếng vải `gusset` (người dùng duyệt 30/12/2026): vẽ sau thân và tay, tay giơ lên thì căng thành đường võng từ sườn tới bắp tay, lúc nghỉ thì ẩn hẳn. Góc `top` và `body` phải giấu dưới thân, không thì hở khe sáng dọc sườn.
+- Vai: `yoke` là miếng vải cùng cách vẽ với `gusset`, nối cổ áo với mặt trên bắp tay; chỉ khai báo cho vai nào bị lõm hay gãy bậc. Miếng che đường nối `cap-*` có hai cách xoay: khớp riêng `cap-left`/`cap-right` (nửa góc tay, cho vai bị xoáy hoa văn lên ngực) hoặc `cap-left:upper-left` (theo hẳn bắp tay). Đổi cách xoay thì xem lại cả lúc giơ cao lẫn dang ngang: rối trống và vai phải rối nhị xấu đi khi xoay nửa góc.
 - `folds`: vạt tay áo cô múa quạt gồm nhiều nếp xoay ở các góc trung gian giữa bắp tay và quạt, lấp chỗ hở khi gập khuỷu.
 - `inner` của mỗi tay: bàn tay không bắt chéo quá xa sang bên kia, quá thì ghì lại dần (`floor`: không xuống quá thấp). Chấm chỉ tay và tiếng nhạc vẫn theo đúng tay người chơi.
 - Vạt tay áo cô múa quạt (`drape-*`) treo ở khuỷu và luôn rủ xuống. Để dính vào quạt hay bắp tay thì xoay tay là nó chĩa ra như gai.
